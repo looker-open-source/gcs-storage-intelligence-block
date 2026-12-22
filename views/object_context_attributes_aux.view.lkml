@@ -2,7 +2,7 @@
 # Owner: Google Cloud Storage
 # Contact Method: insights-customer-support@google.com
 # Created Date: Dec 11, 2026
-# Modified Date: Dec 16, 2026
+# Modified Date: Dec 22, 2026
 # Purpose: On-demand auxiliary derived table enriching strictly context-bearing objects with storage size, storage class, encryption, status, and public access metadata from object_attributes_latest_snapshot_view.
 # --------------------------------------------------------------------------
 
@@ -12,10 +12,10 @@ view: object_context_attributes_aux {
     sql:
       SELECT
         CONCAT(
-          CAST(c.project AS STRING), '_',
-          c.bucket, '_',
-          c.name, '_',
-          CAST(c.generation AS STRING)
+          COALESCE(CAST(c.project AS STRING), ''), '_',
+          COALESCE(c.bucket, ''), '_',
+          COALESCE(c.name, ''), '_',
+          COALESCE(CAST(c.generation AS STRING), '')
         ) AS primary_key,
         c.bucket AS bucket_name,
         c.name AS object_name,
