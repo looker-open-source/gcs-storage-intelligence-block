@@ -2,7 +2,7 @@
 # Owner: Google Cloud Storage
 # Contact Method: insights-customer-support@google.com
 # Created Date: March 24, 2025
-# Modified Date: Nov 4, 2026
+# Modified Date: Dec 9, 2026
 # Purpose: Contains information about the Bucket Attributes Latest Snapshot View Table inside the Storage Intelligence linked Dataset.
 # --------------------------------------------------------------------------
 
@@ -21,12 +21,12 @@ view: bucket_attributes {
     type: string
     sql:
       CONCAT(
-        CAST(${TABLE}.snapshotTime AS STRING), '_',
-        CAST(${TABLE}.timeCreated AS STRING), '_',
-        ${TABLE}.name, '_',
-        ${TABLE}.location, '_',
-        CAST(${TABLE}.metageneration AS STRING), '_',
-        CAST(${TABLE}.project AS STRING)
+        COALESCE(CAST(${TABLE}.snapshotTime AS STRING), ''), '_',
+        COALESCE(CAST(${TABLE}.timeCreated AS STRING), ''), '_',
+        COALESCE(${TABLE}.name, ''), '_',
+        COALESCE(${TABLE}.location, ''), '_',
+        COALESCE(CAST(${TABLE}.metageneration AS STRING), ''), '_',
+        COALESCE(CAST(${TABLE}.project AS STRING), '')
       );;
     description: "Unique composite identifier for a specific bucket state at a point in time. Formed by concatenating snapshot time, creation time, bucket name, location, metageneration, and project."
   }
@@ -46,6 +46,31 @@ view: bucket_attributes {
     label: "Bucket name"
     type: string
     sql: ${TABLE}.name ;;
+    link: {
+      label: "Open Bucket in Google Cloud Console"
+      url: "https://console.cloud.google.com/storage/browser/{{ value | encode_uri }}{% if project_attributes.project_id._value != blank %}?project={{ project_attributes.project_id._value | url_encode }}{% endif %}"
+      icon_url: "https://www.gstatic.com/images/branding/product/1x/google_cloud_48dp.png"
+    }
+    link: {
+      label: "[Object Level] Explore Object Storage Classes in This Bucket"
+      url: "{% assign vis_config = '{\"type\":\"looker_column\",\"x_axis_gridlines\":false,\"y_axis_gridlines\":true,\"show_view_names\":false,\"show_value_labels\":true,\"legend_position\":\"center\",\"series_colors\":{\"object_attributes.total_storage_size\":\"#1A73E8\",\"object_attributes.object_count\":\"#7CB342\"},\"y_axes\":[{\"label\":\"Total Storage Size\",\"orientation\":\"left\",\"series\":[{\"id\":\"object_attributes.total_storage_size\",\"name\":\"Total storage size\",\"axisId\":\"object_attributes.total_storage_size\"}],\"showLabels\":true,\"showValues\":true},{\"label\":\"Total Objects\",\"orientation\":\"right\",\"series\":[{\"id\":\"object_attributes.object_count\",\"name\":\"Total objects\",\"axisId\":\"object_attributes.object_count\"}],\"showLabels\":true,\"showValues\":true}],\"defaults_version\":1}' %}/explore/{{ _model._name }}/object_attributes?fields=object_attributes.storage_class,object_attributes.object_count,object_attributes.total_storage_size&f[object_attributes.bucket_name]={{ value | url_encode }}&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis&sorts=object_attributes.total_storage_size+desc&limit=25"
+    }
+    link: {
+      label: "[Object Level] Explore Object Encryptions in This Bucket"
+      url: "{% assign vis_config = '{\"type\":\"looker_column\",\"x_axis_gridlines\":false,\"y_axis_gridlines\":true,\"show_view_names\":false,\"show_value_labels\":true,\"legend_position\":\"center\",\"series_colors\":{\"object_attributes.total_storage_size\":\"#1A73E8\",\"object_attributes.object_count\":\"#7CB342\"},\"y_axes\":[{\"label\":\"Total Storage Size\",\"orientation\":\"left\",\"series\":[{\"id\":\"object_attributes.total_storage_size\",\"name\":\"Total storage size\",\"axisId\":\"object_attributes.total_storage_size\"}],\"showLabels\":true,\"showValues\":true},{\"label\":\"Total Objects\",\"orientation\":\"right\",\"series\":[{\"id\":\"object_attributes.object_count\",\"name\":\"Total objects\",\"axisId\":\"object_attributes.object_count\"}],\"showLabels\":true,\"showValues\":true}],\"defaults_version\":1}' %}/explore/{{ _model._name }}/object_attributes?fields=object_attributes.object_encryption_type_formatted,object_attributes.object_count,object_attributes.total_storage_size&f[object_attributes.bucket_name]={{ value | url_encode }}&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis&sorts=object_attributes.total_storage_size+desc&limit=25"
+    }
+    link: {
+      label: "[Object Level] Explore Top 100 Objects in This Bucket"
+      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}/explore/{{ _model._name }}/object_attributes?fields=object_attributes.bucket_name,object_attributes.storage_class,object_attributes.object_encryption_type_formatted,object_attributes.object_name,object_attributes.size,object_attributes.created_date&f[object_attributes.bucket_name]={{ value | url_encode }}&sorts=object_attributes.size+desc&limit=100&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis"
+    }
+    link: {
+      label: "Explore Bucket Activity & 429 Errors"
+      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}/explore/{{ _model._name }}/bucket_activity?fields=bucket_activity.snapshot_start_date,bucket_activity.bucket_name,bucket_activity.total_requests,bucket_activity.total_429_error_responses,bucket_activity.error_rate,bucket_activity.total_data_egress&f[bucket_activity.bucket_name]={{ value | url_encode }}&sorts=bucket_activity.snapshot_start_date+desc&limit=100&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis"
+    }
+    link: {
+      label: "Explore Recent Object Events for Bucket"
+      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}/explore/{{ _model._name }}/object_events?fields=object_events.request_completion_time,object_events.bucket_name,object_events.object_name,object_events.request_operation,object_events.response_status,object_events.error_reason,object_events.request_processing_time&f[object_events.bucket_name]={{ value | url_encode }}&sorts=object_events.request_completion_time+desc&limit=100&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis"
+    }
     description: "The name of the Google Cloud Storage (GCS) bucket from which data is being sourced."
   }
 
@@ -77,7 +102,41 @@ view: bucket_attributes {
         ${TABLE}.totalSize
       {% endif %};;
     html:
-      <span>{{ bucket_size_aid._value }}</span> ;;
+      {% if value == nil %}
+        <span>-</span>
+      {% else %}
+        {% assign u = size_unit._parameter_value %}
+        {% if u == "PiB" %}
+          {% assign b = value | times: 1125899906842624.0 %}
+        {% elsif u == "TiB" %}
+          {% assign b = value | times: 1099511627776.0 %}
+        {% elsif u == "GiB" %}
+          {% assign b = value | times: 1073741824.0 %}
+        {% elsif u == "MiB" %}
+          {% assign b = value | times: 1048576.0 %}
+        {% elsif u == "KiB" %}
+          {% assign b = value | times: 1024.0 %}
+        {% else %}
+          {% assign b = value | times: 1.0 %}
+        {% endif %}
+        {% assign abs_b = b | abs %}
+        {% if abs_b >= 1152921504606846976.0 %}
+          <span>{{ b | divided_by: 1152921504606846976.0 | round: 2 }} EiB</span>
+        {% elsif abs_b >= 1125899906842624.0 %}
+          <span>{{ b | divided_by: 1125899906842624.0 | round: 2 }} PiB</span>
+        {% elsif abs_b >= 1099511627776.0 %}
+          <span>{{ b | divided_by: 1099511627776.0 | round: 2 }} TiB</span>
+        {% elsif abs_b >= 1073741824.0 %}
+          <span>{{ b | divided_by: 1073741824.0 | round: 2 }} GiB</span>
+        {% elsif abs_b >= 1048576.0 %}
+          <span>{{ b | divided_by: 1048576.0 | round: 2 }} MiB</span>
+        {% elsif abs_b >= 1024.0 %}
+          <span>{{ b | divided_by: 1024.0 | round: 2 }} KiB</span>
+        {% else %}
+          <span>{{ b | round: 0 }} B</span>
+        {% endif %}
+      {% endif %}
+    ;;
     description: "The calculated total storage size of the bucket. The value is dynamically converted to the unit selected in the 'Size Unit' parameter (KiB, MiB, GiB, TiB, PiB)."
   }
 
@@ -108,6 +167,7 @@ view: bucket_attributes {
     label: "Location"
     type: string
     sql: ${TABLE}.location ;;
+    drill_fields: [project_attributes.project_id, bucket_name]
     description: "The geographic location where the bucket's data resides. Values can represent a single region (e.g., 'us-central1'), dual-region, or multi-region (e.g., 'US'). Determines data residency, availability, and pricing."
   }
 
@@ -137,6 +197,7 @@ view: bucket_attributes {
     label: "Project number"
     type: string
     sql: CAST(${TABLE}.project AS STRING) ;;
+    drill_fields: [bucket_name, storage_class]
     description: "The unique, immutable numeric identifier for the Google Cloud project containing this bucket."
   }
 
@@ -175,6 +236,7 @@ view: bucket_attributes {
     label: "Storage class"
     type: string
     sql: ${TABLE}.storageClass ;;
+    drill_fields: [bucket_name, location]
     description: "The default storage tier assigned to new objects in the bucket. Determines the balance between storage costs and retrieval pricing. Common values include 'Standard', 'Nearline', 'Coldline', 'Archive', and 'Rapid' ."
   }
 
@@ -222,6 +284,7 @@ view: bucket_attributes {
   }
 
   dimension: bucket_level_access_disabled {
+    hidden: yes
     label: "Is bucket level access disabled"
     group_label: "IAM configuration"
     type: yesno
@@ -306,6 +369,7 @@ view: bucket_attributes {
   }
 
   dimension: retention_duration_timeframe_selection {
+    hidden: yes
     group_label: "Soft-delete"
     label: "Retention duration"
     label_from_parameter: retention_duration_timeframe
@@ -321,6 +385,8 @@ view: bucket_attributes {
         ${retention_duration_days}
       {% elsif retention_duration_timeframe._parameter_value == "'Weeks'" %}
         ${retention_duration_weeks}
+      {% elsif retention_duration_timeframe._parameter_value == "'Months'" %}
+        ${retention_duration_months}
       {% else %}
         NULL
       {% endif %};;
@@ -373,7 +439,7 @@ view: bucket_attributes {
     type: string
     sql:
       CASE
-        WHEN ${TABLE}.softDeletePolicy.retentionDurationSeconds IS NOT NULL THEN 'Enabled'
+        WHEN ${soft_delete_enabled} THEN 'Enabled'
         ELSE 'Disabled'
       END ;;
     description: "The string status of the soft-delete policy (Enabled/Disabled)."
@@ -394,22 +460,6 @@ view: bucket_attributes {
   # --------------------------------------------------------------------------------------------------------
   # ---------------------------- Aid Dimensions -------------------------------
   # --------------------------------------------------------------------------------------------------------
-
-  dimension: bucket_size_aid {
-    label: "Bucket size (aid)"
-    hidden: yes
-    type: string
-    sql:
-      CASE
-        WHEN ${TABLE}.totalSize >= POW(1024,5) THEN CONCAT(CAST(ROUND(${TABLE}.totalSize / POW(1024,5), 2) AS STRING), " PiB")
-        WHEN ${TABLE}.totalSize >= POW(1024,4) THEN CONCAT(CAST(ROUND(${TABLE}.totalSize / POW(1024,4), 2) AS STRING), " TiB")
-        WHEN ${TABLE}.totalSize >= POW(1024,3) THEN CONCAT(CAST(ROUND(${TABLE}.totalSize / POW(1024,3), 2) AS STRING), " GiB")
-        WHEN ${TABLE}.totalSize >= POW(1024,2) THEN CONCAT(CAST(ROUND(${TABLE}.totalSize / POW(1024,2), 2) AS STRING), " MiB")
-        WHEN ${TABLE}.totalSize >= 1024 THEN CONCAT(CAST(ROUND(${TABLE}.totalSize / 1024, 2) AS STRING), " KiB")
-        ELSE CONCAT(CAST(${TABLE}.totalSize AS STRING), " B")
-      END ;;
-    description: "A helper dimension that formats the raw bucket size (bytes) into human-readable IEC units (KiB, MiB, GiB, etc.). Used to populate the HTML 'size' parameter."
-  }
 
   dimension: total_row_label {
     label: "Total row label (aid)"
@@ -463,8 +513,28 @@ view: bucket_attributes {
     label: "Total buckets"
     type: count_distinct
     value_format: "#,##0"
-    drill_fields: [detail*]
+    drill_fields: [summary_drill*]
     sql: ${bucket_name} ;;
+    link: {
+      label: "Buckets by Storage Class (Column Chart)"
+      url: "{% assign vis_config = '{\"type\":\"looker_column\",\"x_axis_gridlines\":false,\"y_axis_gridlines\":true,\"show_view_names\":false,\"show_value_labels\":true,\"legend_position\":\"center\",\"series_colors\":{\"bucket_attributes.bucket_count\":\"#1A73E8\"},\"defaults_version\":1}' %}{{ drill_buckets_by_storage_class._link | replace: '&limit=500', '' }}&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis&sorts=bucket_attributes.bucket_count+desc&limit=25"
+    }
+    link: {
+      label: "Non-Compliant Buckets: Missing PAP (Table)"
+      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}{{ drill_security_by_bucket._link | replace: '&limit=500', '' }}&f[bucket_attributes.public_access_prevention]=-ENFORCED&sorts=bucket_attributes.total_storage_size+desc&limit=100&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis"
+    }
+    link: {
+      label: "Buckets Without UBLA (Table)"
+      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}{{ drill_security_by_bucket._link | replace: '&limit=500', '' }}&f[bucket_attributes.uniform_bucket_level_access]=No&sorts=bucket_attributes.total_storage_size+desc&limit=100&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis"
+    }
+    link: {
+      label: "Inspect All Bucket Security Posture"
+      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}{{ drill_security_by_bucket._link | replace: '&limit=500', '' }}&sorts=bucket_attributes.total_storage_size+desc&limit=100&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis"
+    }
+    link: {
+      label: "Buckets by Default Encryption: GMEK/CMEK (Column Chart)"
+      url: "{% assign vis_config = '{\"type\":\"looker_column\",\"x_axis_gridlines\":false,\"y_axis_gridlines\":true,\"show_view_names\":false,\"show_value_labels\":true,\"legend_position\":\"center\",\"series_colors\":{\"bucket_attributes.bucket_count\":\"#2BB8CA\"},\"defaults_version\":1}' %}{{ drill_buckets_by_encryption._link | replace: '&limit=500', '' }}&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis&sorts=bucket_attributes.bucket_count+desc&limit=25"
+    }
     description: "A measure that counts the total number of buckets within a snapshot."
   }
 
@@ -473,6 +543,7 @@ view: bucket_attributes {
     type: number
     value_format_name: percent_2
     sql: 1.0 * ${object_contexts_catalog__filtered_contexts.total_filtered_objects} / NULLIF(${object_sum}, 0) ;;
+    drill_fields: [context_coverage_drill*]
     description: "Calculates the percentage of total objects in the bucket that have matching object contexts attached."
   }
 
@@ -481,10 +552,24 @@ view: bucket_attributes {
     type: sum
     value_format: "#,##0"
     sql: ${object_count} ;;
+    drill_fields: [summary_drill*]
+    link: {
+      label: "[Object Level] Explore Top 100 Objects (Object Attributes)"
+      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}/explore/{{ _model._name }}/object_attributes?fields=object_attributes.bucket_name,object_attributes.object_name,object_attributes.storage_class,object_attributes.object_encryption_type_formatted,object_attributes.size,object_attributes.created_date&sorts=object_attributes.size+desc&limit=100{% if bucket_name._in_query %}{% if bucket_name._value != blank %}&f[object_attributes.bucket_name]={{ bucket_name._value | url_encode }}{% endif %}{% elsif _filters['bucket_attributes.bucket_name'] != blank %}&f[object_attributes.bucket_name]={{ _filters['bucket_attributes.bucket_name'] | url_encode }}{% endif %}{% if location._in_query %}{% if location._value != blank %}&f[object_attributes.location]={{ location._value | url_encode }}{% endif %}{% elsif _filters['bucket_attributes.location'] != blank %}&f[object_attributes.location]={{ _filters['bucket_attributes.location'] | url_encode }}{% endif %}{% if project_attributes.project_id._in_query %}{% if project_attributes.project_id._value != blank %}&f[project_attributes.project_id]={{ project_attributes.project_id._value | url_encode }}{% endif %}{% elsif _filters['project_attributes.project_id'] != blank %}&f[project_attributes.project_id]={{ _filters['project_attributes.project_id'] | url_encode }}{% endif %}{% unless bucket_name._in_query %}{% if storage_class._in_query %}{% if storage_class._value != blank %}&f[object_attributes.storage_class]={{ storage_class._value | url_encode }}{% endif %}{% elsif _filters['bucket_attributes.storage_class'] != blank %}&f[object_attributes.storage_class]={{ _filters['bucket_attributes.storage_class'] | url_encode }}{% endif %}{% endunless %}&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis"
+    }
+    link: {
+      label: "[Object Level] Explore Object Storage Classes (Object Attributes)"
+      url: "{% assign vis_config = '{\"type\":\"looker_column\",\"x_axis_gridlines\":false,\"y_axis_gridlines\":true,\"show_view_names\":false,\"show_value_labels\":true,\"legend_position\":\"center\",\"series_colors\":{\"object_attributes.total_storage_size\":\"#1A73E8\",\"object_attributes.object_count\":\"#7CB342\"},\"y_axes\":[{\"label\":\"Total Storage Size\",\"orientation\":\"left\",\"series\":[{\"id\":\"object_attributes.total_storage_size\",\"name\":\"Total storage size\",\"axisId\":\"object_attributes.total_storage_size\"}],\"showLabels\":true,\"showValues\":true},{\"label\":\"Total Objects\",\"orientation\":\"right\",\"series\":[{\"id\":\"object_attributes.object_count\",\"name\":\"Total objects\",\"axisId\":\"object_attributes.object_count\"}],\"showLabels\":true,\"showValues\":true}],\"defaults_version\":1}' %}/explore/{{ _model._name }}/object_attributes?fields=object_attributes.storage_class,object_attributes.object_count,object_attributes.total_storage_size&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis&sorts=object_attributes.total_storage_size+desc&limit=25{% if bucket_name._in_query %}{% if bucket_name._value != blank %}&f[object_attributes.bucket_name]={{ bucket_name._value | url_encode }}{% endif %}{% elsif _filters['bucket_attributes.bucket_name'] != blank %}&f[object_attributes.bucket_name]={{ _filters['bucket_attributes.bucket_name'] | url_encode }}{% endif %}{% if location._in_query %}{% if location._value != blank %}&f[object_attributes.location]={{ location._value | url_encode }}{% endif %}{% elsif _filters['bucket_attributes.location'] != blank %}&f[object_attributes.location]={{ _filters['bucket_attributes.location'] | url_encode }}{% endif %}{% if project_attributes.project_id._in_query %}{% if project_attributes.project_id._value != blank %}&f[project_attributes.project_id]={{ project_attributes.project_id._value | url_encode }}{% endif %}{% elsif _filters['project_attributes.project_id'] != blank %}&f[project_attributes.project_id]={{ _filters['project_attributes.project_id'] | url_encode }}{% endif %}"
+    }
+    link: {
+      label: "[Bucket Level] Top 25 Buckets by Object Count (Bar Chart)"
+      url: "{% assign vis_config = '{\"type\":\"looker_bar\",\"x_axis_gridlines\":false,\"y_axis_gridlines\":true,\"show_view_names\":false,\"show_value_labels\":true,\"legend_position\":\"center\",\"series_colors\":{\"bucket_attributes.object_sum\":\"#1A73E8\"},\"defaults_version\":1}' %}{{ drill_objects_by_bucket._link | replace: '&limit=500', '' }}&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis&sorts=bucket_attributes.object_sum+desc&limit=25"
+    }
     description: "A measure that sums the total number of objects inside a Bucket within the latest snapshot."
   }
 
   measure: selected_measure {
+    hidden: yes
     label_from_parameter: aggregate_function
     type: number
     value_format: "#,##0.00"
@@ -495,11 +580,64 @@ view: bucket_attributes {
         ${total_storage_size}
       {% endif %};;
     html:
+      <a href="#drillmenu" target="_self" style="color:inherit;text-decoration:none;">
       {% if aggregate_function._parameter_value == "total_objects" %}
-        <span><number>{{ object_sum_aid._value }}</number></span>
-      {% elsif aggregate_function._parameter_value == "total_storage_size" %}
-        <span>{{ sum_storage_aid._value }}</span>
-      {% endif %};;
+        {% if value == nil %}
+          <span>-</span>
+        {% else %}
+          {% assign n_int = value | round: 0 | append: '' | split: '.' | first %}
+          {% assign digits = n_int | split: '' %}
+          {% assign nlen = digits.size %}
+          <span>{% for d in digits %}{% assign rem = nlen | minus: forloop.index | modulo: 3 %}{{ d }}{% if rem == 0 and forloop.last == false and d != '-' %},{% endif %}{% endfor %}</span>
+        {% endif %}
+      {% else %}
+        {% if value == nil %}
+          <span>-</span>
+        {% else %}
+          {% assign u = size_unit._parameter_value %}
+          {% if u == "PiB" %}
+            {% assign b = value | times: 1125899906842624.0 %}
+          {% elsif u == "TiB" %}
+            {% assign b = value | times: 1099511627776.0 %}
+          {% elsif u == "GiB" %}
+            {% assign b = value | times: 1073741824.0 %}
+          {% elsif u == "MiB" %}
+            {% assign b = value | times: 1048576.0 %}
+          {% elsif u == "KiB" %}
+            {% assign b = value | times: 1024.0 %}
+          {% else %}
+            {% assign b = value | times: 1.0 %}
+          {% endif %}
+          {% assign abs_b = b | abs %}
+          {% if abs_b >= 1152921504606846976.0 %}
+            <span>{{ b | divided_by: 1152921504606846976.0 | round: 2 }} EiB</span>
+          {% elsif abs_b >= 1125899906842624.0 %}
+            <span>{{ b | divided_by: 1125899906842624.0 | round: 2 }} PiB</span>
+          {% elsif abs_b >= 1099511627776.0 %}
+            <span>{{ b | divided_by: 1099511627776.0 | round: 2 }} TiB</span>
+          {% elsif abs_b >= 1073741824.0 %}
+            <span>{{ b | divided_by: 1073741824.0 | round: 2 }} GiB</span>
+          {% elsif abs_b >= 1048576.0 %}
+            <span>{{ b | divided_by: 1048576.0 | round: 2 }} MiB</span>
+          {% elsif abs_b >= 1024.0 %}
+            <span>{{ b | divided_by: 1024.0 | round: 2 }} KiB</span>
+          {% else %}
+            <span>{{ b | round: 0 }} B</span>
+          {% endif %}
+        {% endif %}
+      {% endif %}
+    
+      </a>
+    ;;
+    drill_fields: [summary_drill*]
+    link: {
+      label: "[Object Level] Explore Top 100 Objects (Object Attributes)"
+      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}/explore/{{ _model._name }}/object_attributes?fields=object_attributes.bucket_name,object_attributes.object_name,object_attributes.storage_class,object_attributes.object_encryption_type_formatted,object_attributes.size,object_attributes.created_date&sorts=object_attributes.size+desc&limit=100{% if bucket_name._in_query %}{% if bucket_name._value != blank %}&f[object_attributes.bucket_name]={{ bucket_name._value | url_encode }}{% endif %}{% elsif _filters['bucket_attributes.bucket_name'] != blank %}&f[object_attributes.bucket_name]={{ _filters['bucket_attributes.bucket_name'] | url_encode }}{% endif %}{% if location._in_query %}{% if location._value != blank %}&f[object_attributes.location]={{ location._value | url_encode }}{% endif %}{% elsif _filters['bucket_attributes.location'] != blank %}&f[object_attributes.location]={{ _filters['bucket_attributes.location'] | url_encode }}{% endif %}{% if project_attributes.project_id._in_query %}{% if project_attributes.project_id._value != blank %}&f[project_attributes.project_id]={{ project_attributes.project_id._value | url_encode }}{% endif %}{% elsif _filters['project_attributes.project_id'] != blank %}&f[project_attributes.project_id]={{ _filters['project_attributes.project_id'] | url_encode }}{% endif %}{% unless bucket_name._in_query %}{% if storage_class._in_query %}{% if storage_class._value != blank %}&f[object_attributes.storage_class]={{ storage_class._value | url_encode }}{% endif %}{% elsif _filters['bucket_attributes.storage_class'] != blank %}&f[object_attributes.storage_class]={{ _filters['bucket_attributes.storage_class'] | url_encode }}{% endif %}{% endunless %}&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis"
+    }
+    link: {
+      label: "[Bucket Level] Top 25 Buckets by Selected Metric (Bar Chart)"
+      url: "{% assign vis_config = '{\"type\":\"looker_bar\",\"x_axis_gridlines\":false,\"y_axis_gridlines\":true,\"show_view_names\":false,\"show_value_labels\":true,\"legend_position\":\"center\",\"series_colors\":{\"bucket_attributes.selected_measure\":\"#1A73E8\"},\"defaults_version\":1}' %}{{ drill_selected_by_bucket._link | replace: '&limit=500', '' }}&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis&sorts=bucket_attributes.selected_measure+desc&limit=25"
+    }
     description: "Dynamically switches the metric displayed based on the 'Aggregate Function' parameter. Use this to toggle between Total Objects and Total Storage Size within a single visualization."
   }
 
@@ -521,7 +659,74 @@ view: bucket_attributes {
       {% else %}
         ${TABLE}.totalSize
       {% endif %};;
-    html: <span>{{ sum_storage_aid._value }}</span> ;;
+    html:
+      <a href="#drillmenu" target="_self" style="color:inherit;text-decoration:none;">
+      {% if value == nil %}
+        <span>-</span>
+      {% else %}
+        {% assign u = size_unit._parameter_value %}
+        {% if u == "PiB" %}
+          {% assign b = value | times: 1125899906842624.0 %}
+        {% elsif u == "TiB" %}
+          {% assign b = value | times: 1099511627776.0 %}
+        {% elsif u == "GiB" %}
+          {% assign b = value | times: 1073741824.0 %}
+        {% elsif u == "MiB" %}
+          {% assign b = value | times: 1048576.0 %}
+        {% elsif u == "KiB" %}
+          {% assign b = value | times: 1024.0 %}
+        {% else %}
+          {% assign b = value | times: 1.0 %}
+        {% endif %}
+        {% assign abs_b = b | abs %}
+        {% if abs_b >= 1152921504606846976.0 %}
+          <span>{{ b | divided_by: 1152921504606846976.0 | round: 2 }} EiB</span>
+        {% elsif abs_b >= 1125899906842624.0 %}
+          <span>{{ b | divided_by: 1125899906842624.0 | round: 2 }} PiB</span>
+        {% elsif abs_b >= 1099511627776.0 %}
+          <span>{{ b | divided_by: 1099511627776.0 | round: 2 }} TiB</span>
+        {% elsif abs_b >= 1073741824.0 %}
+          <span>{{ b | divided_by: 1073741824.0 | round: 2 }} GiB</span>
+        {% elsif abs_b >= 1048576.0 %}
+          <span>{{ b | divided_by: 1048576.0 | round: 2 }} MiB</span>
+        {% elsif abs_b >= 1024.0 %}
+          <span>{{ b | divided_by: 1024.0 | round: 2 }} KiB</span>
+        {% else %}
+          <span>{{ b | round: 0 }} B</span>
+        {% endif %}
+      {% endif %}
+    
+      </a>
+    ;;
+    drill_fields: [summary_drill*]
+    link: {
+      label: "[Object Level] Explore Top 100 Largest Objects (Object Attributes)"
+      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}/explore/{{ _model._name }}/object_attributes?fields=object_attributes.bucket_name,object_attributes.object_name,object_attributes.storage_class,object_attributes.object_encryption_type_formatted,object_attributes.size,object_attributes.created_date&sorts=object_attributes.size+desc&limit=100{% if bucket_name._in_query %}{% if bucket_name._value != blank %}&f[object_attributes.bucket_name]={{ bucket_name._value | url_encode }}{% endif %}{% elsif _filters['bucket_attributes.bucket_name'] != blank %}&f[object_attributes.bucket_name]={{ _filters['bucket_attributes.bucket_name'] | url_encode }}{% endif %}{% if location._in_query %}{% if location._value != blank %}&f[object_attributes.location]={{ location._value | url_encode }}{% endif %}{% elsif _filters['bucket_attributes.location'] != blank %}&f[object_attributes.location]={{ _filters['bucket_attributes.location'] | url_encode }}{% endif %}{% if project_attributes.project_id._in_query %}{% if project_attributes.project_id._value != blank %}&f[project_attributes.project_id]={{ project_attributes.project_id._value | url_encode }}{% endif %}{% elsif _filters['project_attributes.project_id'] != blank %}&f[project_attributes.project_id]={{ _filters['project_attributes.project_id'] | url_encode }}{% endif %}{% unless bucket_name._in_query %}{% if storage_class._in_query %}{% if storage_class._value != blank %}&f[object_attributes.storage_class]={{ storage_class._value | url_encode }}{% endif %}{% elsif _filters['bucket_attributes.storage_class'] != blank %}&f[object_attributes.storage_class]={{ _filters['bucket_attributes.storage_class'] | url_encode }}{% endif %}{% endunless %}&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis"
+    }
+    link: {
+      label: "[Object Level] Explore Object Storage Classes (Object Attributes)"
+      url: "{% assign vis_config = '{\"type\":\"looker_column\",\"x_axis_gridlines\":false,\"y_axis_gridlines\":true,\"show_view_names\":false,\"show_value_labels\":true,\"legend_position\":\"center\",\"series_colors\":{\"object_attributes.total_storage_size\":\"#1A73E8\",\"object_attributes.object_count\":\"#7CB342\"},\"y_axes\":[{\"label\":\"Total Storage Size\",\"orientation\":\"left\",\"series\":[{\"id\":\"object_attributes.total_storage_size\",\"name\":\"Total storage size\",\"axisId\":\"object_attributes.total_storage_size\"}],\"showLabels\":true,\"showValues\":true},{\"label\":\"Total Objects\",\"orientation\":\"right\",\"series\":[{\"id\":\"object_attributes.object_count\",\"name\":\"Total objects\",\"axisId\":\"object_attributes.object_count\"}],\"showLabels\":true,\"showValues\":true}],\"defaults_version\":1}' %}/explore/{{ _model._name }}/object_attributes?fields=object_attributes.storage_class,object_attributes.object_count,object_attributes.total_storage_size&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis&sorts=object_attributes.total_storage_size+desc&limit=25{% if bucket_name._in_query %}{% if bucket_name._value != blank %}&f[object_attributes.bucket_name]={{ bucket_name._value | url_encode }}{% endif %}{% elsif _filters['bucket_attributes.bucket_name'] != blank %}&f[object_attributes.bucket_name]={{ _filters['bucket_attributes.bucket_name'] | url_encode }}{% endif %}{% if location._in_query %}{% if location._value != blank %}&f[object_attributes.location]={{ location._value | url_encode }}{% endif %}{% elsif _filters['bucket_attributes.location'] != blank %}&f[object_attributes.location]={{ _filters['bucket_attributes.location'] | url_encode }}{% endif %}{% if project_attributes.project_id._in_query %}{% if project_attributes.project_id._value != blank %}&f[project_attributes.project_id]={{ project_attributes.project_id._value | url_encode }}{% endif %}{% elsif _filters['project_attributes.project_id'] != blank %}&f[project_attributes.project_id]={{ _filters['project_attributes.project_id'] | url_encode }}{% endif %}"
+    }
+    link: {
+      label: "[Bucket Level] Top 25 Largest Buckets (Bar Chart)"
+      url: "{% assign vis_config = '{\"type\":\"looker_bar\",\"x_axis_gridlines\":false,\"y_axis_gridlines\":true,\"show_view_names\":false,\"show_value_labels\":true,\"legend_position\":\"center\",\"series_colors\":{\"bucket_attributes.total_storage_size\":\"#1A73E8\"},\"defaults_version\":1}' %}{{ drill_size_by_bucket._link | replace: '&limit=500', '' }}&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis&sorts=bucket_attributes.total_storage_size+desc&limit=25"
+    }
+    link: {
+      label: "Storage Size by Storage Class (Column Chart)"
+      url: "{% assign vis_config = '{\"type\":\"looker_column\",\"x_axis_gridlines\":false,\"y_axis_gridlines\":true,\"show_view_names\":false,\"show_value_labels\":true,\"legend_position\":\"center\",\"series_colors\":{\"bucket_attributes.total_storage_size\":\"#1A73E8\"},\"defaults_version\":1}' %}{{ drill_size_by_storage_class._link | replace: '&limit=500', '' }}&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis&sorts=bucket_attributes.total_storage_size+desc&limit=25"
+    }
+    link: {
+      label: "Inspect Bucket Security Posture"
+      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}{{ drill_security_by_bucket._link | replace: '&limit=500', '' }}&sorts=bucket_attributes.total_storage_size+desc&limit=100&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis"
+    }
+    link: {
+      label: "Cost Optimization: No Autoclass & No Lifecycle (Top 100)"
+      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}{{ drill_protection_by_bucket._link | replace: '&limit=500', '' }}&f[bucket_attributes.enabled]=No&f[bucket_attributes.lifecycle]=No&sorts=bucket_attributes.total_storage_size+desc&limit=100&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis"
+    }
+    link: {
+      label: "Inspect Data Protection & Lifecycle Posture"
+      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}{{ drill_protection_by_bucket._link | replace: '&limit=500', '' }}&sorts=bucket_attributes.total_storage_size+desc&limit=100&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis"
+    }
     description: "Calculates the total storage size. Visualizations display a formatted string (e.g., '5.2 GiB') via HTML. For exports (CSV/Excel), this returns the raw numeric value scaled to the unit selected in the 'Size Unit' parameter."
   }
 
@@ -529,36 +734,12 @@ view: bucket_attributes {
   # ---------------------------- Aid Measures -------------------------------
   # --------------------------------------------------------------------------------------------------------
 
-  measure: object_sum_aid {
-    label: "Total objects (aid)"
-    hidden: yes
-    type: string
-    sql: FORMAT("%'d", ${object_sum}) ;;
-    description: "Helper measure that formats the total object count as a string with thousands separators (e.g., '1,234,567'). Designed for use in HTML Liquid templates where native Looker value formatting might be bypassed."
-  }
-
-  measure: sum_storage_aid {
-    label: "Total storage size (aid)"
-    hidden: yes
-    type: string
-    sql:
-      CASE
-        WHEN SUM(${TABLE}.totalSize) >= POW(1024,6) THEN CONCAT(CAST(ROUND(SUM(${TABLE}.totalSize) / POW(1024,6), 2) AS STRING), " EiB")
-        WHEN SUM(${TABLE}.totalSize) >= POW(1024,5) THEN CONCAT(CAST(ROUND(SUM(${TABLE}.totalSize) / POW(1024,5), 2) AS STRING), " PiB")
-        WHEN SUM(${TABLE}.totalSize) >= POW(1024,4) THEN CONCAT(CAST(ROUND(SUM(${TABLE}.totalSize) / POW(1024,4), 2) AS STRING), " TiB")
-        WHEN SUM(${TABLE}.totalSize) >= POW(1024,3) THEN CONCAT(CAST(ROUND(SUM(${TABLE}.totalSize) / POW(1024,3), 2) AS STRING), " GiB")
-        WHEN SUM(${TABLE}.totalSize) >= POW(1024,2) THEN CONCAT(CAST(ROUND(SUM(${TABLE}.totalSize) / POW(1024,2), 2) AS STRING), " MiB")
-        WHEN SUM(${TABLE}.totalSize) >= 1024 THEN CONCAT(CAST(ROUND(SUM(${TABLE}.totalSize) / 1024, 0) AS STRING), " KiB")
-        ELSE CONCAT(CAST(SUM(${TABLE}.totalSize) AS STRING), " B")
-      END ;;
-    description: "Helper measure that calculates the total storage size and converts it to the largest appropriate IEC unit (e.g., GiB, TiB) as a string. Used for HTML formatting in the 'Total Storage Size' measure."
-  }
-
   # --------------------------------------------------------------------------------------------------------
   # ---------------------------- Parameters -------------------------------
   # --------------------------------------------------------------------------------------------------------
 
   parameter: retention_duration_timeframe {
+    hidden: yes
     label: "Retention duration timeframe"
     type: string
 
@@ -639,6 +820,7 @@ view: bucket_attributes {
   # --------------------------------------------------------------------------------------------------------
 
   parameter: aggregate_function {
+    hidden: yes
     label: "Aggregate function"
     type: unquoted
     allowed_value: {
@@ -660,38 +842,136 @@ view: bucket_attributes {
   # --------------------------------------------------------------------------------------------------------
 
   filter: filter_context_key {
+    hidden: yes
     label: "Filter: Context Key"
     type: string
     description: "Use this to filter Context Coverage without deleting empty buckets."
   }
 
   filter: filter_context_value {
+    hidden: yes
     label: "Filter: Context Value"
     type: string
     description: "Use this to filter Context Coverage without deleting empty buckets."
   }
 
+  # --------------------------------------------------------------------------------------------------------
+  # ---------------------------- Drill Helper Measures ----------------------
+  # --------------------------------------------------------------------------------------------------------
 
+  measure: drill_buckets_by_encryption {
+    hidden: yes
+    type: number
+    sql: ${bucket_count} ;;
+    drill_fields: [bucket_default_encryption, bucket_count]
+    description: "Drill helper for bucket count by default encryption (GMEK/CMEK)."
+  }
 
+  measure: drill_buckets_by_storage_class {
+    hidden: yes
+    type: number
+    sql: ${bucket_count} ;;
+    drill_fields: [storage_class, bucket_count]
+    description: "Drill helper for bucket count by storage class (1 dim + 1 measure)."
+  }
 
+  measure: drill_objects_by_bucket {
+    hidden: yes
+    type: number
+    sql: ${object_sum} ;;
+    drill_fields: [bucket_name, object_sum]
+    description: "Drill helper for Top-N buckets by object count (1 dim + 1 measure)."
+  }
 
-  set: detail {
+  measure: drill_protection_by_bucket {
+    hidden: yes
+    type: number
+    sql: ${total_storage_size} ;;
+    drill_fields: [protection_drill*]
+    description: "Drill helper for bucket data protection, lifecycle, and cost-automation posture."
+  }
+
+  measure: drill_security_by_bucket {
+    hidden: yes
+    type: number
+    sql: ${bucket_count} ;;
+    drill_fields: [security_drill*]
+    description: "Drill helper for bucket security posture breakdown."
+  }
+
+  measure: drill_selected_by_bucket {
+    hidden: yes
+    type: number
+    sql: ${selected_measure} ;;
+    drill_fields: [bucket_name, selected_measure]
+    description: "Parameter-aware drill helper for Top-N buckets by selected metric."
+  }
+
+  measure: drill_size_by_bucket {
+    hidden: yes
+    type: number
+    sql: ${total_storage_size} ;;
+    drill_fields: [bucket_name, total_storage_size]
+    description: "Drill helper for Top-N largest buckets (1 dim + 1 measure)."
+  }
+
+  measure: drill_size_by_storage_class {
+    hidden: yes
+    type: number
+    sql: ${total_storage_size} ;;
+    drill_fields: [storage_class, total_storage_size]
+    description: "Drill helper for storage size by storage class (1 dim + 1 measure)."
+  }
+
+  # --------------------------------------------------------------------------------------------------------
+  # ---------------------------- Sets (Drill Fields) ------------------------
+  # --------------------------------------------------------------------------------------------------------
+
+  set: context_coverage_drill {
     fields: [
-      snapshot_time,
+      project_attributes.project_id,
       bucket_name,
       location,
-      project,
-      storage_class,
-      bucket_policy_only,
-      public_access_prevention,
-      enabled,
-      autoclass_toggle_time,
-      versioning,
-      lifecycle,
-      metageneration,
-      created_time,
-      effective_time,
-      retention_duration_seconds
+      object_sum,
+      object_contexts_catalog__filtered_contexts.total_filtered_objects,
+      context_coverage
     ]
   }
+
+  set: protection_drill {
+    fields: [
+      project_attributes.project_id,
+      bucket_name,
+      bucket_retention_configuration,
+      soft_delete_status,
+      enabled,
+      lifecycle,
+      total_storage_size
+    ]
+  }
+
+  set: security_drill {
+    fields: [
+      project_attributes.project_id,
+      bucket_name,
+      location,
+      public_access_prevention,
+      uniform_bucket_level_access_status,
+      bucket_default_encryption,
+      total_storage_size
+    ]
+  }
+
+  set: summary_drill {
+    fields: [
+      project_attributes.project_id,
+      bucket_name,
+      location,
+      storage_class,
+      total_storage_size,
+      object_sum
+    ]
+  }
+
+  drill_fields: [summary_drill*]
 }

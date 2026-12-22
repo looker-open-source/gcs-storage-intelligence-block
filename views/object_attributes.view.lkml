@@ -2,7 +2,7 @@
 # Owner: Google Cloud Storage
 # Contact Method: insights-customer-support@google.com
 # Created Date: March 24, 2025
-# Modified Date: Nov 4, 2026
+# Modified Date: Dec 16, 2026
 # Purpose: Contains information about the Object Attributes View Table inside the Storage Intelligence linked Dataset.
 # --------------------------------------------------------------------------
 view: object_attributes {
@@ -20,14 +20,15 @@ view: object_attributes {
     type: string
     sql:
       CONCAT(
-        CAST(${TABLE}.snapshotTime AS STRING), '_',
-        CAST(${TABLE}.generation AS STRING), '_',
-        ${TABLE}.name, '_',
-        ${TABLE}.location, '_',
-        CAST(${TABLE}.project AS STRING), '_',
-        CAST(${TABLE}.timeCreated AS STRING)
+        COALESCE(CAST(${TABLE}.snapshotTime AS STRING), ''), '_',
+        COALESCE(CAST(${TABLE}.generation AS STRING), ''), '_',
+        COALESCE(${TABLE}.bucket, ''), '_',
+        COALESCE(${TABLE}.name, ''), '_',
+        COALESCE(${TABLE}.location, ''), '_',
+        COALESCE(CAST(${TABLE}.project AS STRING), ''), '_',
+        COALESCE(CAST(${TABLE}.timeCreated AS STRING), '')
       ) ;;
-    description: "A hidden, composite primary key used to uniquely identify records. It is constructed by concatenating the snapshot time, generation, name, location, project, and time created."
+    description: "A hidden, null-safe composite primary key used to uniquely identify object snapshot records. It deterministically concatenates snapshot time, generation, bucket, name, location, project, and time created using COALESCE."
   }
 
   # --------------------------------------------------------------------------------------------------------
@@ -38,6 +39,28 @@ view: object_attributes {
     label: "Bucket name"
     type: string
     sql: ${TABLE}.bucket ;;
+    drill_fields: [folder, storage_class, object_encryption_type_formatted]
+    link: {
+      label: "Open Bucket in Google Cloud Console"
+      url: "https://console.cloud.google.com/storage/browser/{{ value | encode_uri }}{% if project_attributes.project_id._value != blank %}?project={{ project_attributes.project_id._value | url_encode }}{% endif %}"
+      icon_url: "https://www.gstatic.com/images/branding/product/1x/google_cloud_48dp.png"
+    }
+    link: {
+      label: "[Object Level] List Top 100 Objects in This Bucket"
+      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}/explore/{{ _model._name }}/object_attributes?fields=project_attributes.project_id,object_attributes.bucket_name,object_attributes.object_name,object_attributes.storage_class,object_attributes.object_encryption_type_formatted,object_attributes.read_public_access,object_attributes.size&f[object_attributes.bucket_name]={{ value | replace: '_', '^_' | url_encode }}{% if read_public_access._in_query and read_public_access._value != blank %}&f[object_attributes.read_public_access]={{ read_public_access._value | url_encode }}{% elsif _filters['object_attributes.read_public_access'] != blank %}&f[object_attributes.read_public_access]={{ _filters['object_attributes.read_public_access'] | url_encode }}{% endif %}{% if write_public_access._in_query and write_public_access._value != blank %}&f[object_attributes.write_public_access]={{ write_public_access._value | url_encode }}{% elsif _filters['object_attributes.write_public_access'] != blank %}&f[object_attributes.write_public_access]={{ _filters['object_attributes.write_public_access'] | url_encode }}{% endif %}{% if storage_class._in_query and storage_class._value != blank %}&f[object_attributes.storage_class]={{ storage_class._value | url_encode }}{% elsif _filters['object_attributes.storage_class'] != blank %}&f[object_attributes.storage_class]={{ _filters['object_attributes.storage_class'] | url_encode }}{% endif %}{% if object_encryption_type_formatted._in_query and object_encryption_type_formatted._value != blank %}&f[object_attributes.object_encryption_type_formatted]={{ object_encryption_type_formatted._value | url_encode }}{% elsif _filters['object_attributes.object_encryption_type_formatted'] != blank %}&f[object_attributes.object_encryption_type_formatted]={{ _filters['object_attributes.object_encryption_type_formatted'] | url_encode }}{% endif %}{% if object_status._in_query and object_status._value != blank %}&f[object_attributes.object_status]={{ object_status._value | url_encode }}{% elsif _filters['object_attributes.object_status'] != blank %}&f[object_attributes.object_status]={{ _filters['object_attributes.object_status'] | url_encode }}{% endif %}{% if object_retention_profile._in_query and object_retention_profile._value != blank %}&f[object_attributes.object_retention_profile]={{ object_retention_profile._value | url_encode }}{% elsif _filters['object_attributes.object_retention_profile'] != blank %}&f[object_attributes.object_retention_profile]={{ _filters['object_attributes.object_retention_profile'] | url_encode }}{% endif %}&sorts=object_attributes.size+desc&limit=100&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis"
+    }
+    link: {
+      label: "[Bucket Level] Explore Bucket Configuration & Security"
+      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}/explore/{{ _model._name }}/bucket_attributes?fields=bucket_attributes.bucket_name,bucket_attributes.location,bucket_attributes.storage_class,bucket_attributes.public_access_prevention,bucket_attributes.uniform_bucket_level_access_status,bucket_attributes.bucket_default_encryption,bucket_attributes.total_storage_size&f[bucket_attributes.bucket_name]={{ value | url_encode }}&limit=100&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis"
+    }
+    link: {
+      label: "Explore Bucket Activity & 429 Errors"
+      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}/explore/{{ _model._name }}/bucket_activity?fields=bucket_activity.snapshot_start_date,bucket_activity.bucket_name,bucket_activity.total_requests,bucket_activity.total_429_error_responses,bucket_activity.error_rate,bucket_activity.total_data_egress&f[bucket_activity.bucket_name]={{ value | url_encode }}&sorts=bucket_activity.snapshot_start_date+desc&limit=100&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis"
+    }
+    link: {
+      label: "Explore Recent Object Events for Bucket"
+      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}/explore/{{ _model._name }}/object_events?fields=object_events.request_completion_time,object_events.bucket_name,object_events.object_name,object_events.request_operation,object_events.response_status,object_events.error_reason,object_events.request_processing_time&f[object_events.bucket_name]={{ value | url_encode }}&sorts=object_events.request_completion_time+desc&limit=100&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis"
+    }
     description: "The unique name of the Google Cloud Storage (GCS) bucket where the object resides."
   }
 
@@ -116,6 +139,7 @@ view: object_attributes {
     label: "Location"
     type: string
     sql: ${TABLE}.location ;;
+    drill_fields: [project_attributes.project_id, bucket_name]
     description: "The region or multi-region location of the source Google Cloud Storage (GCS) object."
   }
 
@@ -130,16 +154,12 @@ view: object_attributes {
     label: "Media link"
     type: string
     sql: ${TABLE}.mediaLink ;;
-    description: "A clickable URL that provides direct download access to the object's data."
-    link: {
-      label: "Go to link"
-      url: "{{ value }}"
-    }
+    description: "A raw JSON REST API download URL for the object's data (requires OAuth2 Bearer authentication; use Object Name -> Open Object in Google Cloud Console for browser access)."
   }
 
   dimension: metageneration {
     label: "Metageneration"
-    type: number
+    type: string
     sql: CAST(${TABLE}.metageneration AS STRING) ;;
     description: "The metadata version (metageneration) for this object's current generation. It is used for preconditions and metadata change detection, and is specific to the object's generation."
   }
@@ -155,6 +175,19 @@ view: object_attributes {
     label: "Object name"
     type: string
     sql: ${TABLE}.name ;;
+    link: {
+      label: "Open Object in Google Cloud Console"
+      url: "{% if bucket_name._in_query %}https://console.cloud.google.com/storage/browser/_details/{{ bucket_name._value | encode_uri }}/{{ value | encode_uri }}{% if project_attributes.project_id._in_query %}{% if project_attributes.project_id._value != blank %}?project={{ project_attributes.project_id._value | url_encode }}{% endif %}{% endif %}{% endif %}"
+      icon_url: "https://www.gstatic.com/images/branding/product/1x/google_cloud_48dp.png"
+    }
+    link: {
+      label: "Inspect Recent Events for This Object (Object Events)"
+      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}/explore/{{ _model._name }}/object_events?fields=object_events.request_completion_time,object_events.bucket_name,object_events.object_name,object_events.request_operation,object_events.response_status,object_events.error_reason,object_events.request_processing_time&f[object_events.object_name]={{ value | url_encode }}&sorts=object_events.request_completion_time+desc&limit=100{% if bucket_name._in_query %}{% if bucket_name._value != blank %}&f[object_events.bucket_name]={{ bucket_name._value | url_encode }}{% endif %}{% elsif _filters['object_attributes.bucket_name'] != blank %}&f[object_events.bucket_name]={{ _filters['object_attributes.bucket_name'] | url_encode }}{% endif %}&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis"
+    }
+    link: {
+      label: "Inspect Object Contexts (Object Contexts Catalog)"
+      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}/explore/{{ _model._name }}/object_contexts_catalog?fields=object_contexts_catalog.bucket_name,object_contexts_catalog.object_name,object_contexts_catalog__contexts.key,object_contexts_catalog__contexts.value,object_contexts_catalog__contexts.context_creation_time&f[object_contexts_catalog.object_name]={{ value | url_encode }}&limit=100{% if bucket_name._in_query %}{% if bucket_name._value != blank %}&f[object_contexts_catalog.bucket_name]={{ bucket_name._value | url_encode }}{% endif %}{% elsif _filters['object_attributes.bucket_name'] != blank %}&f[object_contexts_catalog.bucket_name]={{ _filters['object_attributes.bucket_name'] | url_encode }}{% endif %}&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis"
+    }
     description: "The name of the Google Cloud Storage (GCS) object from which data is being sourced."
   }
 
@@ -162,6 +195,7 @@ view: object_attributes {
     label: "Project number"
     type: string
     sql: CAST(${TABLE}.project AS STRING) ;;
+    drill_fields: [bucket_name, storage_class]
     description: "The Google Cloud project number associated with the project that contains the bucket."
   }
 
@@ -169,7 +203,15 @@ view: object_attributes {
     label: "Read public access"
     type: string
     sql: ${TABLE}.securityInsights.publicAccessInsight.readPublicAccess ;;
-    description: "The public readability status of the object."
+    html:
+      {% if value == 'PUBLIC' %}
+        <span style="display:inline-block;padding:2px 8px;border-radius:12px;font-weight:600;background-color:#FEF7E0;color:#9A5B00;border:1px solid #F9AB00;">{{ rendered_value }}</span>
+      {% elsif value == 'NOT_PUBLIC' %}
+        <span style="display:inline-block;padding:2px 8px;border-radius:12px;font-weight:500;background-color:#F1F3F4;color:#5F6368;border:1px solid #DADCE0;">{{ rendered_value }}</span>
+      {% else %}
+        <span>{{ rendered_value }}</span>
+      {% endif %} ;;
+    description: "The public readability status of the object, styled with WCAG-compliant alert pills (amber for PUBLIC read exposure, neutral gray for NOT_PUBLIC)."
   }
 
   dimension: retain_until_time_lock_status {
@@ -179,16 +221,11 @@ view: object_attributes {
     description: "The lock status of the object's retention period ('LOCKED' or 'UNLOCKED'). When locked, the object cannot be deleted or replaced, and the retention period cannot be shortened until the retain-until time has passed."
   }
 
-
   dimension: self_link {
     label: "Self link"
     type: string
     sql: ${TABLE}.selfLink ;;
-    description: "A clickable URL linking directly to this specific object in the source system."
-    link: {
-      label: "Go to link"
-      url: "{{ value }}"
-    }
+    description: "A raw JSON REST API metadata URL linking directly to this specific object (requires OAuth2 Bearer authentication; use Object Name -> Open Object in Google Cloud Console for browser access)."
   }
 
   dimension: size {
@@ -210,7 +247,41 @@ view: object_attributes {
         ${TABLE}.size
       {% endif %};;
     html:
-      <span>{{ size_aid._value }}</span> ;;
+      {% if value == nil %}
+        <span>-</span>
+      {% else %}
+        {% assign u = size_unit._parameter_value %}
+        {% if u == "PiB" %}
+          {% assign b = value | times: 1125899906842624.0 %}
+        {% elsif u == "TiB" %}
+          {% assign b = value | times: 1099511627776.0 %}
+        {% elsif u == "GiB" %}
+          {% assign b = value | times: 1073741824.0 %}
+        {% elsif u == "MiB" %}
+          {% assign b = value | times: 1048576.0 %}
+        {% elsif u == "KiB" %}
+          {% assign b = value | times: 1024.0 %}
+        {% else %}
+          {% assign b = value | times: 1.0 %}
+        {% endif %}
+        {% assign abs_b = b | abs %}
+        {% if abs_b >= 1152921504606846976.0 %}
+          <span>{{ b | divided_by: 1152921504606846976.0 | round: 2 }} EiB</span>
+        {% elsif abs_b >= 1125899906842624.0 %}
+          <span>{{ b | divided_by: 1125899906842624.0 | round: 2 }} PiB</span>
+        {% elsif abs_b >= 1099511627776.0 %}
+          <span>{{ b | divided_by: 1099511627776.0 | round: 2 }} TiB</span>
+        {% elsif abs_b >= 1073741824.0 %}
+          <span>{{ b | divided_by: 1073741824.0 | round: 2 }} GiB</span>
+        {% elsif abs_b >= 1048576.0 %}
+          <span>{{ b | divided_by: 1048576.0 | round: 2 }} MiB</span>
+        {% elsif abs_b >= 1024.0 %}
+          <span>{{ b | divided_by: 1024.0 | round: 2 }} KiB</span>
+        {% else %}
+          <span>{{ b | round: 0 }} B</span>
+        {% endif %}
+      {% endif %}
+    ;;
     description: "This dimension shows the object's size, automatically using the best unit (KiB, MiB, etc.) in Looker. For CSV or Sheets downloads, select your preferred unit with the 'Size Unit' parameter."
   }
 
@@ -218,6 +289,7 @@ view: object_attributes {
     label: "Storage class"
     type: string
     sql: ${TABLE}.storageClass ;;
+    drill_fields: [bucket_name, location]
     description: "The storage class of a Google Cloud Storage (GCS) object. It can be Standard, Nearline, Coldline, Archive or Rapid."
   }
 
@@ -232,9 +304,16 @@ view: object_attributes {
     label: "Write public access"
     type: string
     sql: ${TABLE}.securityInsights.publicAccessInsight.writePublicAccess ;;
-    description: "Indicates the public writability status of an object."
+    html:
+      {% if value == 'PUBLIC' %}
+        <span style="display:inline-block;padding:2px 8px;border-radius:12px;font-weight:600;background-color:#FCE8E6;color:#C5221F;border:1px solid #EA4335;">{{ rendered_value }}</span>
+      {% elsif value == 'NOT_PUBLIC' %}
+        <span style="display:inline-block;padding:2px 8px;border-radius:12px;font-weight:500;background-color:#F1F3F4;color:#5F6368;border:1px solid #DADCE0;">{{ rendered_value }}</span>
+      {% else %}
+        <span>{{ rendered_value }}</span>
+      {% endif %} ;;
+    description: "Indicates the public writability status of an object, styled with WCAG-compliant alert pills (red for PUBLIC exposure, neutral gray for NOT_PUBLIC)."
   }
-
 
   # --------------------------------------------------------------------------------------------------------
   # ---------------------------- Extra Dimensions -------------------------------
@@ -244,6 +323,7 @@ view: object_attributes {
     group_label: "Content type"
     type: string
     sql: REGEXP_EXTRACT(${TABLE}.contentType, r'^([^\\/]*)/[^\\/]*') ;;
+    drill_fields: [content_type_suffix, content_type, file_extension]
     description: "The primary media type, also known as the main type, in a Content-Type header. It provides a high-level classification of the data, enabling applications to understand the general format of the content. (e.g., text, image, audio, video, application)."
   }
 
@@ -292,6 +372,12 @@ view: object_attributes {
     label: "Folder"
     type: string
     sql: COALESCE(REGEXP_EXTRACT(${TABLE}.name,r'^([^\/]*\/).*'), '-') ;;
+    drill_fields: [object_name]
+    link: {
+      label: "Open Prefix in Google Cloud Console"
+      url: "{% if bucket_name._in_query and value != '-' and value != blank %}https://console.cloud.google.com/storage/browser/{{ bucket_name._value | encode_uri }}/{{ value | encode_uri | replace: '%2F', '/' }}{% if project_attributes.project_id._in_query %}{% if project_attributes.project_id._value != blank %}?project={{ project_attributes.project_id._value | url_encode }}{% endif %}{% endif %}{% endif %}"
+      icon_url: "https://www.gstatic.com/images/branding/product/1x/google_cloud_48dp.png"
+    }
     description: "Indicates if the object resides within a directory structure. The folder represents the object's immediate parent directory."
   }
 
@@ -344,6 +430,7 @@ view: object_attributes {
             WHEN ${encryption_type} = 'CSEK' THEN 'Customer-supplied (CSEK)'
             ELSE ${encryption_type}
           END ;;
+    drill_fields: [bucket_name, storage_class]
     description: "The type of encryption applied to the object (Google-managed, Customer-managed, or Customer-supplied)."
   }
 
@@ -356,10 +443,12 @@ view: object_attributes {
             WHEN ${TABLE}.retentionExpirationTime <= CURRENT_TIMESTAMP() THEN 'Retention expired'
             ELSE 'No retention'
           END ;;
+    drill_fields: [bucket_name, storage_class, days_until_expiration]
     description: "The retention profile of the object based on its retention expiration time. Returns 'Active retention' if the expiration is in the future, 'Retention expired' if in the past, or 'No retention' if no retention policy is applied."
   }
 
   dimension: object_size_unit {
+    hidden: yes
     label: "Object size unit"
     type: string
     sql:
@@ -368,7 +457,7 @@ view: object_attributes {
         WHEN ${TABLE}.size >= POW(1024, 4) THEN "TiB"
         WHEN ${TABLE}.size >= POW(1024, 3) THEN "GiB"
         WHEN ${TABLE}.size >= POW(1024, 2) THEN "MiB"
-        WHEN ${TABLE}.size >= 1024 THEN " KiB"
+        WHEN ${TABLE}.size >= 1024 THEN "KiB"
         ELSE "B"
       END;;
     description: "The byte-based unit of measure for the object's storage size, such as B, KiB, MiB, etc."
@@ -428,6 +517,12 @@ view: object_attributes {
           REGEXP_EXTRACT(${TABLE}.name, r'^(.*\/)[^\/]+$')
         {% endif %}
       , "-");;
+    drill_fields: [object_name]
+    link: {
+      label: "Open Prefix in Google Cloud Console"
+      url: "{% if bucket_name._in_query and value != '-' and value != blank %}https://console.cloud.google.com/storage/browser/{{ bucket_name._value | encode_uri }}/{{ value | encode_uri | replace: '%2F', '/' }}{% if project_attributes.project_id._in_query %}{% if project_attributes.project_id._value != blank %}?project={{ project_attributes.project_id._value | url_encode }}{% endif %}{% endif %}{% endif %}"
+      icon_url: "https://www.gstatic.com/images/branding/product/1x/google_cloud_48dp.png"
+    }
     description: "The Object Prefix dimension displays folder paths up to a specified depth, allowing users to analyze data at desired folder levels. For example, selecting a Prefix Depth of 'Second' shows paths like '/sub-folder1/sub-folder2/'."
   }
 
@@ -442,22 +537,6 @@ view: object_attributes {
   # --------------------------------------------------------------------------------------------------------
   # ---------------------------- Aid Dimensions -------------------------------
   # --------------------------------------------------------------------------------------------------------
-
-  dimension: size_aid {
-    label: "Object size (aid)"
-    hidden: yes
-    type: string
-    sql:
-    CASE
-      WHEN ${TABLE}.size >= POW(1024,5) THEN CONCAT(CAST(ROUND(${TABLE}.size / POW(1024,5), 2) AS STRING), " PiB")
-      WHEN ${TABLE}.size >= POW(1024,4) THEN CONCAT(CAST(ROUND(${TABLE}.size / POW(1024,4), 2) AS STRING), " TiB")
-      WHEN ${TABLE}.size >= POW(1024,3) THEN CONCAT(CAST(ROUND(${TABLE}.size / POW(1024,3), 2) AS STRING), " GiB")
-      WHEN ${TABLE}.size >= POW(1024,2) THEN CONCAT(CAST(ROUND(${TABLE}.size / POW(1024,2), 2) AS STRING), " MiB")
-      WHEN ${TABLE}.size >= 1024 THEN CONCAT(CAST(ROUND(${TABLE}.size / 1024, 2) AS STRING), " KiB")
-      ELSE CONCAT(CAST(${TABLE}.size AS STRING), " B")
-    END ;;
-    description: "This hidden dimension supports the size dimension by providing the object's size in the most appropriate unit. The value is displayed through an html parameter."
-  }
 
   # --------------------------------------------------------------------------------------------------------
   # ---------------------------- Dimension Group -------------------------------
@@ -557,11 +636,55 @@ view: object_attributes {
       {% else %}
         ${TABLE}.size
       {% endif %};;
-    html: <span>{{ avg_storage_aid._value }}</span> ;;
+    html:
+      <a href="#drillmenu" target="_self" style="color:inherit;text-decoration:none;">
+      {% if value == nil %}
+        <span>-</span>
+      {% else %}
+        {% assign u = size_unit._parameter_value %}
+        {% if u == "PiB" %}
+          {% assign b = value | times: 1125899906842624.0 %}
+        {% elsif u == "TiB" %}
+          {% assign b = value | times: 1099511627776.0 %}
+        {% elsif u == "GiB" %}
+          {% assign b = value | times: 1073741824.0 %}
+        {% elsif u == "MiB" %}
+          {% assign b = value | times: 1048576.0 %}
+        {% elsif u == "KiB" %}
+          {% assign b = value | times: 1024.0 %}
+        {% else %}
+          {% assign b = value | times: 1.0 %}
+        {% endif %}
+        {% assign abs_b = b | abs %}
+        {% if abs_b >= 1152921504606846976.0 %}
+          <span>{{ b | divided_by: 1152921504606846976.0 | round: 2 }} EiB</span>
+        {% elsif abs_b >= 1125899906842624.0 %}
+          <span>{{ b | divided_by: 1125899906842624.0 | round: 2 }} PiB</span>
+        {% elsif abs_b >= 1099511627776.0 %}
+          <span>{{ b | divided_by: 1099511627776.0 | round: 2 }} TiB</span>
+        {% elsif abs_b >= 1073741824.0 %}
+          <span>{{ b | divided_by: 1073741824.0 | round: 2 }} GiB</span>
+        {% elsif abs_b >= 1048576.0 %}
+          <span>{{ b | divided_by: 1048576.0 | round: 2 }} MiB</span>
+        {% elsif abs_b >= 1024.0 %}
+          <span>{{ b | divided_by: 1024.0 | round: 2 }} KiB</span>
+        {% else %}
+          <span>{{ b | round: 0 }} B</span>
+        {% endif %}
+      {% endif %}
+    
+      </a>
+    ;;
+    drill_fields: [project_attributes.project_id, bucket_name, location, storage_class, object_count, average_storage_size, total_storage_size]
+    link: {
+      label: "[Object Level] Top 100 Largest Individual Objects"
+      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}{{ drill_top_objects_by_size._link | replace: '&limit=500', '' }}&sorts=object_attributes.size+desc&limit=100&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis"
+    }
     description: "A measure that displays the storage size average for all the objects, automatically using the best unit (KiB, MiB, etc.) in Looker. For CSV or Sheets downloads, select your preferred unit with the 'Size Unit' parameter."
   }
 
   measure: bucket_count {
+    value_format_name: decimal_0
     label: "Total buckets"
     type: count_distinct
     sql: ${bucket_name} ;;
@@ -572,11 +695,32 @@ view: object_attributes {
     label: "Total objects"
     value_format: "#,##0"
     type: count
-    drill_fields: [detail*]
+    drill_fields: [summary_drill*]
+    link: {
+      label: "[Object Level] Top 100 Largest Individual Objects"
+      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}{{ drill_top_objects_by_size._link | replace: '&limit=500', '' }}&sorts=object_attributes.size+desc&limit=100&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis"
+    }
+    link: {
+      label: "[Object Level] Most Recently Created 100 Objects"
+      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}{{ drill_top_objects_by_size._link | replace: '&limit=500', '' }}&sorts=object_attributes.created_date+desc&limit=100&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis"
+    }
+    link: {
+      label: "[Bucket Level] Top 15 Buckets by Object Count (Bar Chart)"
+      url: "{% assign vis_config = '{\"type\":\"looker_bar\",\"x_axis_gridlines\":false,\"y_axis_gridlines\":true,\"show_view_names\":false,\"show_value_labels\":true,\"legend_position\":\"center\",\"series_colors\":{\"object_attributes.object_count\":\"#1A73E8\"},\"defaults_version\":1}' %}{{ drill_objects_by_bucket._link | replace: '&limit=500', '' }}&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis&sorts=object_attributes.object_count+desc&limit=15"
+    }
+    link: {
+      label: "Object Count by Storage Class (Column Chart)"
+      url: "{% assign vis_config = '{\"type\":\"looker_column\",\"x_axis_gridlines\":false,\"y_axis_gridlines\":true,\"show_view_names\":false,\"show_value_labels\":true,\"legend_position\":\"center\",\"series_colors\":{\"object_attributes.object_count\":\"#1A73E8\"},\"defaults_version\":1}' %}{{ drill_objects_by_storage_class._link | replace: '&limit=500', '' }}&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis&sorts=object_attributes.object_count+desc&limit=15"
+    }
+    link: {
+      label: "Object Count by Size Tier: B/KiB/MiB/GiB (Column Chart)"
+      url: "{% assign vis_config = '{\"type\":\"looker_column\",\"x_axis_gridlines\":false,\"y_axis_gridlines\":true,\"show_view_names\":false,\"show_value_labels\":true,\"legend_position\":\"center\",\"series_colors\":{\"object_attributes.object_count\":\"#AD7FE6\"},\"defaults_version\":1}' %}{{ drill_objects_by_size_unit._link | replace: '&limit=500', '' }}&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis&sorts=object_attributes.object_count+desc&limit=10"
+    }
     description: "A measure that counts the total number of objects within a snapshot."
   }
 
   measure: selected_measure {
+    hidden: yes
     label_from_parameter: aggregate_function
     type: number
     value_format: "#,##0.00"
@@ -589,13 +733,68 @@ view: object_attributes {
         ${average_storage_size}
       {% endif %};;
     html:
+      <a href="#drillmenu" target="_self" style="color:inherit;text-decoration:none;">
       {% if aggregate_function._parameter_value == "total_objects" %}
-        <span><number>{{ object_count_aid._value }}</number></span>
-      {% elsif aggregate_function._parameter_value == "total_storage_size" %}
-        <span>{{ sum_storage_aid._value }}</span>
-      {% elsif aggregate_function._parameter_value == "average_storage_size" %}
-        <span>{{ avg_storage_aid._value }}</span>
-      {% endif %};;
+        {% if value == nil %}
+          <span>-</span>
+        {% else %}
+          {% assign n_int = value | round: 0 | append: '' | split: '.' | first %}
+          {% assign digits = n_int | split: '' %}
+          {% assign nlen = digits.size %}
+          <span>{% for d in digits %}{% assign rem = nlen | minus: forloop.index | modulo: 3 %}{{ d }}{% if rem == 0 and forloop.last == false and d != '-' %},{% endif %}{% endfor %}</span>
+        {% endif %}
+      {% else %}
+        {% if value == nil %}
+          <span>-</span>
+        {% else %}
+          {% assign u = size_unit._parameter_value %}
+          {% if u == "PiB" %}
+            {% assign b = value | times: 1125899906842624.0 %}
+          {% elsif u == "TiB" %}
+            {% assign b = value | times: 1099511627776.0 %}
+          {% elsif u == "GiB" %}
+            {% assign b = value | times: 1073741824.0 %}
+          {% elsif u == "MiB" %}
+            {% assign b = value | times: 1048576.0 %}
+          {% elsif u == "KiB" %}
+            {% assign b = value | times: 1024.0 %}
+          {% else %}
+            {% assign b = value | times: 1.0 %}
+          {% endif %}
+          {% assign abs_b = b | abs %}
+          {% if abs_b >= 1152921504606846976.0 %}
+            <span>{{ b | divided_by: 1152921504606846976.0 | round: 2 }} EiB</span>
+          {% elsif abs_b >= 1125899906842624.0 %}
+            <span>{{ b | divided_by: 1125899906842624.0 | round: 2 }} PiB</span>
+          {% elsif abs_b >= 1099511627776.0 %}
+            <span>{{ b | divided_by: 1099511627776.0 | round: 2 }} TiB</span>
+          {% elsif abs_b >= 1073741824.0 %}
+            <span>{{ b | divided_by: 1073741824.0 | round: 2 }} GiB</span>
+          {% elsif abs_b >= 1048576.0 %}
+            <span>{{ b | divided_by: 1048576.0 | round: 2 }} MiB</span>
+          {% elsif abs_b >= 1024.0 %}
+            <span>{{ b | divided_by: 1024.0 | round: 2 }} KiB</span>
+          {% else %}
+            <span>{{ b | round: 0 }} B</span>
+          {% endif %}
+        {% endif %}
+      {% endif %}
+    
+      </a>
+    ;;
+    drill_fields: [summary_drill*]
+    link: {
+      label: "[Object Level] Top 100 Largest Individual Objects"
+      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}{{ drill_top_objects_by_size._link | replace: '&limit=500', '' }}&sorts=object_attributes.size+desc&limit=100&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis"
+    }
+    link: {
+      label: "[Bucket Level] Top 15 Buckets by Selected Metric (Bar Chart)"
+      url: "{% assign vis_config = '{\"type\":\"looker_bar\",\"x_axis_gridlines\":false,\"y_axis_gridlines\":true,\"show_view_names\":false,\"show_value_labels\":true,\"legend_position\":\"center\",\"series_colors\":{\"object_attributes.selected_measure\":\"#1A73E8\"},\"defaults_version\":1}' %}{{ drill_selected_by_bucket._link | replace: '&limit=500', '' }}&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis&sorts=object_attributes.selected_measure+desc&limit=15"
+    }
+    link: {
+      label: "Selected Metric by Storage Class (Column Chart)"
+      url: "{% assign vis_config = '{\"type\":\"looker_column\",\"x_axis_gridlines\":false,\"y_axis_gridlines\":true,\"show_view_names\":false,\"show_value_labels\":true,\"legend_position\":\"center\",\"series_colors\":{\"object_attributes.selected_measure\":\"#1A73E8\"},\"defaults_version\":1}' %}{{ drill_selected_by_storage_class._link | replace: '&limit=500', '' }}&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis&sorts=object_attributes.selected_measure+desc&limit=15"
+    }
     description: "This measure allows users to select the displayed aggregation: Total Objects, Total Storage Size, or Average Object Size. The selected function is determined by the 'Aggregate Function' parameter."
 
   }
@@ -618,7 +817,66 @@ view: object_attributes {
       {% else %}
         ${TABLE}.size
       {% endif %};;
-    html: <span>{{ sum_storage_aid._value }}</span> ;;
+    html:
+      <a href="#drillmenu" target="_self" style="color:inherit;text-decoration:none;">
+      {% if value == nil %}
+        <span>-</span>
+      {% else %}
+        {% assign u = size_unit._parameter_value %}
+        {% if u == "PiB" %}
+          {% assign b = value | times: 1125899906842624.0 %}
+        {% elsif u == "TiB" %}
+          {% assign b = value | times: 1099511627776.0 %}
+        {% elsif u == "GiB" %}
+          {% assign b = value | times: 1073741824.0 %}
+        {% elsif u == "MiB" %}
+          {% assign b = value | times: 1048576.0 %}
+        {% elsif u == "KiB" %}
+          {% assign b = value | times: 1024.0 %}
+        {% else %}
+          {% assign b = value | times: 1.0 %}
+        {% endif %}
+        {% assign abs_b = b | abs %}
+        {% if abs_b >= 1152921504606846976.0 %}
+          <span>{{ b | divided_by: 1152921504606846976.0 | round: 2 }} EiB</span>
+        {% elsif abs_b >= 1125899906842624.0 %}
+          <span>{{ b | divided_by: 1125899906842624.0 | round: 2 }} PiB</span>
+        {% elsif abs_b >= 1099511627776.0 %}
+          <span>{{ b | divided_by: 1099511627776.0 | round: 2 }} TiB</span>
+        {% elsif abs_b >= 1073741824.0 %}
+          <span>{{ b | divided_by: 1073741824.0 | round: 2 }} GiB</span>
+        {% elsif abs_b >= 1048576.0 %}
+          <span>{{ b | divided_by: 1048576.0 | round: 2 }} MiB</span>
+        {% elsif abs_b >= 1024.0 %}
+          <span>{{ b | divided_by: 1024.0 | round: 2 }} KiB</span>
+        {% else %}
+          <span>{{ b | round: 0 }} B</span>
+        {% endif %}
+      {% endif %}
+    
+      </a>
+    ;;
+    drill_fields: [summary_drill*]
+    link: {
+      label: "[Object Level] Top 100 Largest Individual Objects"
+      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}{{ drill_top_objects_by_size._link | replace: '&limit=500', '' }}&sorts=object_attributes.size+desc&limit=100&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis"
+    }
+    link: {
+      label: "[Object Level] Large Objects >= 1 GiB (Top 100)"
+      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}{{ drill_top_objects_by_size._link | replace: '&limit=500', '' }}&f[object_attributes.object_size_unit]=GiB,TiB,PiB&sorts=object_attributes.size+desc&limit=100&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis"
+    }
+    link: {
+      label: "[Bucket Level] Top 15 Buckets by Storage Size (Bar Chart)"
+      url: "{% assign vis_config = '{\"type\":\"looker_bar\",\"x_axis_gridlines\":false,\"y_axis_gridlines\":true,\"show_view_names\":false,\"show_value_labels\":true,\"legend_position\":\"center\",\"series_colors\":{\"object_attributes.total_storage_size\":\"#1A73E8\"},\"defaults_version\":1}' %}{{ drill_size_by_bucket._link | replace: '&limit=500', '' }}&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis&sorts=object_attributes.total_storage_size+desc&limit=15"
+    }
+    link: {
+      label: "Storage Size by Storage Class (Column Chart)"
+      url: "{% assign vis_config = '{\"type\":\"looker_column\",\"x_axis_gridlines\":false,\"y_axis_gridlines\":true,\"show_view_names\":false,\"show_value_labels\":true,\"legend_position\":\"center\",\"series_colors\":{\"object_attributes.total_storage_size\":\"#1A73E8\"},\"defaults_version\":1}' %}{{ drill_size_by_storage_class._link | replace: '&limit=500', '' }}&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis&sorts=object_attributes.total_storage_size+desc&limit=15"
+    }
+    link: {
+      label: "Storage Size by Object Status: Live/Noncurrent/Soft-Deleted (Column)"
+      url: "{% assign vis_config = '{\"type\":\"looker_column\",\"x_axis_gridlines\":false,\"y_axis_gridlines\":true,\"show_view_names\":false,\"show_value_labels\":true,\"legend_position\":\"center\",\"series_colors\":{\"object_attributes.total_storage_size\":\"#F9AB00\"},\"defaults_version\":1}' %}{{ drill_size_by_object_status._link | replace: '&limit=500', '' }}&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis&sorts=object_attributes.total_storage_size+desc&limit=10"
+    }
     description: "A measure that displays the storage size sum for all the objects, automatically using the best unit (KiB, MiB, etc.) in Looker. For CSV or Sheets downloads, select your preferred unit with the 'Size Unit' parameter."
   }
 
@@ -627,6 +885,7 @@ view: object_attributes {
   # --------------------------------------------------------------------------------------------------------
 
   measure: selected_cmek_metric {
+    hidden: yes
     label: "{% if aggregate_function._parameter_value == 'total_objects' %}CMEK - Total objects{% elsif aggregate_function._parameter_value ==
     'total_storage_size' %}CMEK - Total storage size{% else %}CMEK Objects{% endif %}"
     type: number
@@ -638,15 +897,65 @@ view: object_attributes {
         ${total_cmek_storage_size}
       {% endif %};;
     html:
+      <a href="#drillmenu" target="_self" style="color:inherit;text-decoration:none;">
       {% if aggregate_function._parameter_value == "total_objects" %}
-        <span><number>{{ cmek_object_count_aid._value }}</number></span>
-      {% elsif aggregate_function._parameter_value == "total_storage_size" %}
-        <span>{{ cmek_sum_storage_aid._value }}</span>
-      {% endif %};;
+        {% if value == nil %}
+          <span>-</span>
+        {% else %}
+          {% assign n_int = value | round: 0 | append: '' | split: '.' | first %}
+          {% assign digits = n_int | split: '' %}
+          {% assign nlen = digits.size %}
+          <span>{% for d in digits %}{% assign rem = nlen | minus: forloop.index | modulo: 3 %}{{ d }}{% if rem == 0 and forloop.last == false and d != '-' %},{% endif %}{% endfor %}</span>
+        {% endif %}
+      {% else %}
+        {% if value == nil %}
+          <span>-</span>
+        {% else %}
+          {% assign u = size_unit._parameter_value %}
+          {% if u == "PiB" %}
+            {% assign b = value | times: 1125899906842624.0 %}
+          {% elsif u == "TiB" %}
+            {% assign b = value | times: 1099511627776.0 %}
+          {% elsif u == "GiB" %}
+            {% assign b = value | times: 1073741824.0 %}
+          {% elsif u == "MiB" %}
+            {% assign b = value | times: 1048576.0 %}
+          {% elsif u == "KiB" %}
+            {% assign b = value | times: 1024.0 %}
+          {% else %}
+            {% assign b = value | times: 1.0 %}
+          {% endif %}
+          {% assign abs_b = b | abs %}
+          {% if abs_b >= 1152921504606846976.0 %}
+            <span>{{ b | divided_by: 1152921504606846976.0 | round: 2 }} EiB</span>
+          {% elsif abs_b >= 1125899906842624.0 %}
+            <span>{{ b | divided_by: 1125899906842624.0 | round: 2 }} PiB</span>
+          {% elsif abs_b >= 1099511627776.0 %}
+            <span>{{ b | divided_by: 1099511627776.0 | round: 2 }} TiB</span>
+          {% elsif abs_b >= 1073741824.0 %}
+            <span>{{ b | divided_by: 1073741824.0 | round: 2 }} GiB</span>
+          {% elsif abs_b >= 1048576.0 %}
+            <span>{{ b | divided_by: 1048576.0 | round: 2 }} MiB</span>
+          {% elsif abs_b >= 1024.0 %}
+            <span>{{ b | divided_by: 1024.0 | round: 2 }} KiB</span>
+          {% else %}
+            <span>{{ b | round: 0 }} B</span>
+          {% endif %}
+        {% endif %}
+      {% endif %}
+    
+      </a>
+    ;;
+    drill_fields: [project_attributes.project_id, bucket_name, object_encryption_type_formatted, selected_cmek_metric]
+    link: {
+      label: "[Object Level] Inspect Top 100 CMEK-Encrypted Objects"
+      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}{{ drill_encryption_objects_detail._link | replace: '&limit=500', '' }}&f[object_attributes.encryption_type]=CMEK&sorts=object_attributes.size+desc&limit=100&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis"
+    }
     description: "Dynamically outputs either the total object count or total storage size for all objects encrypted with Customer-Managed Encryption Keys (CMEK), based on the selected aggregate_function parameter."
   }
 
   measure: selected_csek_metric {
+    hidden: yes
     label: "{% if aggregate_function._parameter_value == 'total_objects' %}CSEK - Total objects{% elsif aggregate_function._parameter_value ==
     'total_storage_size' %}CSEK - Total storage size{% else %}CSEK Objects{% endif %}"
     type: number
@@ -658,15 +967,65 @@ view: object_attributes {
         ${total_csek_storage_size}
       {% endif %};;
     html:
+      <a href="#drillmenu" target="_self" style="color:inherit;text-decoration:none;">
       {% if aggregate_function._parameter_value == "total_objects" %}
-        <span><number>{{ csek_object_count_aid._value }}</number></span>
-      {% elsif aggregate_function._parameter_value == "total_storage_size" %}
-        <span>{{ csek_sum_storage_aid._value }}</span>
-      {% endif %};;
+        {% if value == nil %}
+          <span>-</span>
+        {% else %}
+          {% assign n_int = value | round: 0 | append: '' | split: '.' | first %}
+          {% assign digits = n_int | split: '' %}
+          {% assign nlen = digits.size %}
+          <span>{% for d in digits %}{% assign rem = nlen | minus: forloop.index | modulo: 3 %}{{ d }}{% if rem == 0 and forloop.last == false and d != '-' %},{% endif %}{% endfor %}</span>
+        {% endif %}
+      {% else %}
+        {% if value == nil %}
+          <span>-</span>
+        {% else %}
+          {% assign u = size_unit._parameter_value %}
+          {% if u == "PiB" %}
+            {% assign b = value | times: 1125899906842624.0 %}
+          {% elsif u == "TiB" %}
+            {% assign b = value | times: 1099511627776.0 %}
+          {% elsif u == "GiB" %}
+            {% assign b = value | times: 1073741824.0 %}
+          {% elsif u == "MiB" %}
+            {% assign b = value | times: 1048576.0 %}
+          {% elsif u == "KiB" %}
+            {% assign b = value | times: 1024.0 %}
+          {% else %}
+            {% assign b = value | times: 1.0 %}
+          {% endif %}
+          {% assign abs_b = b | abs %}
+          {% if abs_b >= 1152921504606846976.0 %}
+            <span>{{ b | divided_by: 1152921504606846976.0 | round: 2 }} EiB</span>
+          {% elsif abs_b >= 1125899906842624.0 %}
+            <span>{{ b | divided_by: 1125899906842624.0 | round: 2 }} PiB</span>
+          {% elsif abs_b >= 1099511627776.0 %}
+            <span>{{ b | divided_by: 1099511627776.0 | round: 2 }} TiB</span>
+          {% elsif abs_b >= 1073741824.0 %}
+            <span>{{ b | divided_by: 1073741824.0 | round: 2 }} GiB</span>
+          {% elsif abs_b >= 1048576.0 %}
+            <span>{{ b | divided_by: 1048576.0 | round: 2 }} MiB</span>
+          {% elsif abs_b >= 1024.0 %}
+            <span>{{ b | divided_by: 1024.0 | round: 2 }} KiB</span>
+          {% else %}
+            <span>{{ b | round: 0 }} B</span>
+          {% endif %}
+        {% endif %}
+      {% endif %}
+    
+      </a>
+    ;;
+    drill_fields: [project_attributes.project_id, bucket_name, object_encryption_type_formatted, selected_csek_metric]
+    link: {
+      label: "[Object Level] Inspect Top 100 CSEK-Encrypted Objects"
+      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}{{ drill_encryption_objects_detail._link | replace: '&limit=500', '' }}&f[object_attributes.encryption_type]=CSEK&sorts=object_attributes.size+desc&limit=100&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis"
+    }
     description: "Dynamically outputs either the total object count or total storage size for all objects encrypted with Customer-Supplied Encryption Keys (CSEK), based on the selected aggregate_function parameter."
   }
 
   measure: selected_gmek_metric {
+    hidden: yes
     label: "{% if aggregate_function._parameter_value == 'total_objects' %}GMEK - Total objects{% elsif aggregate_function._parameter_value ==
     'total_storage_size' %}GMEK - Total storage size{% else %}GMEK Objects{% endif %}"
     type: number
@@ -678,15 +1037,65 @@ view: object_attributes {
         ${total_gmek_storage_size}
       {% endif %};;
     html:
+      <a href="#drillmenu" target="_self" style="color:inherit;text-decoration:none;">
       {% if aggregate_function._parameter_value == "total_objects" %}
-        <span><number>{{ gmek_object_count_aid._value }}</number></span>
-      {% elsif aggregate_function._parameter_value == "total_storage_size" %}
-        <span>{{ gmek_sum_storage_aid._value }}</span>
-      {% endif %};;
+        {% if value == nil %}
+          <span>-</span>
+        {% else %}
+          {% assign n_int = value | round: 0 | append: '' | split: '.' | first %}
+          {% assign digits = n_int | split: '' %}
+          {% assign nlen = digits.size %}
+          <span>{% for d in digits %}{% assign rem = nlen | minus: forloop.index | modulo: 3 %}{{ d }}{% if rem == 0 and forloop.last == false and d != '-' %},{% endif %}{% endfor %}</span>
+        {% endif %}
+      {% else %}
+        {% if value == nil %}
+          <span>-</span>
+        {% else %}
+          {% assign u = size_unit._parameter_value %}
+          {% if u == "PiB" %}
+            {% assign b = value | times: 1125899906842624.0 %}
+          {% elsif u == "TiB" %}
+            {% assign b = value | times: 1099511627776.0 %}
+          {% elsif u == "GiB" %}
+            {% assign b = value | times: 1073741824.0 %}
+          {% elsif u == "MiB" %}
+            {% assign b = value | times: 1048576.0 %}
+          {% elsif u == "KiB" %}
+            {% assign b = value | times: 1024.0 %}
+          {% else %}
+            {% assign b = value | times: 1.0 %}
+          {% endif %}
+          {% assign abs_b = b | abs %}
+          {% if abs_b >= 1152921504606846976.0 %}
+            <span>{{ b | divided_by: 1152921504606846976.0 | round: 2 }} EiB</span>
+          {% elsif abs_b >= 1125899906842624.0 %}
+            <span>{{ b | divided_by: 1125899906842624.0 | round: 2 }} PiB</span>
+          {% elsif abs_b >= 1099511627776.0 %}
+            <span>{{ b | divided_by: 1099511627776.0 | round: 2 }} TiB</span>
+          {% elsif abs_b >= 1073741824.0 %}
+            <span>{{ b | divided_by: 1073741824.0 | round: 2 }} GiB</span>
+          {% elsif abs_b >= 1048576.0 %}
+            <span>{{ b | divided_by: 1048576.0 | round: 2 }} MiB</span>
+          {% elsif abs_b >= 1024.0 %}
+            <span>{{ b | divided_by: 1024.0 | round: 2 }} KiB</span>
+          {% else %}
+            <span>{{ b | round: 0 }} B</span>
+          {% endif %}
+        {% endif %}
+      {% endif %}
+    
+      </a>
+    ;;
+    drill_fields: [project_attributes.project_id, bucket_name, object_encryption_type_formatted, selected_gmek_metric]
+    link: {
+      label: "[Object Level] Inspect Top 100 GMEK-Encrypted Objects"
+      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}{{ drill_encryption_objects_detail._link | replace: '&limit=500', '' }}&f[object_attributes.encryption_type]=GMEK&sorts=object_attributes.size+desc&limit=100&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis"
+    }
     description: "Dynamically outputs either the total object count or total storage size for all objects encrypted with Google-managed encryption keys (GMEK), based on the selected aggregate_function parameter."
   }
 
   measure: selected_no_retention_metric {
+    hidden: yes
     label: "{% if aggregate_function._parameter_value == 'total_objects' %}No retention - Total objects{% elsif aggregate_function._parameter_value ==
     'total_storage_size' %}No retention - Total storage size{% else %}No retention{% endif %}"
     type: number
@@ -698,15 +1107,65 @@ view: object_attributes {
         ${total_no_retention_storage_size}
       {% endif %};;
     html:
+      <a href="#drillmenu" target="_self" style="color:inherit;text-decoration:none;">
       {% if aggregate_function._parameter_value == "total_objects" %}
-        <span><number>{{ no_retention_object_count_aid._value }}</number></span>
-      {% elsif aggregate_function._parameter_value == "total_storage_size" %}
-        <span>{{ no_retention_sum_storage_aid._value }}</span>
-      {% endif %};;
+        {% if value == nil %}
+          <span>-</span>
+        {% else %}
+          {% assign n_int = value | round: 0 | append: '' | split: '.' | first %}
+          {% assign digits = n_int | split: '' %}
+          {% assign nlen = digits.size %}
+          <span>{% for d in digits %}{% assign rem = nlen | minus: forloop.index | modulo: 3 %}{{ d }}{% if rem == 0 and forloop.last == false and d != '-' %},{% endif %}{% endfor %}</span>
+        {% endif %}
+      {% else %}
+        {% if value == nil %}
+          <span>-</span>
+        {% else %}
+          {% assign u = size_unit._parameter_value %}
+          {% if u == "PiB" %}
+            {% assign b = value | times: 1125899906842624.0 %}
+          {% elsif u == "TiB" %}
+            {% assign b = value | times: 1099511627776.0 %}
+          {% elsif u == "GiB" %}
+            {% assign b = value | times: 1073741824.0 %}
+          {% elsif u == "MiB" %}
+            {% assign b = value | times: 1048576.0 %}
+          {% elsif u == "KiB" %}
+            {% assign b = value | times: 1024.0 %}
+          {% else %}
+            {% assign b = value | times: 1.0 %}
+          {% endif %}
+          {% assign abs_b = b | abs %}
+          {% if abs_b >= 1152921504606846976.0 %}
+            <span>{{ b | divided_by: 1152921504606846976.0 | round: 2 }} EiB</span>
+          {% elsif abs_b >= 1125899906842624.0 %}
+            <span>{{ b | divided_by: 1125899906842624.0 | round: 2 }} PiB</span>
+          {% elsif abs_b >= 1099511627776.0 %}
+            <span>{{ b | divided_by: 1099511627776.0 | round: 2 }} TiB</span>
+          {% elsif abs_b >= 1073741824.0 %}
+            <span>{{ b | divided_by: 1073741824.0 | round: 2 }} GiB</span>
+          {% elsif abs_b >= 1048576.0 %}
+            <span>{{ b | divided_by: 1048576.0 | round: 2 }} MiB</span>
+          {% elsif abs_b >= 1024.0 %}
+            <span>{{ b | divided_by: 1024.0 | round: 2 }} KiB</span>
+          {% else %}
+            <span>{{ b | round: 0 }} B</span>
+          {% endif %}
+        {% endif %}
+      {% endif %}
+    
+      </a>
+    ;;
+    drill_fields: [project_attributes.project_id, bucket_name, object_retention_profile, object_status, selected_no_retention_metric]
+    link: {
+      label: "[Object Level] Inspect Top 100 Objects Without Retention"
+      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}{{ drill_retention_objects_detail._link | replace: '&limit=500', '' }}&f[object_attributes.object_retention_profile]=No%20retention&sorts=object_attributes.size+desc&limit=100&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis"
+    }
     description: "Dynamic measure for No Retention toggling between object count and storage size."
   }
 
   measure: selected_public_read_metric {
+    hidden: yes
     label: "{% if aggregate_function._parameter_value == 'total_objects' %}Readable objects - Total objects{% elsif aggregate_function._parameter_value ==
     'total_storage_size' %}Readable objects - Total storage size{% else %}Readable objects{% endif %}"
     type: number
@@ -718,15 +1177,69 @@ view: object_attributes {
         ${total_public_read_storage_size}
       {% endif %};;
     html:
+      <a href="#drillmenu" target="_self" style="color:inherit;text-decoration:none;">
       {% if aggregate_function._parameter_value == "total_objects" %}
-        <span><number>{{ public_read_object_count_aid._value }}</number></span>
-      {% elsif aggregate_function._parameter_value == "total_storage_size" %}
-        <span>{{ public_read_sum_storage_aid._value }}</span>
-      {% endif %};;
+        {% if value == nil %}
+          <span>-</span>
+        {% else %}
+          {% assign n_int = value | round: 0 | append: '' | split: '.' | first %}
+          {% assign digits = n_int | split: '' %}
+          {% assign nlen = digits.size %}
+          <span>{% for d in digits %}{% assign rem = nlen | minus: forloop.index | modulo: 3 %}{{ d }}{% if rem == 0 and forloop.last == false and d != '-' %},{% endif %}{% endfor %}</span>
+        {% endif %}
+      {% else %}
+        {% if value == nil %}
+          <span>-</span>
+        {% else %}
+          {% assign u = size_unit._parameter_value %}
+          {% if u == "PiB" %}
+            {% assign b = value | times: 1125899906842624.0 %}
+          {% elsif u == "TiB" %}
+            {% assign b = value | times: 1099511627776.0 %}
+          {% elsif u == "GiB" %}
+            {% assign b = value | times: 1073741824.0 %}
+          {% elsif u == "MiB" %}
+            {% assign b = value | times: 1048576.0 %}
+          {% elsif u == "KiB" %}
+            {% assign b = value | times: 1024.0 %}
+          {% else %}
+            {% assign b = value | times: 1.0 %}
+          {% endif %}
+          {% assign abs_b = b | abs %}
+          {% if abs_b >= 1152921504606846976.0 %}
+            <span>{{ b | divided_by: 1152921504606846976.0 | round: 2 }} EiB</span>
+          {% elsif abs_b >= 1125899906842624.0 %}
+            <span>{{ b | divided_by: 1125899906842624.0 | round: 2 }} PiB</span>
+          {% elsif abs_b >= 1099511627776.0 %}
+            <span>{{ b | divided_by: 1099511627776.0 | round: 2 }} TiB</span>
+          {% elsif abs_b >= 1073741824.0 %}
+            <span>{{ b | divided_by: 1073741824.0 | round: 2 }} GiB</span>
+          {% elsif abs_b >= 1048576.0 %}
+            <span>{{ b | divided_by: 1048576.0 | round: 2 }} MiB</span>
+          {% elsif abs_b >= 1024.0 %}
+            <span>{{ b | divided_by: 1024.0 | round: 2 }} KiB</span>
+          {% else %}
+            <span>{{ b | round: 0 }} B</span>
+          {% endif %}
+        {% endif %}
+      {% endif %}
+    
+      </a>
+    ;;
+    drill_fields: [project_attributes.project_id, bucket_name, object_encryption_type_formatted, read_public_access, write_public_access, selected_public_read_metric]
+    link: {
+      label: "[Object Level] Inspect Top 100 Publicly Readable Objects"
+      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}{{ drill_public_objects_detail._link | replace: '&limit=500', '' }}&f[object_attributes.read_public_access]=PUBLIC&sorts=object_attributes.size+desc&limit=100&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis"
+    }
+    link: {
+      label: "[Bucket Level] Top 15 Buckets with Publicly Readable Objects (Bar Chart)"
+      url: "{% assign vis_config = '{\"type\":\"looker_bar\",\"x_axis_gridlines\":false,\"y_axis_gridlines\":true,\"show_view_names\":false,\"show_value_labels\":true,\"legend_position\":\"center\",\"series_colors\":{\"object_attributes.selected_public_read_metric\":\"#F9AB00\"},\"defaults_version\":1}' %}{{ drill_public_read_by_bucket._link | replace: '&limit=500', '' }}&f[object_attributes.read_public_access]=PUBLIC&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis&sorts=object_attributes.selected_public_read_metric+desc&limit=15"
+    }
     description: "Dynamic measure for Public Read Access toggling between object count and storage size."
   }
 
   measure: selected_public_write_metric {
+    hidden: yes
     label: "{% if aggregate_function._parameter_value == 'total_objects' %}Writable objects - Total objects{% elsif
      aggregate_function._parameter_value == 'total_storage_size' %}Writable objects - Total storage size{% else %}Writable objects{% endif %}"
     type: number
@@ -738,15 +1251,69 @@ view: object_attributes {
             ${total_public_write_storage_size}
           {% endif %} ;;
     html:
-          {% if aggregate_function._parameter_value == "total_objects" %}
-            <span>{{ public_write_object_count_aid._rendered_value }}</span>
-          {% elsif aggregate_function._parameter_value == "total_storage_size" %}
-            <span>{{ public_write_sum_storage_aid._rendered_value }}</span>
-          {% endif %} ;;
+      <a href="#drillmenu" target="_self" style="color:inherit;text-decoration:none;">
+      {% if aggregate_function._parameter_value == "total_objects" %}
+        {% if value == nil %}
+          <span>-</span>
+        {% else %}
+          {% assign n_int = value | round: 0 | append: '' | split: '.' | first %}
+          {% assign digits = n_int | split: '' %}
+          {% assign nlen = digits.size %}
+          <span>{% for d in digits %}{% assign rem = nlen | minus: forloop.index | modulo: 3 %}{{ d }}{% if rem == 0 and forloop.last == false and d != '-' %},{% endif %}{% endfor %}</span>
+        {% endif %}
+      {% else %}
+        {% if value == nil %}
+          <span>-</span>
+        {% else %}
+          {% assign u = size_unit._parameter_value %}
+          {% if u == "PiB" %}
+            {% assign b = value | times: 1125899906842624.0 %}
+          {% elsif u == "TiB" %}
+            {% assign b = value | times: 1099511627776.0 %}
+          {% elsif u == "GiB" %}
+            {% assign b = value | times: 1073741824.0 %}
+          {% elsif u == "MiB" %}
+            {% assign b = value | times: 1048576.0 %}
+          {% elsif u == "KiB" %}
+            {% assign b = value | times: 1024.0 %}
+          {% else %}
+            {% assign b = value | times: 1.0 %}
+          {% endif %}
+          {% assign abs_b = b | abs %}
+          {% if abs_b >= 1152921504606846976.0 %}
+            <span>{{ b | divided_by: 1152921504606846976.0 | round: 2 }} EiB</span>
+          {% elsif abs_b >= 1125899906842624.0 %}
+            <span>{{ b | divided_by: 1125899906842624.0 | round: 2 }} PiB</span>
+          {% elsif abs_b >= 1099511627776.0 %}
+            <span>{{ b | divided_by: 1099511627776.0 | round: 2 }} TiB</span>
+          {% elsif abs_b >= 1073741824.0 %}
+            <span>{{ b | divided_by: 1073741824.0 | round: 2 }} GiB</span>
+          {% elsif abs_b >= 1048576.0 %}
+            <span>{{ b | divided_by: 1048576.0 | round: 2 }} MiB</span>
+          {% elsif abs_b >= 1024.0 %}
+            <span>{{ b | divided_by: 1024.0 | round: 2 }} KiB</span>
+          {% else %}
+            <span>{{ b | round: 0 }} B</span>
+          {% endif %}
+        {% endif %}
+      {% endif %}
+    
+      </a>
+    ;;
+    drill_fields: [project_attributes.project_id, bucket_name, object_encryption_type_formatted, read_public_access, write_public_access, selected_public_write_metric]
+    link: {
+      label: "[Object Level] Inspect Top 100 Publicly Writable Objects"
+      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}{{ drill_public_objects_detail._link | replace: '&limit=500', '' }}&f[object_attributes.write_public_access]=PUBLIC&sorts=object_attributes.size+desc&limit=100&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis"
+    }
+    link: {
+      label: "[Bucket Level] Top 15 Buckets with Publicly Writable Objects (Bar Chart)"
+      url: "{% assign vis_config = '{\"type\":\"looker_bar\",\"x_axis_gridlines\":false,\"y_axis_gridlines\":true,\"show_view_names\":false,\"show_value_labels\":true,\"legend_position\":\"center\",\"series_colors\":{\"object_attributes.selected_public_write_metric\":\"#EA4335\"},\"defaults_version\":1}' %}{{ drill_public_write_by_bucket._link | replace: '&limit=500', '' }}&f[object_attributes.write_public_access]=PUBLIC&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis&sorts=object_attributes.selected_public_write_metric+desc&limit=15"
+    }
     description: "Dynamic measure for Public Write Access toggling between object count and storage size."
   }
 
   measure: selected_retention_active_metric {
+    hidden: yes
     label: "{% if aggregate_function._parameter_value == 'total_objects' %}Active retention - Total objects{% elsif aggregate_function._parameter_value ==
     'total_storage_size' %}Active retention - Total storage size{% else %}Active retention{% endif %}"
     type: number
@@ -758,15 +1325,65 @@ view: object_attributes {
         ${total_retention_active_storage_size}
       {% endif %};;
     html:
+      <a href="#drillmenu" target="_self" style="color:inherit;text-decoration:none;">
       {% if aggregate_function._parameter_value == "total_objects" %}
-        <span><number>{{ retention_active_object_count_aid._value }}</number></span>
-      {% elsif aggregate_function._parameter_value == "total_storage_size" %}
-        <span>{{ retention_active_sum_storage_aid._value }}</span>
-      {% endif %};;
+        {% if value == nil %}
+          <span>-</span>
+        {% else %}
+          {% assign n_int = value | round: 0 | append: '' | split: '.' | first %}
+          {% assign digits = n_int | split: '' %}
+          {% assign nlen = digits.size %}
+          <span>{% for d in digits %}{% assign rem = nlen | minus: forloop.index | modulo: 3 %}{{ d }}{% if rem == 0 and forloop.last == false and d != '-' %},{% endif %}{% endfor %}</span>
+        {% endif %}
+      {% else %}
+        {% if value == nil %}
+          <span>-</span>
+        {% else %}
+          {% assign u = size_unit._parameter_value %}
+          {% if u == "PiB" %}
+            {% assign b = value | times: 1125899906842624.0 %}
+          {% elsif u == "TiB" %}
+            {% assign b = value | times: 1099511627776.0 %}
+          {% elsif u == "GiB" %}
+            {% assign b = value | times: 1073741824.0 %}
+          {% elsif u == "MiB" %}
+            {% assign b = value | times: 1048576.0 %}
+          {% elsif u == "KiB" %}
+            {% assign b = value | times: 1024.0 %}
+          {% else %}
+            {% assign b = value | times: 1.0 %}
+          {% endif %}
+          {% assign abs_b = b | abs %}
+          {% if abs_b >= 1152921504606846976.0 %}
+            <span>{{ b | divided_by: 1152921504606846976.0 | round: 2 }} EiB</span>
+          {% elsif abs_b >= 1125899906842624.0 %}
+            <span>{{ b | divided_by: 1125899906842624.0 | round: 2 }} PiB</span>
+          {% elsif abs_b >= 1099511627776.0 %}
+            <span>{{ b | divided_by: 1099511627776.0 | round: 2 }} TiB</span>
+          {% elsif abs_b >= 1073741824.0 %}
+            <span>{{ b | divided_by: 1073741824.0 | round: 2 }} GiB</span>
+          {% elsif abs_b >= 1048576.0 %}
+            <span>{{ b | divided_by: 1048576.0 | round: 2 }} MiB</span>
+          {% elsif abs_b >= 1024.0 %}
+            <span>{{ b | divided_by: 1024.0 | round: 2 }} KiB</span>
+          {% else %}
+            <span>{{ b | round: 0 }} B</span>
+          {% endif %}
+        {% endif %}
+      {% endif %}
+    
+      </a>
+    ;;
+    drill_fields: [project_attributes.project_id, bucket_name, object_retention_profile, retain_until_time_lock_status, selected_retention_active_metric]
+    link: {
+      label: "[Object Level] Inspect Top 100 Active-Retention Objects"
+      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}{{ drill_retention_objects_detail._link | replace: '&limit=500', '' }}&f[object_attributes.object_retention_profile]=Active%20retention&sorts=object_attributes.size+desc&limit=100&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis"
+    }
     description: "A dynamic measure that displays either the total number of objects or the total storage size for objects with an active retention period, depending on the selected aggregate function."
   }
 
   measure: selected_retention_expired_metric {
+    hidden: yes
     label: "{% if aggregate_function._parameter_value == 'total_objects' %}Retention expired - Total objects{% elsif aggregate_function._parameter_value ==
     'total_storage_size' %}Retention expired - Total storage size{% else %}Retention expired{% endif %}"
     type: number
@@ -778,11 +1395,60 @@ view: object_attributes {
         ${total_retention_expired_storage_size}
       {% endif %};;
     html:
+      <a href="#drillmenu" target="_self" style="color:inherit;text-decoration:none;">
       {% if aggregate_function._parameter_value == "total_objects" %}
-        <span><number>{{ retention_expired_object_count_aid._value }}</number></span>
-      {% elsif aggregate_function._parameter_value == "total_storage_size" %}
-        <span>{{ retention_expired_sum_storage_aid._value }}</span>
-      {% endif %};;
+        {% if value == nil %}
+          <span>-</span>
+        {% else %}
+          {% assign n_int = value | round: 0 | append: '' | split: '.' | first %}
+          {% assign digits = n_int | split: '' %}
+          {% assign nlen = digits.size %}
+          <span>{% for d in digits %}{% assign rem = nlen | minus: forloop.index | modulo: 3 %}{{ d }}{% if rem == 0 and forloop.last == false and d != '-' %},{% endif %}{% endfor %}</span>
+        {% endif %}
+      {% else %}
+        {% if value == nil %}
+          <span>-</span>
+        {% else %}
+          {% assign u = size_unit._parameter_value %}
+          {% if u == "PiB" %}
+            {% assign b = value | times: 1125899906842624.0 %}
+          {% elsif u == "TiB" %}
+            {% assign b = value | times: 1099511627776.0 %}
+          {% elsif u == "GiB" %}
+            {% assign b = value | times: 1073741824.0 %}
+          {% elsif u == "MiB" %}
+            {% assign b = value | times: 1048576.0 %}
+          {% elsif u == "KiB" %}
+            {% assign b = value | times: 1024.0 %}
+          {% else %}
+            {% assign b = value | times: 1.0 %}
+          {% endif %}
+          {% assign abs_b = b | abs %}
+          {% if abs_b >= 1152921504606846976.0 %}
+            <span>{{ b | divided_by: 1152921504606846976.0 | round: 2 }} EiB</span>
+          {% elsif abs_b >= 1125899906842624.0 %}
+            <span>{{ b | divided_by: 1125899906842624.0 | round: 2 }} PiB</span>
+          {% elsif abs_b >= 1099511627776.0 %}
+            <span>{{ b | divided_by: 1099511627776.0 | round: 2 }} TiB</span>
+          {% elsif abs_b >= 1073741824.0 %}
+            <span>{{ b | divided_by: 1073741824.0 | round: 2 }} GiB</span>
+          {% elsif abs_b >= 1048576.0 %}
+            <span>{{ b | divided_by: 1048576.0 | round: 2 }} MiB</span>
+          {% elsif abs_b >= 1024.0 %}
+            <span>{{ b | divided_by: 1024.0 | round: 2 }} KiB</span>
+          {% else %}
+            <span>{{ b | round: 0 }} B</span>
+          {% endif %}
+        {% endif %}
+      {% endif %}
+    
+      </a>
+    ;;
+    drill_fields: [project_attributes.project_id, bucket_name, object_retention_profile, retain_until_time_lock_status, selected_retention_expired_metric]
+    link: {
+      label: "[Object Level] Inspect Top 100 Retention-Expired Objects"
+      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}{{ drill_retention_objects_detail._link | replace: '&limit=500', '' }}&f[object_attributes.object_retention_profile]=Retention%20expired&sorts=object_attributes.size+desc&limit=100&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis"
+    }
     description: "A dynamic measure that displays either the total number of objects or the total storage size for objects whose retention expiration time has passed, depending on the selected aggregate function."
   }
 
@@ -1065,248 +1731,6 @@ view: object_attributes {
   # ---------------------------- Aid Measures -------------------------------
   # --------------------------------------------------------------------------------------------------------
 
-  measure: avg_storage_aid {
-    label: "Average storage (aid)"
-    hidden: yes
-    type: string
-    sql:
-      CASE
-        WHEN AVG(${TABLE}.size) >= POW(1024,6) THEN CONCAT(CAST(ROUND(AVG(${TABLE}.size) / POW(1024,6), 2) AS STRING), " EiB")
-        WHEN AVG(${TABLE}.size) >= POW(1024,5) THEN CONCAT(CAST(ROUND(AVG(${TABLE}.size) / POW(1024,5), 2) AS STRING), " PiB")
-        WHEN AVG(${TABLE}.size) >= POW(1024,4) THEN CONCAT(CAST(ROUND(AVG(${TABLE}.size) / POW(1024,4), 2) AS STRING), " TiB")
-        WHEN AVG(${TABLE}.size) >= POW(1024,3) THEN CONCAT(CAST(ROUND(AVG(${TABLE}.size) / POW(1024,3), 2) AS STRING), " GiB")
-        WHEN AVG(${TABLE}.size) >= POW(1024,2) THEN CONCAT(CAST(ROUND(AVG(${TABLE}.size) / POW(1024,2), 2) AS STRING), " MiB")
-        WHEN AVG(${TABLE}.size) >= 1024 THEN CONCAT(CAST(ROUND(AVG(${TABLE}.size) / 1024, 2) AS STRING), " KiB")
-        ELSE CONCAT(CAST(ROUND(AVG(${TABLE}.size), 2) AS STRING), " B")
-      END ;;
-    description: "This hidden measure supports the 'Average Storage Size' measure by aggregating and formatting the size in the optimal unit. The result is presented via an html parameter."
-  }
-
-  measure: cmek_object_count_aid {
-    label: "Total CMEK objects (aid)"
-    hidden: yes
-    type: string
-    sql: FORMAT("%'d", ${total_cmek_objects}) ;;
-    description: "Hidden string measure used to explicitly format the total CMEK object count with commas for specialized HTML rendering."
-  }
-
-  measure: cmek_sum_storage_aid {
-    label: "Total storage size - CMEK objects (aid)"
-    hidden: yes
-    type: string
-    sql:
-      CASE
-        WHEN SUM(CASE WHEN ${encryption_type} = 'CMEK' THEN ${TABLE}.size ELSE 0 END) >= POW(1024,6) THEN CONCAT(CAST(ROUND(SUM(CASE WHEN ${encryption_type} = 'CMEK' THEN ${TABLE}.size ELSE 0 END) / POW(1024,6), 2) AS STRING), " EiB")
-        WHEN SUM(CASE WHEN ${encryption_type} = 'CMEK' THEN ${TABLE}.size ELSE 0 END) >= POW(1024,5) THEN CONCAT(CAST(ROUND(SUM(CASE WHEN ${encryption_type} = 'CMEK' THEN ${TABLE}.size ELSE 0 END) / POW(1024,5), 2) AS STRING), " PiB")
-        WHEN SUM(CASE WHEN ${encryption_type} = 'CMEK' THEN ${TABLE}.size ELSE 0 END) >= POW(1024,4) THEN CONCAT(CAST(ROUND(SUM(CASE WHEN ${encryption_type} = 'CMEK' THEN ${TABLE}.size ELSE 0 END) / POW(1024,4), 2) AS STRING), " TiB")
-        WHEN SUM(CASE WHEN ${encryption_type} = 'CMEK' THEN ${TABLE}.size ELSE 0 END) >= POW(1024,3) THEN CONCAT(CAST(ROUND(SUM(CASE WHEN ${encryption_type} = 'CMEK' THEN ${TABLE}.size ELSE 0 END) / POW(1024,3), 2) AS STRING), " GiB")
-        WHEN SUM(CASE WHEN ${encryption_type} = 'CMEK' THEN ${TABLE}.size ELSE 0 END) >= POW(1024,2) THEN CONCAT(CAST(ROUND(SUM(CASE WHEN ${encryption_type} = 'CMEK' THEN ${TABLE}.size ELSE 0 END) / POW(1024,2), 2) AS STRING), " MiB")
-        WHEN SUM(CASE WHEN ${encryption_type} = 'CMEK' THEN ${TABLE}.size ELSE 0 END) >= 1024 THEN CONCAT(CAST(ROUND(SUM(CASE WHEN ${encryption_type} = 'CMEK' THEN ${TABLE}.size ELSE 0 END) / 1024, 2) AS STRING), " KiB")
-        ELSE CONCAT(CAST(ROUND(SUM(CASE WHEN ${encryption_type} = 'CMEK' THEN ${TABLE}.size ELSE 0 END), 2) AS STRING), " B")
-      END ;;
-    description: "Hidden measure to format CMEK storage size."
-  }
-
-  measure: csek_object_count_aid {
-    label: "Total CSEK objects (aid)"
-    hidden: yes
-    type: string
-    sql: FORMAT("%'d", ${total_csek_objects}) ;;
-    description: "Hidden measure to format CSEK object count."
-  }
-
-  measure: csek_sum_storage_aid {
-    label: "Total storage size - CSEK objects (aid)"
-    hidden: yes
-    type: string
-    sql:
-      CASE
-        WHEN SUM(CASE WHEN ${encryption_type} = 'CSEK' THEN ${TABLE}.size ELSE 0 END) >= POW(1024,6) THEN CONCAT(CAST(ROUND(SUM(CASE WHEN ${encryption_type} = 'CSEK' THEN ${TABLE}.size ELSE 0 END) / POW(1024,6), 2) AS STRING), " EiB")
-        WHEN SUM(CASE WHEN ${encryption_type} = 'CSEK' THEN ${TABLE}.size ELSE 0 END) >= POW(1024,5) THEN CONCAT(CAST(ROUND(SUM(CASE WHEN ${encryption_type} = 'CSEK' THEN ${TABLE}.size ELSE 0 END) / POW(1024,5), 2) AS STRING), " PiB")
-        WHEN SUM(CASE WHEN ${encryption_type} = 'CSEK' THEN ${TABLE}.size ELSE 0 END) >= POW(1024,4) THEN CONCAT(CAST(ROUND(SUM(CASE WHEN ${encryption_type} = 'CSEK' THEN ${TABLE}.size ELSE 0 END) / POW(1024,4), 2) AS STRING), " TiB")
-        WHEN SUM(CASE WHEN ${encryption_type} = 'CSEK' THEN ${TABLE}.size ELSE 0 END) >= POW(1024,3) THEN CONCAT(CAST(ROUND(SUM(CASE WHEN ${encryption_type} = 'CSEK' THEN ${TABLE}.size ELSE 0 END) / POW(1024,3), 2) AS STRING), " GiB")
-        WHEN SUM(CASE WHEN ${encryption_type} = 'CSEK' THEN ${TABLE}.size ELSE 0 END) >= POW(1024,2) THEN CONCAT(CAST(ROUND(SUM(CASE WHEN ${encryption_type} = 'CSEK' THEN ${TABLE}.size ELSE 0 END) / POW(1024,2), 2) AS STRING), " MiB")
-        WHEN SUM(CASE WHEN ${encryption_type} = 'CSEK' THEN ${TABLE}.size ELSE 0 END) >= 1024 THEN CONCAT(CAST(ROUND(SUM(CASE WHEN ${encryption_type} = 'CSEK' THEN ${TABLE}.size ELSE 0 END) / 1024, 2) AS STRING), " KiB")
-        ELSE CONCAT(CAST(ROUND(SUM(CASE WHEN ${encryption_type} = 'CSEK' THEN ${TABLE}.size ELSE 0 END), 2) AS STRING), " B")
-      END ;;
-    description: "Hidden measure to format CSEK storage size."
-  }
-
-  measure: gmek_object_count_aid {
-    label: "Total GMEK objects (aid)"
-    hidden: yes
-    type: string
-    sql: FORMAT("%'d", ${total_gmek_objects}) ;;
-    description: "Hidden measure to format GMEK object count."
-  }
-
-  measure: gmek_sum_storage_aid {
-    label: "Total storage size - GMEK objects (aid)"
-    hidden: yes
-    type: string
-    sql:
-      CASE
-        WHEN SUM(CASE WHEN ${encryption_type} = 'GMEK' THEN ${TABLE}.size ELSE 0 END) >= POW(1024,6) THEN CONCAT(CAST(ROUND(SUM(CASE WHEN ${encryption_type} = 'GMEK' THEN ${TABLE}.size ELSE 0 END) / POW(1024,6), 2) AS STRING), " EiB")
-        WHEN SUM(CASE WHEN ${encryption_type} = 'GMEK' THEN ${TABLE}.size ELSE 0 END) >= POW(1024,5) THEN CONCAT(CAST(ROUND(SUM(CASE WHEN ${encryption_type} = 'GMEK' THEN ${TABLE}.size ELSE 0 END) / POW(1024,5), 2) AS STRING), " PiB")
-        WHEN SUM(CASE WHEN ${encryption_type} = 'GMEK' THEN ${TABLE}.size ELSE 0 END) >= POW(1024,4) THEN CONCAT(CAST(ROUND(SUM(CASE WHEN ${encryption_type} = 'GMEK' THEN ${TABLE}.size ELSE 0 END) / POW(1024,4), 2) AS STRING), " TiB")
-        WHEN SUM(CASE WHEN ${encryption_type} = 'GMEK' THEN ${TABLE}.size ELSE 0 END) >= POW(1024,3) THEN CONCAT(CAST(ROUND(SUM(CASE WHEN ${encryption_type} = 'GMEK' THEN ${TABLE}.size ELSE 0 END) / POW(1024,3), 2) AS STRING), " GiB")
-        WHEN SUM(CASE WHEN ${encryption_type} = 'GMEK' THEN ${TABLE}.size ELSE 0 END) >= POW(1024,2) THEN CONCAT(CAST(ROUND(SUM(CASE WHEN ${encryption_type} = 'GMEK' THEN ${TABLE}.size ELSE 0 END) / POW(1024,2), 2) AS STRING), " MiB")
-        WHEN SUM(CASE WHEN ${encryption_type} = 'GMEK' THEN ${TABLE}.size ELSE 0 END) >= 1024 THEN CONCAT(CAST(ROUND(SUM(CASE WHEN ${encryption_type} = 'GMEK' THEN ${TABLE}.size ELSE 0 END) / 1024, 2) AS STRING), " KiB")
-        ELSE CONCAT(CAST(ROUND(SUM(CASE WHEN ${encryption_type} = 'GMEK' THEN ${TABLE}.size ELSE 0 END), 2) AS STRING), " B")
-      END ;;
-    description: "Hidden measure to format GMEK storage size."
-  }
-
-  measure: no_retention_object_count_aid {
-    label: "Total objects without retention (aid)"
-    hidden: yes
-    type: string
-    sql: FORMAT("%'d", ${total_no_retention_objects}) ;;
-    description: "Hidden measure to format No Retention object count."
-  }
-
-  measure: no_retention_sum_storage_aid {
-    label: "Total storage size - inactive retention objects (aid)"
-    hidden: yes
-    type: string
-    sql:
-      CASE
-        WHEN SUM(CASE WHEN ${TABLE}.retentionExpirationTime IS NULL THEN ${TABLE}.size ELSE 0 END) >= POW(1024,6) THEN CONCAT(CAST(ROUND(SUM(CASE WHEN ${TABLE}.retentionExpirationTime IS NULL THEN ${TABLE}.size ELSE 0 END) / POW(1024,6), 2) AS STRING), " EiB")
-        WHEN SUM(CASE WHEN ${TABLE}.retentionExpirationTime IS NULL THEN ${TABLE}.size ELSE 0 END) >= POW(1024,5) THEN CONCAT(CAST(ROUND(SUM(CASE WHEN ${TABLE}.retentionExpirationTime IS NULL THEN ${TABLE}.size ELSE 0 END) / POW(1024,5), 2) AS STRING), " PiB")
-        WHEN SUM(CASE WHEN ${TABLE}.retentionExpirationTime IS NULL THEN ${TABLE}.size ELSE 0 END) >= POW(1024,4) THEN CONCAT(CAST(ROUND(SUM(CASE WHEN ${TABLE}.retentionExpirationTime IS NULL THEN ${TABLE}.size ELSE 0 END) / POW(1024,4), 2) AS STRING), " TiB")
-        WHEN SUM(CASE WHEN ${TABLE}.retentionExpirationTime IS NULL THEN ${TABLE}.size ELSE 0 END) >= POW(1024,3) THEN CONCAT(CAST(ROUND(SUM(CASE WHEN ${TABLE}.retentionExpirationTime IS NULL THEN ${TABLE}.size ELSE 0 END) / POW(1024,3), 2) AS STRING), " GiB")
-        WHEN SUM(CASE WHEN ${TABLE}.retentionExpirationTime IS NULL THEN ${TABLE}.size ELSE 0 END) >= POW(1024,2) THEN CONCAT(CAST(ROUND(SUM(CASE WHEN ${TABLE}.retentionExpirationTime IS NULL THEN ${TABLE}.size ELSE 0 END) / POW(1024,2), 2) AS STRING), " MiB")
-        WHEN SUM(CASE WHEN ${TABLE}.retentionExpirationTime IS NULL THEN ${TABLE}.size ELSE 0 END) >= 1024 THEN CONCAT(CAST(ROUND(SUM(CASE WHEN ${TABLE}.retentionExpirationTime IS NULL THEN ${TABLE}.size ELSE 0 END) / 1024, 2) AS STRING), " KiB")
-        ELSE CONCAT(CAST(ROUND(SUM(CASE WHEN ${TABLE}.retentionExpirationTime IS NULL THEN ${TABLE}.size ELSE 0 END), 2) AS STRING), " B")
-      END ;;
-    description: "Hidden measure to format No Retention storage size."
-  }
-
-  measure: object_count_aid {
-    label: "Total objects (aid)"
-    hidden: yes
-    type: string
-    sql: FORMAT("%'d", ${object_count}) ;;
-    description: "This hidden measure facilitates the formatting of object count values, inserting thousands separators to enhance numerical readability (e.g., 1,234,567)."
-  }
-
-  measure: public_read_object_count_aid {
-    label: "Total public read objects (aid)"
-    hidden: yes
-    type: string
-    sql: FORMAT("%'d", ${total_public_read_objects}) ;;
-    description: "Hidden measure to format Public read access object count."
-  }
-
-  measure: public_read_sum_storage_aid {
-    label: "Total storage size - public read objects (aid)"
-    hidden: yes
-    type: string
-    sql:
-      CASE
-        WHEN SUM(CASE WHEN ${read_public_access} = 'PUBLIC' THEN ${TABLE}.size ELSE 0 END) >= POW(1024,6) THEN CONCAT(CAST(ROUND(SUM(CASE WHEN ${read_public_access} = 'PUBLIC' THEN ${TABLE}.size ELSE 0 END) / POW(1024,6), 2) AS STRING), " EiB")
-        WHEN SUM(CASE WHEN ${read_public_access} = 'PUBLIC' THEN ${TABLE}.size ELSE 0 END) >= POW(1024,5) THEN CONCAT(CAST(ROUND(SUM(CASE WHEN ${read_public_access} = 'PUBLIC' THEN ${TABLE}.size ELSE 0 END) / POW(1024,5), 2) AS STRING), " PiB")
-        WHEN SUM(CASE WHEN ${read_public_access} = 'PUBLIC' THEN ${TABLE}.size ELSE 0 END) >= POW(1024,4) THEN CONCAT(CAST(ROUND(SUM(CASE WHEN ${read_public_access} = 'PUBLIC' THEN ${TABLE}.size ELSE 0 END) / POW(1024,4), 2) AS STRING), " TiB")
-        WHEN SUM(CASE WHEN ${read_public_access} = 'PUBLIC' THEN ${TABLE}.size ELSE 0 END) >= POW(1024,3) THEN CONCAT(CAST(ROUND(SUM(CASE WHEN ${read_public_access} = 'PUBLIC' THEN ${TABLE}.size ELSE 0 END) / POW(1024,3), 2) AS STRING), " GiB")
-        WHEN SUM(CASE WHEN ${read_public_access} = 'PUBLIC' THEN ${TABLE}.size ELSE 0 END) >= POW(1024,2) THEN CONCAT(CAST(ROUND(SUM(CASE WHEN ${read_public_access} = 'PUBLIC' THEN ${TABLE}.size ELSE 0 END) / POW(1024,2), 2) AS STRING), " MiB")
-        WHEN SUM(CASE WHEN ${read_public_access} = 'PUBLIC' THEN ${TABLE}.size ELSE 0 END) >= 1024 THEN CONCAT(CAST(ROUND(SUM(CASE WHEN ${read_public_access} = 'PUBLIC' THEN ${TABLE}.size ELSE 0 END) / 1024, 2) AS STRING), " KiB")
-        ELSE CONCAT(CAST(ROUND(SUM(CASE WHEN ${read_public_access} = 'PUBLIC' THEN ${TABLE}.size ELSE 0 END), 2) AS STRING), " B")
-      END ;;
-    description: "Hidden measure to format Public Read Access storage size."
-  }
-
-  measure: public_write_object_count_aid {
-    label: "Total public write objects (aid)"
-    hidden: yes
-    type: string
-    sql: FORMAT("%'d", ${total_public_write_objects}) ;;
-    description: "Hidden measure to format Public write access object count."
-  }
-
-  measure: public_write_sum_storage_aid {
-    label: "Total storage size - public write objects (aid)"
-    hidden: yes
-    type: string
-    sql:
-      CASE
-        WHEN SUM(CASE WHEN ${write_public_access} = 'PUBLIC' THEN ${TABLE}.size ELSE 0 END) >= POW(1024,6) THEN CONCAT(CAST(ROUND(SUM(CASE WHEN ${write_public_access} = 'PUBLIC' THEN ${TABLE}.size ELSE 0 END) / POW(1024,6), 2) AS STRING), " EiB")
-        WHEN SUM(CASE WHEN ${write_public_access} = 'PUBLIC' THEN ${TABLE}.size ELSE 0 END) >= POW(1024,5) THEN CONCAT(CAST(ROUND(SUM(CASE WHEN ${write_public_access} = 'PUBLIC' THEN ${TABLE}.size ELSE 0 END) / POW(1024,5), 2) AS STRING), " PiB")
-        WHEN SUM(CASE WHEN ${write_public_access} = 'PUBLIC' THEN ${TABLE}.size ELSE 0 END) >= POW(1024,4) THEN CONCAT(CAST(ROUND(SUM(CASE WHEN ${write_public_access} = 'PUBLIC' THEN ${TABLE}.size ELSE 0 END) / POW(1024,4), 2) AS STRING), " TiB")
-        WHEN SUM(CASE WHEN ${write_public_access} = 'PUBLIC' THEN ${TABLE}.size ELSE 0 END) >= POW(1024,3) THEN CONCAT(CAST(ROUND(SUM(CASE WHEN ${write_public_access} = 'PUBLIC' THEN ${TABLE}.size ELSE 0 END) / POW(1024,3), 2) AS STRING), " GiB")
-        WHEN SUM(CASE WHEN ${write_public_access} = 'PUBLIC' THEN ${TABLE}.size ELSE 0 END) >= POW(1024,2) THEN CONCAT(CAST(ROUND(SUM(CASE WHEN ${write_public_access} = 'PUBLIC' THEN ${TABLE}.size ELSE 0 END) / POW(1024,2), 2) AS STRING), " MiB")
-        WHEN SUM(CASE WHEN ${write_public_access} = 'PUBLIC' THEN ${TABLE}.size ELSE 0 END) >= 1024 THEN CONCAT(CAST(ROUND(SUM(CASE WHEN ${write_public_access} = 'PUBLIC' THEN ${TABLE}.size ELSE 0 END) / 1024, 2) AS STRING), " KiB")
-        ELSE CONCAT(CAST(ROUND(SUM(CASE WHEN ${write_public_access} = 'PUBLIC' THEN ${TABLE}.size ELSE 0 END), 2) AS STRING), " B")
-      END ;;
-    description: "Hidden measure to format Public Write Access storage size."
-  }
-
-  measure: retention_active_object_count_aid {
-    label: "Total active retention objects (aid)"
-    hidden: yes
-    type: string
-    sql: FORMAT("%'d", ${total_retention_active_objects}) ;;
-    description: "Hidden measure to format Retention Active object count."
-  }
-
-  measure: retention_active_sum_storage_aid {
-    label: "Total storage size - active retention objects (aid)"
-    hidden: yes
-    type: string
-    sql:
-      CASE
-        WHEN SUM(CASE WHEN ${TABLE}.retentionExpirationTime > CURRENT_TIMESTAMP() THEN ${TABLE}.size ELSE 0 END) >= POW(1024,6) THEN CONCAT(CAST(ROUND(SUM(CASE WHEN ${TABLE}.retentionExpirationTime > CURRENT_TIMESTAMP() THEN ${TABLE}.size ELSE 0 END) / POW(1024,6), 2) AS STRING), " EiB")
-        WHEN SUM(CASE WHEN ${TABLE}.retentionExpirationTime > CURRENT_TIMESTAMP() THEN ${TABLE}.size ELSE 0 END) >= POW(1024,5) THEN CONCAT(CAST(ROUND(SUM(CASE WHEN ${TABLE}.retentionExpirationTime > CURRENT_TIMESTAMP() THEN ${TABLE}.size ELSE 0 END) / POW(1024,5), 2) AS STRING), " PiB")
-        WHEN SUM(CASE WHEN ${TABLE}.retentionExpirationTime > CURRENT_TIMESTAMP() THEN ${TABLE}.size ELSE 0 END) >= POW(1024,4) THEN CONCAT(CAST(ROUND(SUM(CASE WHEN ${TABLE}.retentionExpirationTime > CURRENT_TIMESTAMP() THEN ${TABLE}.size ELSE 0 END) / POW(1024,4), 2) AS STRING), " TiB")
-        WHEN SUM(CASE WHEN ${TABLE}.retentionExpirationTime > CURRENT_TIMESTAMP() THEN ${TABLE}.size ELSE 0 END) >= POW(1024,3) THEN CONCAT(CAST(ROUND(SUM(CASE WHEN ${TABLE}.retentionExpirationTime > CURRENT_TIMESTAMP() THEN ${TABLE}.size ELSE 0 END) / POW(1024,3), 2) AS STRING), " GiB")
-        WHEN SUM(CASE WHEN ${TABLE}.retentionExpirationTime > CURRENT_TIMESTAMP() THEN ${TABLE}.size ELSE 0 END) >= POW(1024,2) THEN CONCAT(CAST(ROUND(SUM(CASE WHEN ${TABLE}.retentionExpirationTime > CURRENT_TIMESTAMP() THEN ${TABLE}.size ELSE 0 END) / POW(1024,2), 2) AS STRING), " MiB")
-        WHEN SUM(CASE WHEN ${TABLE}.retentionExpirationTime > CURRENT_TIMESTAMP() THEN ${TABLE}.size ELSE 0 END) >= 1024 THEN CONCAT(CAST(ROUND(SUM(CASE WHEN ${TABLE}.retentionExpirationTime > CURRENT_TIMESTAMP() THEN ${TABLE}.size ELSE 0 END) / 1024, 2) AS STRING), " KiB")
-        ELSE CONCAT(CAST(ROUND(SUM(CASE WHEN ${TABLE}.retentionExpirationTime > CURRENT_TIMESTAMP() THEN ${TABLE}.size ELSE 0 END), 2) AS STRING), " B")
-      END ;;
-    description: "Hidden measure to format Retention Active storage size."
-  }
-
-  measure: retention_expired_object_count_aid {
-    label: "Total retention-expired objects (aid)"
-    hidden: yes
-    type: string
-    sql: FORMAT("%'d", ${total_retention_expired_objects}) ;;
-    description: "Hidden measure to format Retention Expired object count."
-  }
-
-  measure: retention_expired_sum_storage_aid {
-    label: "Total storage size - expired retention objects (aid)"
-    hidden: yes
-    type: string
-    sql:
-      CASE
-        WHEN SUM(CASE WHEN ${TABLE}.retentionExpirationTime <= CURRENT_TIMESTAMP() THEN ${TABLE}.size ELSE 0 END) >= POW(1024,6) THEN CONCAT(CAST(ROUND(SUM(CASE WHEN ${TABLE}.retentionExpirationTime <= CURRENT_TIMESTAMP() THEN ${TABLE}.size ELSE 0 END) / POW(1024,6), 2) AS STRING), " EiB")
-        WHEN SUM(CASE WHEN ${TABLE}.retentionExpirationTime <= CURRENT_TIMESTAMP() THEN ${TABLE}.size ELSE 0 END) >= POW(1024,5) THEN CONCAT(CAST(ROUND(SUM(CASE WHEN ${TABLE}.retentionExpirationTime <= CURRENT_TIMESTAMP() THEN ${TABLE}.size ELSE 0 END) / POW(1024,5), 2) AS STRING), " PiB")
-        WHEN SUM(CASE WHEN ${TABLE}.retentionExpirationTime <= CURRENT_TIMESTAMP() THEN ${TABLE}.size ELSE 0 END) >= POW(1024,4) THEN CONCAT(CAST(ROUND(SUM(CASE WHEN ${TABLE}.retentionExpirationTime <= CURRENT_TIMESTAMP() THEN ${TABLE}.size ELSE 0 END) / POW(1024,4), 2) AS STRING), " TiB")
-        WHEN SUM(CASE WHEN ${TABLE}.retentionExpirationTime <= CURRENT_TIMESTAMP() THEN ${TABLE}.size ELSE 0 END) >= POW(1024,3) THEN CONCAT(CAST(ROUND(SUM(CASE WHEN ${TABLE}.retentionExpirationTime <= CURRENT_TIMESTAMP() THEN ${TABLE}.size ELSE 0 END) / POW(1024,3), 2) AS STRING), " GiB")
-        WHEN SUM(CASE WHEN ${TABLE}.retentionExpirationTime <= CURRENT_TIMESTAMP() THEN ${TABLE}.size ELSE 0 END) >= POW(1024,2) THEN CONCAT(CAST(ROUND(SUM(CASE WHEN ${TABLE}.retentionExpirationTime <= CURRENT_TIMESTAMP() THEN ${TABLE}.size ELSE 0 END) / POW(1024,2), 2) AS STRING), " MiB")
-        WHEN SUM(CASE WHEN ${TABLE}.retentionExpirationTime <= CURRENT_TIMESTAMP() THEN ${TABLE}.size ELSE 0 END) >= 1024 THEN CONCAT(CAST(ROUND(SUM(CASE WHEN ${TABLE}.retentionExpirationTime <= CURRENT_TIMESTAMP() THEN ${TABLE}.size ELSE 0 END) / 1024, 2) AS STRING), " KiB")
-        ELSE CONCAT(CAST(ROUND(SUM(CASE WHEN ${TABLE}.retentionExpirationTime <= CURRENT_TIMESTAMP() THEN ${TABLE}.size ELSE 0 END), 2) AS STRING), " B")
-      END ;;
-    description: "Hidden measure to format Retention Expired storage size."
-  }
-
-  measure: sum_storage_aid {
-    label: "Total storage size (aid)"
-    hidden: yes
-    type: string
-    sql:
-      CASE
-        WHEN SUM(${TABLE}.size) >= POW(1024,6) THEN CONCAT(CAST(ROUND(SUM(${TABLE}.size) / POW(1024,6), 2) AS STRING), " EiB")
-        WHEN SUM(${TABLE}.size) >= POW(1024,5) THEN CONCAT(CAST(ROUND(SUM(${TABLE}.size) / POW(1024,5), 2) AS STRING), " PiB")
-        WHEN SUM(${TABLE}.size) >= POW(1024,4) THEN CONCAT(CAST(ROUND(SUM(${TABLE}.size) / POW(1024,4), 2) AS STRING), " TiB")
-        WHEN SUM(${TABLE}.size) >= POW(1024,3) THEN CONCAT(CAST(ROUND(SUM(${TABLE}.size) / POW(1024,3), 2) AS STRING), " GiB")
-        WHEN SUM(${TABLE}.size) >= POW(1024,2) THEN CONCAT(CAST(ROUND(SUM(${TABLE}.size) / POW(1024,2), 2) AS STRING), " MiB")
-        WHEN SUM(${TABLE}.size) >= 1024 THEN CONCAT(CAST(ROUND(SUM(${TABLE}.size) / 1024, 2) AS STRING), " KiB")
-        ELSE CONCAT(CAST(SUM(${TABLE}.size) AS STRING), " B")
-      END ;;
-    description: "This hidden measure supports the 'Total Storage Size' measure by aggregating and formatting the size in the optimal unit. The result is presented via an html parameter."
-  }
-
   # --------------------------------------------------------------------------------------------------------
   # ---------------------------- Parameters - Dimensions -------------------------------
   # --------------------------------------------------------------------------------------------------------
@@ -1441,6 +1865,7 @@ view: object_attributes {
   # --------------------------------------------------------------------------------------------------------
 
   parameter: aggregate_function {
+    hidden: yes
     label: "Selected measure"
     type: unquoted
     allowed_value: {
@@ -1458,38 +1883,170 @@ view: object_attributes {
   }
 
   # --------------------------------------------------------------------------------------------------------
-  # ---------------------------- Sets -------------------------------
+  # ---------------------------- Drill Helper Measures ----------------------
   # --------------------------------------------------------------------------------------------------------
 
-  set: detail {
+  measure: drill_encryption_objects_detail {
+    hidden: yes
+    type: number
+    sql: ${total_storage_size} ;;
+    drill_fields: [project_attributes.project_id, bucket_name, object_name, storage_class, object_encryption_type_formatted, size, created_date]
+    description: "Object-level drill helper listing individual encrypted objects (CMEK, CSEK, or GMEK)."
+  }
+
+  measure: drill_objects_by_bucket {
+    hidden: yes
+    type: number
+    sql: ${object_count} ;;
+    drill_fields: [bucket_name, object_count]
+    description: "Drill helper for Top-N buckets by object count (1 dim + 1 measure)."
+  }
+
+  measure: drill_objects_by_size_unit {
+    hidden: yes
+    type: number
+    sql: ${object_count} ;;
+    drill_fields: [object_size_unit, object_count]
+    description: "Drill helper for object count by size tier (B/KiB/MiB/GiB/TiB) to expose small-file overhead."
+  }
+
+  measure: drill_objects_by_storage_class {
+    hidden: yes
+    type: number
+    sql: ${object_count} ;;
+    drill_fields: [storage_class, object_count]
+    description: "Drill helper for object count by storage class (1 dim + 1 measure)."
+  }
+
+  measure: drill_public_objects_detail {
+    hidden: yes
+    type: number
+    sql: ${total_storage_size} ;;
+    drill_fields: [project_attributes.project_id, bucket_name, object_name, read_public_access, write_public_access, object_encryption_type_formatted, size]
+    description: "Object-level security alert drill helper listing individual publicly readable or writable objects."
+  }
+
+  measure: drill_public_read_by_bucket {
+    hidden: yes
+    type: number
+    sql: ${selected_public_read_metric} ;;
+    drill_fields: [bucket_name, selected_public_read_metric]
+    description: "Drill helper for Top-N buckets containing publicly readable objects (1 dim + 1 filtered measure)."
+  }
+
+  measure: drill_public_write_by_bucket {
+    hidden: yes
+    type: number
+    sql: ${selected_public_write_metric} ;;
+    drill_fields: [bucket_name, selected_public_write_metric]
+    description: "Drill helper for Top-N buckets containing publicly writable objects (1 dim + 1 filtered measure)."
+  }
+
+  measure: drill_retention_objects_detail {
+    hidden: yes
+    type: number
+    sql: ${total_storage_size} ;;
+    drill_fields: [project_attributes.project_id, bucket_name, object_name, object_retention_profile, retain_until_time_lock_status, days_until_expiration, size]
+    description: "Object-level retention compliance drill helper listing individual objects by retention status."
+  }
+
+  measure: drill_selected_by_bucket {
+    hidden: yes
+    type: number
+    sql: ${selected_measure} ;;
+    drill_fields: [bucket_name, selected_measure]
+    description: "Parameter-aware drill helper for Top-N buckets by selected object metric."
+  }
+
+  measure: drill_selected_by_storage_class {
+    hidden: yes
+    type: number
+    sql: ${selected_measure} ;;
+    drill_fields: [storage_class, selected_measure]
+    description: "Parameter-aware drill helper for selected object metric by storage class."
+  }
+
+  measure: drill_size_by_bucket {
+    hidden: yes
+    type: number
+    sql: ${total_storage_size} ;;
+    drill_fields: [bucket_name, total_storage_size]
+    description: "Drill helper for Top-N buckets by object storage size (1 dim + 1 measure)."
+  }
+
+  measure: drill_size_by_object_status {
+    hidden: yes
+    type: number
+    sql: ${total_storage_size} ;;
+    drill_fields: [object_status, total_storage_size]
+    description: "Drill helper for storage size by object status (Live vs Noncurrent vs Soft-Deleted)."
+  }
+
+  measure: drill_size_by_storage_class {
+    hidden: yes
+    type: number
+    sql: ${total_storage_size} ;;
+    drill_fields: [storage_class, total_storage_size]
+    description: "Drill helper for object storage size by storage class (1 dim + 1 measure)."
+  }
+
+  measure: drill_top_objects_by_size {
+    hidden: yes
+    type: number
+    sql: ${total_storage_size} ;;
+    drill_fields: [top_objects_detail*]
+    description: "Cost-safe drill helper for Top 100 largest individual objects."
+  }
+
+  # --------------------------------------------------------------------------------------------------------
+  # ---------------------------- Sets (Drill Fields) ------------------------
+  # --------------------------------------------------------------------------------------------------------
+
+  set: retention_drill {
     fields: [
-      snapshot_time,
+      project_attributes.project_id,
       bucket_name,
-      location,
-      component_count,
-      content_disposition,
-      content_encoding,
-      content_language,
-      content_type,
-      crc32c,
-      custom_time,
-      etag,
-      event_based_hold,
-      generation,
-      md5_hash,
-      media_link,
-      metageneration,
-      object_name,
-      self_link,
-      size,
-      storage_class,
-      temporary_hold,
-      created_time,
-      deleted_time,
-      updated_time,
-      retention_expiration_time,
-      soft_delete_time,
-      hard_delete_time
+      object_retention_profile,
+      retain_until_time_lock_status,
+      object_count,
+      total_storage_size
     ]
   }
+
+  set: security_drill {
+    fields: [
+      project_attributes.project_id,
+      bucket_name,
+      object_encryption_type_formatted,
+      read_public_access,
+      write_public_access,
+      object_count,
+      total_storage_size
+    ]
+  }
+
+  set: summary_drill {
+    fields: [
+      project_attributes.project_id,
+      bucket_name,
+      location,
+      storage_class,
+      object_count,
+      total_storage_size
+    ]
+  }
+
+  set: top_objects_detail {
+    fields: [
+      bucket_name,
+      object_name,
+      storage_class,
+      object_status,
+      content_type,
+      size,
+      created_date
+    ]
+  }
+
+  drill_fields: [summary_drill*]
 }

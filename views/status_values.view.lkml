@@ -24,6 +24,7 @@ view: status_values {
   # --------------------------------------------------------------------------------------------------------
 
   dimension: status_label {
+    hidden: yes
     label: "Status label"
     primary_key: yes
     type: string

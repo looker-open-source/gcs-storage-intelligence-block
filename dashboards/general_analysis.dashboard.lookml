@@ -12,48 +12,29 @@
   - name: ''
     label: ''
   elements:
-  - name: ''
-    type: text
-    title_text: ''
-    subtitle_text: ''
-    body_text: "<div style=\"\n    font-family: 'Google Sans', Roboto, Arial, sans-serif;\
-      \ \n    background-color: #ffffff; \n    border: 1px solid #dadce0; \n    border-radius:\
-      \ 8px; \n    box-shadow: 0 1px 2px 0 rgba(60,64,67,0.3), 0 1px 3px 1px rgba(60,64,67,0.15);\n\
-      \    margin-bottom: 20px;\n    overflow: hidden;\n\">\n\n  <nav style=\"\n \
-      \     font-size: 18px; \n      font-weight: 500;\n      display: flex; \n  \
-      \    justify-content: center; \n      align-items: center;\n      border-bottom:\
-      \ 1px solid #f1f3f4;\n      background-color: #fff;\n  \">\n    <a style=\"\n\
-      \        padding: 10px 24px; \n        text-decoration: none; \n        color:\
-      \ #1967d2; \n        background-color: #e8f0fe; \n        font-weight: 700;\
-      \ \n        border-radius: 24px;\n        letter-spacing: 0.2px;\n        transition:\
-      \ background 0.2s;\n    \" href=\"#\">General Analysis</a>\n    \n    <a style=\"\
-      \n        padding: 18px 24px; \n        text-decoration: none; \n        color:\
-      \ #5f6368; \n        font-weight: 500;\n        border-bottom: 3px solid transparent;\
-      \ \n        transition: background 0.2s;\n    \" href=\"/dashboards/gcs_storage_intelligence::cost_management\"\
-      >Cost Management</a>\n    \n    <a style=\"\n        padding: 18px 24px; \n\
-      \        text-decoration: none; \n        color: #5f6368; \n        font-weight:\
-      \ 500;\n        border-bottom: 3px solid transparent; \n        transition:\
-      \ background 0.2s;\n    \" href=\"/dashboards/gcs_storage_intelligence::security_and_compliance\"\
-      >Security & Compliance</a>\n    \n    <a style=\"\n        padding: 18px 24px;\
-      \ \n        text-decoration: none; \n        color: #5f6368; \n        font-weight:\
-      \ 500;\n        border-bottom: 3px solid transparent; \n        transition:\
-      \ background 0.2s;\n    \" href=\"/dashboards/gcs_storage_intelligence::context_catalog\"\
-      >Context Catalog</a>\n  </nav>\n\n  <nav style=\"\n      font-size: 16px; \n\
-      \      display: flex; \n      justify-content: center; \n      align-items:\
-      \ center;\n      gap: 16px; \n      padding: 16px 0;\n      background-color:\
-      \ #fff;\n  \">\n    \n    <a style=\"\n        padding: 8px 20px; \n       \
-      \ text-decoration: none; \n        color: #5f6368; \n        font-weight: 500;\
-      \ \n        border-radius: 24px;\n    \" href=\"/dashboards/gcs_storage_intelligence::bucket_activity\"\
-      >Bucket Activity</a>\n    \n    <a style=\"\n        padding: 8px 20px; \n \
-      \       text-decoration: none; \n        color: #5f6368; \n        font-weight:\
-      \ 500; \n        border-radius: 24px;\n    \" href=\"/dashboards/gcs_storage_intelligence::project_activity\"\
-      >Project Activity</a>\n    \n    <a style=\"\n        padding: 8px 20px; \n\
-      \        text-decoration: none; \n        color: #5f6368; \n        font-weight:\
-      \ 500; \n        border-radius: 24px;\n    \" href=\"/dashboards/gcs_storage_intelligence::object_events\"\
-      >Object Events</a>\n    \n    <a style=\"\n        padding: 8px 20px; \n   \
-      \     text-decoration: none; \n        color: #5f6368; \n        font-weight:\
-      \ 500; \n        border-radius: 24px;\n    \" href=\"/dashboards/gcs_storage_intelligence::bucket_region_activity\"\
-      >Bucket Region Activity</a>\n  </nav>\n\n</div>"
+  - title: Dashboard Navigation
+    name: Dashboard Navigation
+    model: gcs_storage_intelligence
+    explore: dashboard_navigation
+    type: single_value
+    fields: [dashboard_navigation.navigation_bar]
+    filters:
+      dashboard_navigation.active_dashboard: general
+    limit: 1
+    custom_color_enabled: true
+    show_single_value_title: false
+    show_comparison: false
+    smart_single_value_size: false
+    enable_conditional_formatting: false
+    defaults_version: 1
+    title_hidden: true
+    aria_description: Cross-dashboard navigation bar preserving applicable active
+      dashboard filters across GCS Storage Intelligence dashboards.
+    listen:
+      1 - Project name: dashboard_navigation.project_name_filter
+      2 - Bucket name: dashboard_navigation.bucket_name_filter
+      3 - Location: dashboard_navigation.location_filter
+      4 - Storage size unit: dashboard_navigation.size_unit_param
     row: 0
     col: 0
     width: 72
@@ -139,9 +120,28 @@
     width: 35
     height: 11
     tab_name: ''
-  - type: button
-    name: button_215
-    rich_content_json: '{"text":"Next","description":"","newTab":false,"alignment":"center","size":"large","style":"OUTLINED","color":"#828487","href":"/dashboards/gcs_storage_intelligence::cost_management"}'
+  - title: Next Dashboard
+    name: Next Dashboard
+    model: gcs_storage_intelligence
+    explore: dashboard_navigation
+    type: single_value
+    fields: [dashboard_navigation.next_button]
+    filters:
+      dashboard_navigation.active_dashboard: general
+    limit: 1
+    custom_color_enabled: true
+    show_single_value_title: false
+    show_comparison: false
+    smart_single_value_size: false
+    enable_conditional_formatting: false
+    defaults_version: 1
+    title_hidden: true
+    aria_description: Next Dashboard preserving applicable active dashboard filters.
+    listen:
+      1 - Project name: dashboard_navigation.project_name_filter
+      2 - Bucket name: dashboard_navigation.bucket_name_filter
+      3 - Location: dashboard_navigation.location_filter
+      4 - Storage size unit: dashboard_navigation.size_unit_param
     row: 163
     col: 63
     width: 9
@@ -1402,9 +1402,6 @@
     show_row_totals: true
     truncate_header: false
     minimum_column_width: 75
-    series_cell_visualizations:
-      object_attributes.size:
-        is_active: false
     table_show_footer: false
     table_enable_pagination: false
     table_page_size_options: 20, 50, 100
@@ -1468,26 +1465,25 @@
     width: 38
     height: 12
     tab_name: ''
-  - name: " (14)"
-    type: text
-    title_text: ''
-    subtitle_text: ''
-    body_text: "<div style=\"\n    font-family: 'Google Sans', Roboto, Arial, sans-serif;\n\
-      \    border: 3px solid #70757a;\n    border-radius: 12px;\n    padding: 30px\
-      \ 40px;\n    display: flex;\n    justify-content: space-between;\n    align-items:\
-      \ center;\n    background-color: #ffffff;\n\">\n\n  <!-- Left: Info Box -->\n\
-      \  <div style=\"\n      width: 45%; \n      margin-left: 10px;\n  \">\n    \n\
-      \    <!-- Text Box -->\n    <div style=\"\n        background-color: #dbdbdb;\n\
-      \        padding: 20px;\n        border-radius: 8px;\n        color: #000000;\n\
-      \        font-size: 16px;\n        line-height: 1.5;\n    \">\n      Track the\
-      \ Storage Intelligence errors and ingestion process:\n    </div>\n  </div>\n\
-      \n  <!-- Right: Button -->\n  <div style=\"width: 48%;\">\n    <a href=\"/dashboards/gcs_storage_intelligence::dataset_status\"\
-      \ style=\"\n        background-color: #4db652; \n        color: #ffffff; \n\
-      \        text-decoration: none; \n        padding: 20px 20px; \n        border-radius:\
-      \ 50px; \n        font-size: 20px; \n        font-weight: 700;\n        box-shadow:\
-      \ 0px 4px 6px rgba(0,0,0,0.15);\n        display: block;\n        text-align:\
-      \ center;\n        width: 100%;\n        box-sizing: border-box;\n    \">\n\
-      \      Storage Intelligence - Dataset status\n    </a>\n  </div>\n\n</div>"
+  - title: Dataset Status Navigation
+    name: Dataset Status Navigation
+    model: gcs_storage_intelligence
+    explore: dashboard_navigation
+    type: single_value
+    fields: [dashboard_navigation.dataset_status_banner]
+    filters:
+      dashboard_navigation.active_dashboard: general
+    limit: 1
+    custom_color_enabled: true
+    show_single_value_title: false
+    show_comparison: false
+    smart_single_value_size: false
+    enable_conditional_formatting: false
+    defaults_version: 1
+    title_hidden: true
+    aria_description: Dataset Status Navigation preserving applicable active dashboard filters.
+    listen:
+      3 - Location: dashboard_navigation.location_filter
     row: 163
     col: 0
     width: 63

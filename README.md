@@ -1,140 +1,257 @@
-# Google Cloud Storage - Storage Intelligence - Looker Dashboard
+# Google Cloud Storage — Storage Intelligence Looker Block (v3.0.0)
 
-This is not an officially supported Google product. This project is not eligible for the [Google Open Source Software Vulnerability Rewards Program](https://bughunters.google.com/open-source-security).
+> This is not an officially supported Google product. This project is not eligible for the [Google Open Source Software Vulnerability Rewards Program](https://bughunters.google.com/open-source-security).
 
+This Looker Block integrates directly with your **Google Cloud Storage Intelligence** BigQuery linked dataset to deliver executive and operational analytics across storage footprint, cost optimization, security &amp; compliance, object context governance, regional egress, API latency, and ingestion health.
+
+- **Zero Persistent Derived Tables (PDTs) Required:** All derived tables in `v3.0.0` are ephemeral SQL derived tables/CTEs—no BigQuery scratch dataset, no write permissions, and no PDT service account are needed.
+- **BigQuery Cost Notice:** Storage Intelligence datasets can be large at enterprise scale. Review the [BigQuery Cost Control &amp; 90-Day Retention](#4-architecture-caching--bigquery-cost-control) guidance before broad rollout.
+- **Exclusive Compatibility:** Designed exclusively for Google Cloud Storage Intelligence BigQuery linked datasets. Pointing this block at other schemas or databases will produce query errors.
+- **Support &amp; Feedback:** Reach out to **insights-customer-support@google.com**.
+
+---
+
+## Table of Contents
+
+1. [Prerequisites &amp; Minimal GCP / BigQuery IAM Permissions](#1-prerequisites--minimal-gcp--bigquery-iam-permissions)
+2. [Quick Start &amp; Installation](#2-quick-start--installation)
+3. [Dashboards, Explores &amp; Interactive Features (v3.0.0)](#3-dashboards-explores--interactive-features-v300)
+4. [Architecture, Caching &amp; BigQuery Cost Control](#4-architecture-caching--bigquery-cost-control)
+5. [Customizing Without Breaking Upgrades &amp; Running Built-in Tests](#5-customizing-without-breaking-upgrades--running-built-in-tests)
+6. [Troubleshooting &amp; FAQ](#6-troubleshooting--faq)
+7. [BigQuery Schema Reference (12 Views + Regions CTE)](#7-bigquery-schema-reference-12-views--regions-cte)
+8. [v3.0.0 Highlights &amp; Support](#8-v300-highlights--support)
+
+---
+
+## 1. Prerequisites &amp; Minimal GCP / BigQuery IAM Permissions
+
+### 1.1 Enable Storage Intelligence
+1. Review the [Cloud Storage Intelligence overview](https://cloud.google.com/storage/docs/storage-intelligence/overview).
+2. Activate and configure your linked dataset in BigQuery following [Configure and manage Storage Intelligence](https://cloud.google.com/storage/docs/storage-intelligence/configure-and-manage-storage-intelligence).
+3. **Zero Workload Impact:** Enabling Storage Intelligence has no operational impact on GCS serving workloads; it only grants read metadata/activity permissions to the Storage Intelligence service agent.
+4. **Data Sovereignty:** Linked datasets can consolidate data across multiple GCP regions. If you have regional sovereignty requirements, configure one linked dataset per sovereign region.
+
+### 1.2 Least-Privilege BigQuery IAM Roles for Looker
+
+Because this block uses **zero Persistent Derived Tables (PDTs)**, your Looker BigQuery connection only requires read and query-job permissions:
+
+| Principal | Required IAM Role | Scope | Why It Is Needed |
+| :--- | :--- | :--- | :--- |
+| Looker Service Account (or OAuth Users) | `roles/bigquery.dataViewer` | Storage Intelligence linked dataset | Read-only access to the 12 Storage Intelligence BigQuery views. |
+| Looker Service Account (or OAuth Users) | `roles/bigquery.jobUser` | BigQuery billing / query-execution project | Submit read-only BigQuery queries from Looker dashboards and Explores. |
+| **Not Required** | ~~`roles/bigquery.dataEditor` / PDT Temp Dataset~~ | N/A | **No PDTs are used** in `v3.0.0`; you do **not** need to enable PDTs or create a temporary scratch dataset on your Looker connection. |
+
+---
+
+## 2. Quick Start &amp; Installation
+
+### Step 1 — Create &amp; Test Your BigQuery Connection in Looker
+1. Choose your BigQuery authentication method in Google Cloud:
+   - **Service Account** (recommended for shared dashboards): [Authentication with BigQuery service accounts](https://cloud.google.com/looker/docs/db-config-google-bigquery#bigquery_service_accounts)
+   - **OAuth** (per-user BigQuery credentials): [Authentication with OAuth](https://cloud.google.com/looker/docs/db-config-google-bigquery#oauth_for_bigquery_connections)
+2. Configure the BigQuery connection in Looker (**Admin &gt; Connections &gt; Add Connection**): see [Connecting Looker to BigQuery](https://cloud.google.com/looker/docs/db-config-google-bigquery#connecting_looker_to_bigquery). *(Leave **Persistent Derived Tables** unchecked unless required by other projects sharing this connection.)*
+3. Click **Test** to verify connectivity and query execution: see [Testing the connection](https://cloud.google.com/looker/docs/db-config-google-bigquery#testing_the_connection).
+
+### Step 2 — Install the Block
+
+#### Option A: Looker Marketplace (Recommended)
+1. Open your Looker instance and click the **Marketplace** icon in the top-right navigation bar.
+2. Search for **Google Cloud Storage - Storage Intelligence** and click **Install**.
+3. When prompted for block constants, enter your Looker **Connection Name**, GCP **Project ID**, and Storage Intelligence **BigQuery Linked Dataset Name**.
+
+#### Option B: Customer-Hosted / Manual Git Installation
+1. Clone or download this repository as a ZIP archive from GitHub and mirror it into your enterprise Git repository.
+2. In Looker, switch to **Development Mode** ([instructions](https://cloud.google.com/looker/docs/dev-mode-prod-mode#switching_in_and_out_of_development_mode)).
+3. Navigate to **Develop &gt; Projects &gt; New LookML Project**, name it `gcs_storage_intelligence_block` (or your preferred name), choose **Create Blank Project**, and connect your Git repository (or upload the project files).
+4. Update the three constants in `manifest.lkml` with your environment values:
+   ```lookml
+   constant: CONNECTION_NAME {
+     value: "your_connection_name"
+     export: override_required
+   }
+   constant: PROJECT_ID {
+     value: "your_project_id"
+     export: override_required
+   }
+   constant: BIGQUERY_DATASET {
+     value: "your_bigquery_dataset"
+     export: override_required
+   }
+   ```
+5. *(Bundled Lightweight GeoJSON — Air-Gapped Ready)* The regional map layer in `attributes/map_layers/gcs_regions.lkml` loads directly from the bundled ultra-lightweight dissolved `maps/regions.geojson` (~37 KB, ~13 KB gzipped) via `file: "/maps/regions.geojson"`, working out of the box even in air-gapped Looker instances without external GitHub egress. Country and point maps use Looker's native `countries` layer and lat/lon `coordinates` from `regions_information.view.lkml`.
+   ```lookml
+   map_layer: gcs_regions {
+     file: "/maps/regions.geojson"
+     # url: "https://raw.githubusercontent.com/looker-open-source/gcs-storage-intelligence-block/master/maps/regions.geojson"
+     property_key: "Region"
+   }
+   ```
+6. Validate LookML and deploy to production. Open the dashboards from **Folders &gt; LookML Dashboards** (starting with **GCS Storage Intelligence - General Analysis**).
+
+### Step 3 — Install the Sankey Visualization (Required for 2 Dashboards)
+The **Bucket Region Activity** and **Context Catalog** dashboards use the **Sankey Diagram Visualization** to render cross-region traffic flows and context key-to-value relationships.
+
+- **Via Looker Marketplace:** Click the **Marketplace** icon &rarr; **Discover** &rarr; search for **Sankey Visualization** &rarr; click **Install**.
+- **Manual Fallback (No Marketplace Access):** Download [looker-open-source/viz-sankey-marketplace](https://github.com/looker-open-source/viz-sankey-marketplace), create a blank Looker project (e.g., `sankey-viz`), upload the files, and deploy to production.
+
+---
+
+## 3. Dashboards, Explores &amp; Interactive Features (v3.0.0)
+
+### 3.1 Nine Pre-Built Operational Dashboards
+
+| Dashboard | Primary Audience | What It Covers |
+| :--- | :--- | :--- |
+| **General Analysis** | Executive / Platform | Storage footprint overview, total buckets &amp; objects, storage class mix, regional map, top buckets/objects, and direct link to Dataset Status. |
+| **Cost Management** | FinOps | Storage class distribution, unoptimized buckets lacking Lifecycle rules or Autoclass, aging Standard objects, soft-deleted storage, and archival savings opportunities. |
+| **Security &amp; Compliance** | SecOps / GRC | Public Access Prevention (`enforced` vs. `inherited`), Uniform Bucket-Level Access (UBLA), public-read/write object exposure, encryption posture (`GMEK`/`CMEK`/`CSEK`), and retention locks. |
+| **Context Catalog** | Data Governance / AI | Object context coverage across buckets, top context keys &amp; values (Sankey flow), extended JSON payload adoption, and prefix-level metadata annotations. |
+| **Bucket Activity** | SRE / FinOps | Bucket-level requests, ingress/egress throughput, HTTP 2xx/4xx/5xx &amp; 429 throttling trends, and top hotspot prefixes. |
+| **Project Activity** | Platform / FinOps | Project-level comparison of total requests, ingress/egress bandwidth, operation types (read/write/list/update/delete), and HTTP response code breakdown. |
+| **Object Events** | SRE / Performance | Granular object API logs, **P95 and average request latency (ms)**, HTTP method distribution (`PUT`/`POST`/`PATCH`/`DELETE`), and 429 error reasons. |
+| **Bucket Region Activity** | FinOps / Network | Cross-region vs. same-region data transfers, interactive Sankey flow corridors, and bucket-level regional traffic share (`traffic_percentage`). |
+| **Dataset Status (Errors &amp; Events)** | Platform Ops | Daily global &amp; regional snapshot refresh monitoring (`eventCode 1/2/3`), activity journal cadence, and actionable troubleshooting for configuration/IAM errors (`errorCode 1–6`). |
+
+### 3.2 Key Interactive Capabilities in `v3.0.0`
+
+- **Filter-Preserving Cross-Dashboard Navigation (`$0` Unfiltered):** Every dashboard features a unified 2-row Google Material navigation header, bottom **Previous / Next** buttons, and the **Storage Intelligence - Dataset status** banner on *General Analysis*. Clicking any destination preserves applicable filters (`Project`, `Bucket`, `Location`, `Date range`, `Storage class`, `Size unit`) in the same tab, automatically translates `Project name` &harr; `Project ID` when moving to/from *Context Catalog*, and safely strips synthetic `Global` event locations when leaving *Dataset Status*.
+- **262 Contextual Cross-Explore Drill-Downs &amp; Direct GCS Console Links:** Left-click KPI scorecards, chart bars, or bucket/object names to inspect underlying objects, daily time-series trends, error breakdowns, or open the exact bucket/object directly in Google Cloud Console.
+- **Period-over-Period Analysis (`analysis_date_filter`):** Four Explores (`bucket_activity`, `project_activity`, `object_events`, `bucket_region_activity`) include a dedicated **Period-over-Period** field group:
+  1. Add **Period-over-Period &gt; Snapshot start range** (`analysis_date_filter`) as a filter (e.g., `14 days` or `7 days`).
+  2. Select any `*_current`, `*_previous`, and `*_pop_change` measures.
+  3. Looker automatically compares the active window against the immediately preceding window of equal duration.
+- **Curated Explore Sidebar &amp; 34 Built-in Quick Starts:** All 10 business Explores are grouped cleanly under **GCS Storage Intelligence** in the Looker Explore menu, auxiliary plumbing views (`regions_information`, `bucket_totals_summary`, `status_values`, `client_error_status`, `dashboard_navigation`, and drill helper tables) are cleanly hidden (`hidden: yes`), and each Explore includes **2–5 persona-tagged Quick Start queries** (`FinOps`, `SecOps`, `SRE`, `Data Governance`, `Platform Ops`) that work both as 1-click Explore starters and as golden queries for **Gemini in Looker / Conversational Analytics**.
+
+### 3.3 Ten Business Explores (Grouped Under `GCS Storage Intelligence`)
+
+| Explore Label | LookML Name | Quick Starts | Primary Use Case |
+| :--- | :--- | :---: | :--- |
+| **Bucket Attributes (Latest Snapshot)** | `bucket_attributes` | 5 | Latest bucket inventory, FinOps optimization, IAM/encryption posture, and object context coverage. |
+| **Object Attributes (Latest Snapshot)** | `object_attributes` | 5 | Object-level inventory, public-read triage, soft-deleted objects, aging storage, and file extensions. |
+| **Bucket Activity** | `bucket_activity` | 4 | Bucket throughput, HTTP response codes, 429 prefix hotspots, and Period-over-Period egress surge. |
+| **Object Events** | `object_events` | 4 | Object-level API events, P95 &amp; average latency, 429 error reasons, mutations, and PoP latency regressions. |
+| **Bucket Region Activity** | `bucket_region_activity` | 3 | Cross-region egress corridors, same-region vs. cross-region splits, and PoP egress shifts. |
+| **Project Activity** | `project_activity` | 3 | Project-level request volume, ingress/egress bandwidth, error trends, and PoP project deltas. |
+| **Object Contexts Catalog** | `object_contexts_catalog` | 3 | Context key-value distributions, annotated bucket rankings, and extended JSON payload discovery. |
+| **Bucket Attributes History** | `bucket_attributes_history` | 3 | Longitudinal daily storage growth by total footprint, storage class, and GCP project. |
+| **Dataset Ingestion Events** | `events` | 2 | Global (`eventCode 2`) and regional (`eventCode 1`/`3`) snapshot refresh freshness tracking. |
+| **Dataset Configuration Errors** | `error_attributes` | 2 | Active configuration/IAM failures (`errorCode 1–6`) with bucket names and remediation steps. |
+
+---
+
+## 4. Architecture, Caching &amp; BigQuery Cost Control
+
+### 4.1 Serverless Pipeline &amp; Data Freshness
+- **Data Generation:** Google Cloud Storage Intelligence systematically inventories your storage buckets, objects, contexts, and API activity logs.
+- **Zero-ETL BigQuery Linked Dataset:** Data is exposed automatically as 12 read-only views inside your BigQuery linked dataset—no custom ETL pipelines or scheduled copies are required.
+- **In-Place Looker Modeling (`0` PDTs):** Looker queries BigQuery directly using two datagroup caching policies defined in `attributes/datagroups/storage_intelligence_datagroups.lkml`:
+  - `storage_intelligence_metadata_datagroup` (for daily metadata &amp; context views)
+  - `storage_intelligence_activity_datagroup` (for continuous activity &amp; event views)
+
+### 4.2 90-Day Data Retention &amp; BigQuery Cost Guidance
+- **90-Day Maximum Retention:** Storage Intelligence linked datasets retain up to **90 days** of historical snapshots and activity/event records.
+- **Always Scope High-Volume Activity Queries:** When running ad-hoc Explores on `object_events`, `bucket_activity`, `project_activity`, or `bucket_region_activity`, start with a bounded date filter (`7 days`, `14 days`, or `30 days`) or launch one of the built-in Quick Starts (which include bounded date windows and safe row limits by default).
+- **Zero-Cost Formatting &amp; Navigation:** Dynamic binary storage units (`B` &rarr; `PiB`) are formatted cleanly in Looker Liquid (`html:`) without injecting extra `CASE WHEN` expressions into BigQuery `GROUP BY` clauses, and the navigation bar scans `0 B` whenever `Project name`/`Project ID` are unfiltered.
+
+### 4.3 Implementation Details &amp; Project Structure
+- **Dynamic Ephemeral Derived Tables (Non-PDT):**
+  - `bucket_attributes_history`: Aggregates daily historical bucket metadata from `bucket_attributes_view`.
+  - `bucket_totals_summary` *(hidden)*: Computes per-bucket ingress/egress denominators aligned via `{% condition %}` for `traffic_percentage`.
+  - `bucket_history_top_rank_aux` &amp; `object_context_attributes_aux` *(hidden)*: Filter-aware helper CTEs powering ranked historical trends and context-joined object drills.
+  - `dashboard_navigation` *(hidden)*: `$0`-scan `SELECT 1` view powering filter-preserving top bar, `Previous`/`Next`, and `Dataset Status` navigation.
+  - `regions_information`, `client_error_status`, `status_values` *(hidden)*: Static reference/unpivoting CTEs for GCP geolocation mapping and HTTP response code breakdowns.
+- **Repository Layout:**
+  - `attributes/` — Datagroups, GeoJSON `map_layers`, and custom `value_formats`.
+  - `dashboards/` — 9 LookML operational dashboards (`*.dashboard.lookml`).
+  - `explores/` — 10 visible Explores (with `34` Quick Starts) + 2 hidden utility Explores.
+  - `maps/` — Bundled GeoJSON files for optional air-gapped deployments.
+  - `models/` — Primary `gcs_storage_intelligence.model.lkml`.
+  - `tests/` — `14` built-in native LookML unit tests (`storage_intelligence_unit_tests.test.lkml`).
+  - `views/` — 25 LookML view files covering all 12 BigQuery views, nested arrays, and helper CTEs.
+  - `refinements.lkml` — Ready-to-use customer customization template.
+
+---
+
+## 5. Customizing Without Breaking Upgrades &amp; Running Built-in Tests
+
+### 5.1 Extending With LookML Refinements (`refinements.lkml`)
+Avoid editing core view files directly so upstream Marketplace upgrades remain conflict-free. Instead, add organization-specific team ownership tags, FinOps cost estimates, or custom SLO flags inside `refinements.lkml` (complete working examples are already templated inside the file):
+
+```lookml
+view: +bucket_attributes {
+  dimension: owning_team {
+    label: "Owning Team"
+    type: string
+    description: "Extracts the owning team prefix from organization bucket naming conventions."
+    sql: SPLIT(${bucket_name}, '-')[SAFE_OFFSET(0)] ;;
+  }
+
+  measure: estimated_monthly_standard_cost_usd {
+    label: "Est. Monthly Storage Cost (USD)"
+    type: sum
+    description: "Illustrative monthly storage cost estimate ($0.020/GiB-month), independent of size_unit."
+    sql: (${TABLE}.totalSize / POW(1024, 3)) * 0.020 ;;
+    value_format_name: usd
+  }
+}
+```
+
+### 5.2 Verifying Your Deployment With Native LookML Data Tests
+This block ships with **14 built-in LookML unit tests** in `tests/storage_intelligence_unit_tests.test.lkml` verifying primary-key uniqueness, zero join fan-out, and BigQuery view connectivity. After configuring `manifest.lkml`:
+1. Open the Looker IDE in **Development Mode**.
+2. Click **Validate LookML** (confirm `0` errors / `0` warnings).
+3. Click **Run Data Tests** to execute all `14` assertions directly against your linked dataset.
+
+---
+
+## 6. Troubleshooting &amp; FAQ
+
+### 6.1 Common Questions &amp; Quick Fixes
+
+| Symptom / Question | Root Cause | Resolution |
+| :--- | :--- | :--- |
+| **Sankey tiles show "Visualization not found"** | The Looker Marketplace Sankey visualization plugin is not installed. | Install **Sankey Visualization** from Looker Marketplace (or GitHub fallback) — see [Step 3](#step-3--install-the-sankey-visualization-required-for-2-dashboards). |
+| **Period-over-Period (`*_current` / `*_previous` / `*_pop_change`) return `0` or blank** | No Period-over-Period analysis window is selected. | Add the **Period-over-Period &gt; Snapshot start range** (`analysis_date_filter`) filter (e.g., `14 days`), or open any PoP Quick Start query. |
+| **GeoJSON map tiles fail to render in a private / air-gapped Looker instance** | Looker cannot fetch public GitHub raw GeoJSON URLs. | Switch `url:` &rarr; `file:` in `attributes/map_layers/*.lkml` — see [Option B, Step 5](#option-b-customer-hosted--manual-git-installation). |
+| **`bucket_attributes` total objects differs slightly from `object_attributes` object count** | Bucket and object views can momentarily reflect staggered snapshot refreshes. | Check **Dataset Status** for the latest `eventCode = 2` (Global Metadata Refresh Complete) timestamp. |
+| **`Project ID` is `NULL` on some historical buckets/events** | The project was deleted or is outside the scope of `project_attributes_view`. | Filter or inspect by `Project number` (preserved across all views) to audit orphaned/deleted project records. |
+| **`Dataset Status` displays `Global` as an Event location** | `eventCode = 2` represents a multi-location global metadata completion manifest. | Expected behavior. Navigating from *Dataset Status* to bucket dashboards automatically strips `Global` so downstream tiles never show 0 rows. |
+| **Specific buckets or projects are missing from dashboards** | Storage Intelligence service agent lacks IAM access or resource is outside the configured org/scope. | Open **Dataset Status &gt; Errors** and match `errorCode` (`1–6`) against the troubleshooting table below. |
+| **Slow queries or high BigQuery bytes scanned on `object_events`** | Unfiltered scan over up to 90 days of granular object API logs. | Apply a relative **Request completion Time** filter (`7 days` or `14 days`) or filter by Project / Bucket. |
+
+### 6.2 Dataset Configuration Error Codes (`error_attributes_view`)
+
+| Code | Error Case | Actionable Remediation |
+| :---: | :--- | :--- |
+| **1** | Source project not in organization | Ensure `projectErrorRecord.projectNumber` belongs to the configured Google Cloud organization. |
+| **2** | Bucket authorization error | Grant the Storage Intelligence service agent (`bucketErrorRecord.serviceAccount`) IAM permissions to ingest objects for `bucketErrorRecord.bucketName`. |
+| **3** | Destination project not in organization | Add the BigQuery destination project to the organization. |
+| **4** | Source project Storage Intelligence error | Verify [Storage Intelligence](https://cloud.google.com/storage/docs/storage-intelligence/configure-and-manage-storage-intelligence) is enabled for the source project. |
+| **5** | Bucket Storage Intelligence error | Verify [Storage Intelligence](https://cloud.google.com/storage/docs/storage-intelligence/configure-and-manage-storage-intelligence) is configured for the specific bucket. |
+| **6** | Activity access authentication error | Grant IAM permissions to the service agent to allow ingestion of **activity data** for the bucket. |
+
+---
+
+## 7. BigQuery Schema Reference (12 Views + Regions CTE)
+
+This block queries the following **12 official Storage Intelligence BigQuery views** (expand any section below to inspect every column and nested `RECORD` field):
+
+- `bucket_attributes_view` &amp; `bucket_attributes_latest_snapshot_view`
+- `object_attributes_view` &amp; `object_attributes_latest_snapshot_view`
+- `object_contexts_catalog_view`
+- `project_attributes_view`
+- `bucket_activity_view`
+- `project_activity_view`
+- `bucket_region_activity_view`
+- `object_events_view`
+- `events_view`
+- `error_attributes_view`
+
+<details>
+<summary><b>1. Bucket Metadata — <code>bucket_attributes_view</code> &amp; <code>bucket_attributes_latest_snapshot_view</code></b></summary>
 <div style="text-align: justify; line-height: 1.5;">
-<p> This Google <b> Cloud Storage - Storage Intelligence </b> LookML code is currently under active development and is subject to modification based on evolving customer requirements. </p>
-
-<p> Users should be aware that this dashboard may require substantial BigQuery resources, potentially leading to increased costs.</p>
-
-<p>This dashboard is exclusively compatible with the Storage Intelligence linked dataset residing within your BigQuery environment. Utilizing this dashboard with any alternative database or data warehouse is not supported and will result in query errors.</p>
-
-<p>This dashboard utilizes two Persistent Derived Tables (PDTs). For proper functionality, it is essential that your Looker connection is configured to enable PDT functionality.</p>
-
-<p>In case you need some help with the connection, please refer to this Looker Documentation: <a href="https://cloud.google.com/looker/docs/db-config-google-bigquery" target="_blank">BigQuery</a></p>
-
-For questions/issues and feedback, reach out to <b><i>insights-customer-support@google.com</i></b>.
-
-</div>
-
-## Key considerations
-
-<div style="text-align: justify; line-height: 1.5;">
-
-<ol>
-    <li>We are excited for customers to use the datasets Google Cloud Storage is providing. To start the setup process, we recommend reviewing the introductory statement on <a href="https://cloud.google.com/storage/docs/storage-intelligence/overview" target="_blank">Storage Intelligence</a>. Following this, please consult the guidelines for activating your GCS datasets within your GCP environment, detailed under <a href="https://cloud.google.com/storage/docs/storage-intelligence/configure-and-manage-storage-intelligence" target="_blank">Configure and manage Storage Intelligence</a>.</li>
-    <li>If you are experiencing any issues related to permissions configuration and timeliness of reports availability. The team is available at <i>insights-customer-support@google.com</i> to help troubleshoot and address any concerns.</li>
-    <li>Enabling these Datasets for your production environment (GCP Projects) will not have any operational impact on the GCS Bucket storage/serving workloads. However you will be applying new permissions to production resources so please plan accordingly.</li>
-    <li>Datasets generated can be configured to capture data from different GCP Regions and consolidate into a single Linked Dataset in BigQuery. Please take that into consideration if your metadata has regional/sovereignty requirements. Configuring one Dataset per sovereign region is one option available to help address these requirements.</li>
-</ol>
-
-</div>
-
-# Google Cloud Storage Intelligence
-## What does this Looker Block do for me?
-
-<div style="text-align: justify; line-height: 1.5;">
-
-<p>Designed for Google Cloud Storage (GCS) users, this Looker block facilitates obtaining deep analytical insights from extensive datasets by seamlessly integrating Storage Intelligence data into Looker. It supports the identification of key usage patterns, potential inefficiencies, and opportunities for optimization and cost management, enabling advanced data analysis.</p>
-
-<p>In order to obtain these high-level dashboards, this block creates:</p>
-
-<h3>Implementation Details</h3>
-
-<ul>
-    <li>
-        <b>Dynamic Derived Tables</b> — These tables are calculated at runtime to provide context-aware data based on user selections:
-        <ul>
-            <li>
-                <i>Bucket Attributes History:</i> Aggregates snapshot data—including location, project, and storage class—directly from the <code>bucket_attributes_view</code>.
-            </li>
-            <li>
-                <i>Bucket Totals Summary:</i> Calculates total ingress and egress per bucket. It utilizes Looker <code>{% condition %}</code> filters to ensure totals align dynamically with the user's selected <b>snapshot_start_date</b> and <b>snapshot_end_date</b>.
-            </li>
-        </ul>
-    </li>
-    <li>
-        <b>Static Helper Tables (Unpivoting)</b> — These views are used via <code>CROSS JOIN</code> to transform separate status columns into a single dimension, enabling improved breakdown visualizations like Pie Charts or Bar Graphs:
-        <ul>
-            <li>
-                <i>Client Error Status:</i> Generates a static list of 4xx error codes (400, 401, 403, 429).
-            </li>
-            <li>
-                <i>Status Values:</i> Provides a global mapping for status labels (2xx, 4xx, 5xx).
-            </li>
-        </ul>
-    </li>
-    <li>
-        <b>Regional Insights</b> — A specific Derived Table containing <a href="https://cloud.google.com/about/locations" target="_blank">GCP regions information</a> is joined to all available views to enable geolocation-based analysis by country and region.
-    </li>
-    <li>
-        <b>Row-Column Flexibility</b> — Various <b>parameters</b> are implemented within the LookML to allow users to dynamically control the report format and layout.
-    </li>
-</ul>
-
-<h3>Project Structure</h3>
-
-<ul>
-    <li><b>Explores:</b> Business-ready entry points (e.g., <code>bucket_activity</code>, <code>object_events</code>) for self-service analysis.</li>
-    <li><b>Views:</b> LookML representations of BigQuery tables and the custom Derived Tables described above.</li>
-    <li><b>Attributes:</b> Centralized configurations for <code>datagroups</code>, <code>map_layers</code>, and <code>value_formats</code>.</li>
-    <li><b>Dashboards:</b> Pre-built operational dashboards, including <i>Bucket Region Activity</i> and <i>Security & Compliance</i>.</li>
-    <li><b>Maps:</b> Custom <code>geojson</code> files used to support specialized geographical visualizations.</li>
-</ul>
-
-<p> To successfully integrate GCS Storage Intelligence data into BigQuery, please refer to the detailed instructions provided in the <a href="https://cloud.google.com/storage/docs/storage-intelligence/configure-and-manage-storage-intelligence" target="_blank">Configure and manage Storage Intelligence</a> guide.</p>
-
-</div>
-
-## Architecture & Topology
-
-<div style="text-align: justify; line-height: 1.5;">
-
-<p>The architecture of the Storage Intelligence Looker Block relies on a robust and automated data pipeline connecting Google Cloud Storage directly to your analytics environment. This seamless integration ensures high performance and requires minimal maintenance.</p>
-
-<p><b>System Architecture and Data Flow:</b></p>
-<ul>
-    <li><b>Data Generation:</b> Google Cloud Storage Insights systematically scans your storage environment, generating detailed inventory reports, activity logs, and object metadata.</li>
-    <li><b>BigQuery Export:</b> These insights are automatically exposed via linked datasets within Google Cloud BigQuery. This serverless mechanism eliminates the need for custom ETL infrastructure.</li>
-    <li><b>Looker Integration:</b> Looker sits directly on top of the BigQuery linked dataset. Using this LookML block, Looker dynamically generates optimized SQL queries that run in-place against the underlying BigQuery views, mapping raw schemas into governed dimensions, measures, explores, and dashboards.</li>
-</ul>
-
-<p><b>Data Freshness:</b></p>
-<p>The underlying views are refreshed automatically by Cloud Storage Intelligence according to each table's update cadence (for example, daily metadata snapshots, 24-hour context catalog refreshes, and continuous activity/event views). Because Looker queries BigQuery directly using datagroup caching policies (<code>storage_intelligence_metadata_datagroup</code> and <code>storage_intelligence_activity_datagroup</code>), dashboards reflect the latest state as soon as exports complete.</p>
-
-</div>
-
-# GCS Storage Intelligence Data Structure
-
-<div style="text-align: justify; line-height: 1.5;">
-
-<h3>Available BigQuery Views</h3>
-
-<p>The solution utilizes the following views as primary data sources:</p>
-
-<ul>
-    <li><code>bucket_activity_view</code></li>
-    <li><code>bucket_attributes_view</code></li>
-    <li><code>bucket_attributes_latest_snapshot_view</code></li>
-    <li><code>bucket_region_activity_view</code></li>
-    <li><code>error_attributes_view</code></li>
-    <li><code>events_view</code></li>
-    <li><code>object_attributes_view</code></li>
-    <li><code>object_attributes_latest_snapshot_view</code></li>
-    <li><code>object_events_view</code></li>
-    <li><code>project_activity_view</code></li>
-    <li><code>project_attributes_view</code></li>
-    <li><code>object_contexts_catalog_view</code></li>
-</ul>
-
-</div>
-
-# Bucket Metadata
-
-<div style="text-align: justify; line-height: 1.5;">
-
-<p>The bucket metadata schema includes the <code>bucket_attributes_view</code> and <code>bucket_attributes_latest_snapshot_view</code> tables. These tables contain the following fields:</p>
-
+<p>Latest and historical bucket-level metadata, IAM/encryption settings, lifecycle/Autoclass flags, soft-delete policies, labels, tags, object counts, and total storage bytes:</p>
 <ul>
     <li><b>snapshotTime</b>: The time of the bucket metadata snapshot refresh in <a href="https://datatracker.ietf.org/doc/html/rfc3339">RFC 3339</a> format. All records from the same snapshot refresh share this value.</li>
     <li><b>name</b>: The name of the bucket.</li>
@@ -147,7 +264,11 @@ For questions/issues and feedback, reach out to <b><i>insights-customer-support@
     <li><b>iamConfiguration</b>: The IAM configuration for the bucket.
         <ul>
             <li><b>iamConfiguration.publicAccessPrevention</b>: Status of <a href="https://cloud.google.com/storage/docs/public-access-prevention">public access prevention</a> ("inherited" or "enforced").</li>
-            <li><b>iamConfiguration.uniformBucketLevelAccess.enabled</b>: Whether <a href="https://cloud.google.com/storage/docs/uniform-bucket-level-access">uniform bucket-level access</a> is enabled.</li>
+            <li><b>iamConfiguration.uniformBucketLevelAccess</b>: Uniform bucket-level access configuration.
+                <ul>
+                    <li><b>iamConfiguration.uniformBucketLevelAccess.enabled</b>: Whether <a href="https://cloud.google.com/storage/docs/uniform-bucket-level-access">uniform bucket-level access</a> is enabled.</li>
+                </ul>
+            </li>
         </ul>
     </li>
     <li><b>autoclass</b>: The bucket's <a href="https://cloud.google.com/storage/docs/autoclass">Autoclass configuration</a>.
@@ -200,241 +321,12 @@ For questions/issues and feedback, reach out to <b><i>insights-customer-support@
     <li><b>totalSize</b>: The total size of the bucket in bytes.</li>
 </ul>
 </div>
+</details>
 
-# Error codes
-
+<details>
+<summary><b>2. Object Metadata — <code>object_attributes_view</code> &amp; <code>object_attributes_latest_snapshot_view</code></b></summary>
 <div style="text-align: justify; line-height: 1.5;">
-
-<h3>Error Attributes Schema</h3>
-<p>The <code>error_attributes_view</code> view displays errors related to snapshot processing and configuration. Use this table to debug why certain projects or buckets may be missing from your reports.</p>
-
-<ul>
-    <li><b>errorCode</b>: The unique numerical code for the error. See the troubleshooting table below for details.</li>
-    <li><b>errorSource</b>: The source of the error. Valid value: <code>CONFIGURATION_PREPROCESSING</code>.</li>
-    <li><b>errorTime</b>: The time the error occurred in <a href="https://datatracker.ietf.org/doc/html/rfc3339" target="_blank">RFC 3339</a> format.</li>
-    <li><b>sourceGcsLocation</b>: The source location of the error. This field is <code>null</code> for project-level errors.</li>
-    <li><b>bucketErrorRecord</b>: Data for debugging bucket-level issues.
-        <ul>
-            <li><b>bucketName</b>: The name of the bucket involved in the error.</li>
-            <li><b>serviceAccount</b>: The service account that requires permissions for the bucket.</li>
-        </ul>
-    </li>
-    <li><b>projectErrorRecord</b>: Data for debugging project-level issues.
-        <ul>
-            <li><b>projectNumber</b>: The number of the project involved in the error.</li>
-            <li><b>organizationName</b>: The name of the organization the project must belong to. A value of <code>0</code> indicates the project is not in the organization.</li>
-        </ul>
-    </li>
-</ul>
-
-<h4>Troubleshoot Dataset Errors</h4>
-<table border="1" cellpadding="10" cellspacing="0">
-    <thead>
-        <tr>
-            <th>Code</th>
-            <th>Error Case</th>
-            <th>Troubleshooting</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td><b>1</b></td>
-            <td>Source project not in organization</td>
-            <td>Ensure <code>projectErrorRecord.projectNumber</code> is correctly added to the organization.</td>
-        </tr>
-        <tr>
-            <td><b>2</b></td>
-            <td>Bucket authorization error</td>
-            <td>Grant the service agent IAM permissions to allow ingestion of objects for <code>bucketErrorRecord.bucketName</code>.</td>
-        </tr>
-        <tr>
-            <td><b>3</b></td>
-            <td>Destination project not in organization</td>
-            <td>Add the destination project to the organization.</td>
-        </tr>
-        <tr>
-            <td><b>4</b></td>
-            <td>Source project Storage Intelligence error</td>
-            <td>Ensure <a href="https://cloud.google.com/storage/docs/insights/configure-datasets" target="_blank">Storage Intelligence</a> is configured for the source project.</td>
-        </tr>
-        <tr>
-            <td><b>5</b></td>
-            <td>Bucket Storage Intelligence error</td>
-            <td>Ensure <a href="https://cloud.google.com/storage/docs/insights/configure-datasets" target="_blank">Storage Intelligence</a> is configured for the specific bucket.</td>
-        </tr>
-        <tr>
-            <td><b>6</b></td>
-            <td>Activity access authentication error</td>
-            <td>Grant IAM permissions to the service agent to allow ingestion of <b>activity data</b> for the bucket.</td>
-        </tr>
-    </tbody>
-</table>
-
-</div>
-
-# Object Activity Data
-
-<div style="text-align: justify; line-height: 1.5;">
-<p>The <code>object_events_view</code> table provides queryable records of create, update, and delete object operations, metadata, and details about errors encountered. This data includes the following fields:</p>
-
-<ul>
-    <li><b>bucketName</b>: The name of the bucket specified in the request.</li>
-    <li><b>errorReason</b>: The reason for the error (currently limited to 429 errors).</li>
-    <li><b>generation</b>: The content generation of the object, used for object versioning.</li>
-    <li><b>location</b>: The physical location of the object.</li>
-    <li><b>objectName</b>: The name of the object specified in the request. This field can be null.</li>
-    <li><b>project</b>: The project number that owns the bucket resource.</li>
-    <li><b>requestBytes</b>: The number of bytes sent in the request.</li>
-    <li><b>requestCompletionTimestamp</b>: The timestamp when the request was completed, in <a href="https://datatracker.ietf.org/doc/html/rfc3339" target="_blank">RFC 3339</a> format.</li>
-    <li><b>requestHost</b>: The host specified in the original request.</li>
-    <li><b>requestHttpMethod</b>: The HTTP method used for the request (e.g., PUT, POST, DELETE).</li>
-    <li><b>requestId</b>: The unique identifier for the request.</li>
-    <li><b>requestOperation</b>: The Cloud Storage operation performed (limited to write, update, and delete operations). This field can be null.</li>
-    <li><b>requestProcessingTimeMicros</b>: The time in microseconds the server took to process the request.</li>
-    <li><b>requestReferrer</b>: The HTTP referrer for the request.</li>
-    <li><b>responseBytes</b>: The number of bytes sent in the response.</li>
-    <li><b>responseStatus</b>: The HTTP status code sent in the server's response.</li>
-    <li><b>size</b>: The size of the object in bytes.</li>
-    <li><b>storageClass</b>: The storage class of the object.</li>
-    <li><b>timeCreated</b>: The object's creation time, in <a href="https://datatracker.ietf.org/doc/html/rfc3339" target="_blank">RFC 3339</a> format.</li>
-</ul>
-</div>
-
-# Project Activity
-
-<div style="text-align: justify; line-height: 1.5;">
-
-<p>The <code>project_activity_view</code> table offers aggregated operational insights across your projects. This table summarizes activity by counting operation types, bytes transferred, and response codes.</p>
-
-<ul>
-    <li><b>count2xx</b>: The total number of 2xx success responses.</li>
-    <li><b>count400</b>: The total number of 400 errors for bad requests.</li>
-    <li><b>count401</b>: The total number of 401 errors for unauthorized requests.</li>
-    <li><b>count403</b>: The total number of 403 errors for forbidden requests.</li>
-    <li><b>count429</b>: The total number of 429 errors for usage limit exceeded requests.</li>
-    <li><b>count4xx</b>: The total number of 4xx errors.</li>
-    <li><b>count5xx</b>: The total number of 5xx errors.</li>
-    <li><b>project</b>: The project number.</li>
-    <li><b>snapshotEndTime</b>: The snapshot's end time, in <a href="https://datatracker.ietf.org/doc/html/rfc3339" target="_blank">RFC 3339</a> format.</li>
-    <li><b>snapshotStartTime</b>: The snapshot's start time, in <a href="https://datatracker.ietf.org/doc/html/rfc3339" target="_blank">RFC 3339</a> format.</li>
-    <li><b>totalDeletes</b>: The total number of delete operations.</li>
-    <li><b>totalLists</b>: The total number of list operations.</li>
-    <li><b>totalReads</b>: The total number of read operations.</li>
-    <li><b>totalRequestBytes</b>: The total number of request bytes transferred.</li>
-    <li><b>totalRequests</b>: The total number of requests made across the project.</li>
-    <li><b>totalResponseBytes</b>: The total number of response bytes transferred.</li>
-    <li><b>totalUpdates</b>: The total number of update operations.</li>
-    <li><b>totalWrites</b>: The total number of write operations.</li>
-</ul>
-
-</div>
-
-# Bucket Activity
-
-<div style="text-align: justify; line-height: 1.5;">
-    <p>The <code>bucket_activity_view</code> table offers aggregated operational insights across your buckets, including operation types, bytes transferred, response codes, and top prefixes. </p>
-
-<ul>
-    <li><b>count2xx</b>: The total number of 2xx success responses.</li>
-    <li><b>count400</b>: The total number of 400 errors for bad requests.</li>
-    <li><b>count401</b>: The total number of 401 errors for unauthorized requests.</li>
-    <li><b>count403</b>: The total number of 403 errors for forbidden requests.</li>
-    <li><b>count429</b>: The total number of 429 errors for usage limit exceeded requests.</li>
-    <li><b>count4xx</b>: The total number of 4xx errors.</li>
-    <li><b>count5xx</b>: The total number of 5xx errors.</li>
-    <li><b>generation</b>: The bucket's generation number.</li>
-    <li><b>location</b>: The location of the bucket.</li>
-    <li><b>name</b>: The name of the bucket.</li>
-    <li><b>project</b>: The project number.</li>
-    <li><b>snapshotEndTime</b>: The snapshot's end time, in <a href="https://datatracker.ietf.org/doc/html/rfc3339" target="_blank">RFC 3339</a> format.</li>
-    <li><b>snapshotStartTime</b>: The snapshot's start time, in <a href="https://datatracker.ietf.org/doc/html/rfc3339" target="_blank">RFC 3339</a> format.</li>
-    <li><b>topPrefixes429Errors</b>: The top 5 bucket prefixes with the most 429 errors.
-        <ul>
-            <li><b>prefix</b>: The bucket prefix string.</li>
-            <li><b>count</b>: The error count.</li>
-        </ul>
-    </li>
-    <li><b>topPrefixesHighestOperations</b>: The top 5 bucket prefixes with the highest number of operations.
-        <ul>
-            <li><b>prefix</b>: The bucket prefix string.</li>
-            <li><b>count</b>: The operation count.</li>
-        </ul>
-    </li>
-    <li><b>topPrefixesRequestBytes</b>: The top 5 bucket prefixes with the highest number of requested bytes.
-        <ul>
-            <li><b>prefix</b>: The bucket prefix string.</li>
-            <li><b>count</b>: The byte count.</li>
-        </ul>
-    </li>
-    <li><b>topPrefixesResponseBytes</b>: The top 5 bucket prefixes with the highest number of response bytes.
-        <ul>
-            <li><b>prefix</b>: The bucket prefix string.</li>
-            <li><b>count</b>: The byte count.</li>
-        </ul>
-    </li>
-    <li><b>totalDeletes</b>: The total number of delete operations.</li>
-    <li><b>totalLists</b>: The total number of list operations.</li>
-    <li><b>totalReads</b>: The total number of read operations.</li>
-    <li><b>totalRequestBytes</b>: The total number of request bytes transferred.</li>
-    <li><b>totalRequests</b>: The total number of requests made on the bucket.</li>
-    <li><b>totalResponseBytes</b>: The total number of response bytes transferred.</li>
-    <li><b>totalUpdates</b>: The total number of update operations.</li>
-    <li><b>totalWrites</b>: The total number of write operations.</li>
-</ul>
-</div>
-
-# Bucket Region Activity
-
-<div style="text-align: justify; line-height: 1.5;">
-
-<p>The <code>bucket_region_activity_view</code> table summarizes the total bytes sent and received for a bucket, aggregated by destination region. Use this data to identify regional egress patterns and optimize bucket placement for performance and cost.</p>
-
-<ul>
-    <li><b>bucketLocation</b>: The location of the bucket.</li>
-    <li><b>generation</b>: The bucket's generation number.</li>
-    <li><b>name</b>: The name of the bucket.</li>
-    <li><b>project</b>: The project number for the bucket.</li>
-    <li><b>requestBytes</b>: The total number of bytes transferred for requests between the specified bucket and the <code>requestLocation</code>.</li>
-    <li><b>requestLocation</b>: The Google Cloud location where the request originated.</li>
-    <li><b>responseBytes</b>: The total number of bytes transferred for responses between the specified bucket and the <code>requestLocation</code>.</li>
-    <li><b>snapshotEndTime</b>: The snapshot's end time, in <a href="https://datatracker.ietf.org/doc/html/rfc3339" target="_blank">RFC 3339</a> format.</li>
-    <li><b>snapshotStartTime</b>: The snapshot's start time, in <a href="https://datatracker.ietf.org/doc/html/rfc3339" target="_blank">RFC 3339</a> format.</li>
-</ul>
-
-</div>
-
-# Events log
-
-<div style="text-align: justify; line-height: 1.5;">
-
-<p>The events log schema includes the <code>events_log_view</code> table. This view displays the timestamps and status codes for when data becomes available in the metadata or activity views.</p>
-
-<ul>
-    <li><b>eventCode</b>: The event code associated with the corresponding entry. The values are as follows:
-        <ul>
-            <li><b>eventCode 1</b>: Indicates that the <code>manifest.viewName</code> view is refreshed with all entries for the source location (<code>manifest.location</code>) within the snapshot (<code>manifest.snapshotTime</code>).</li>
-            <li><b>eventCode 2</b>: Indicates that the dataset is refreshed with the bucket and object entries for all source locations. The refresh occurs within the snapshot (<code>globalManifest.snapshotTime</code>).</li>
-            <li><b>eventCode 3</b>: Refers to the activity data views being refreshed with all entries for the source location (<code>manifest.location</code>) within the log window.</li>
-        </ul>
-    </li>
-    <li><b>eventTime</b>: The time the event occurred in <a href="https://datatracker.ietf.org/doc/html/rfc3339" target="_blank">RFC 3339</a> format.</li>
-    <li><b>globalManifest.snapshotTime</b>: The ingestion completion time, in <a href="https://datatracker.ietf.org/doc/html/rfc3339" target="_blank">RFC 3339</a> format, for the bucket and object attributes tables across all source locations.</li>
-    <li><b>manifest</b>: Information regarding the specific data refresh event.
-        <ul>
-            <li><b>manifest.location</b>: The source location (region or multi-region) of the data that refreshes.</li>
-            <li><b>manifest.snapshotTime</b>: The time, in <a href="https://datatracker.ietf.org/doc/html/rfc3339" target="_blank">RFC 3339</a> format, when the snapshot of the events is refreshed.</li>
-            <li><b>manifest.viewName</b>: The name of the view that refreshes (e.g., <code>bucket_attributes_view</code>, <code>object_attributes_view</code>, or activity views).</li>
-        </ul>
-    </li>
-</ul>
-
-</div>
-
-# Object Metadata
-
-<div style="text-align: justify; line-height: 1.5;">
-<p>The object metadata schema includes the <code>object_attributes_view</code> and <code>object_attributes_latest_snapshot_view</code> tables. These tables have the following fields:</p>
-
+<p>Granular object-level metadata, storage classes, versioning/soft-delete timestamps, encryption keys, retention locks, contexts, BigQuery ObjectRefs, and public access security insights:</p>
 <ul>
     <li><b>snapshotTime</b>: The time of the object metadata snapshot refresh in <a href="https://datatracker.ietf.org/doc/html/rfc3339" target="_blank">RFC 3339</a> format. All records generated from the same snapshot refresh have the same <code>snapshotTime</code>.</li>
     <li><b>bucket</b>: The name of the bucket containing this object.</li>
@@ -503,27 +395,12 @@ For questions/issues and feedback, reach out to <b><i>insights-customer-support@
     <li><b>encryptionType</b>: The encryption type of the object: <code>GMEK</code> (Google-owned and Google-managed encryption keys), <code>CMEK</code> (customer-managed encryption keys), or <code>CSEK</code> (customer-supplied encryption keys).</li>
 </ul>
 </div>
+</details>
 
-# Project Metadata
-
+<details>
+<summary><b>3. Object Contexts Catalog — <code>object_contexts_catalog_view</code></b></summary>
 <div style="text-align: justify; line-height: 1.5;">
-
-<p>The project metadata schema includes the <code>project_attributes_view</code> table. This table has the following fields:</p>
-
-<ul>
-    <li><b>snapshotTime</b>: The <code>snapshotTime</code> field stores the time of the project metadata snapshot refresh in <a href="https://datatracker.ietf.org/doc/html/rfc3339" target="_blank">RFC 3339</a> format. All records that are generated from the same snapshot refresh have the same <code>snapshotTime</code>.</li>
-    <li><b>project</b>: The project number of the project.</li>
-    <li><b>projectId</b>: The project ID of the project.</li>
-    <li><b>projectName</b>: The name of the project.</li>
-</ul>
-</div>
-
-# Object Contexts Catalog View
-
-<div style="text-align: justify; line-height: 1.5;">
-
-<p>The schema for the <code>object_contexts_catalog_view</code> table includes the following fields:</p>
-
+<p>Catalog of object-level context annotations and structured <code>extendedData</code> JSON payloads:</p>
 <ul>
     <li><b>project</b>: The project number of the project that the bucket belongs to.</li>
     <li><b>bucket</b>: The name of the bucket containing this object.</li>
@@ -542,18 +419,216 @@ For questions/issues and feedback, reach out to <b><i>insights-customer-support@
     </li>
     <li><b>catalogUpdatedTime</b>: The time at which the entry in the catalog was updated.</li>
 </ul>
-
 </div>
+</details>
 
-# Regions Information CTE
-
+<details>
+<summary><b>4. Project Metadata — <code>project_attributes_view</code></b></summary>
 <div style="text-align: justify; line-height: 1.5;">
-The <i>Regions Information</i> Common Table Expression (CTE) provides foundational geographical information for all analyses. It joins the location column to approximate latitude and longitude for each region, identifies associated countries, and facilitates map generation using a predefined GeoJSON file.
+<p>Maps Google Cloud project numbers to human-readable project IDs and project names:</p>
+<ul>
+    <li><b>snapshotTime</b>: The time of the project metadata snapshot refresh in <a href="https://datatracker.ietf.org/doc/html/rfc3339" target="_blank">RFC 3339</a> format. All records generated from the same snapshot refresh share this value.</li>
+    <li><b>number</b>: The numeric Google Cloud project number.</li>
+    <li><b>id</b>: The globally unique Google Cloud project ID string.</li>
+    <li><b>name</b>: The human-readable display name of the project.</li>
+</ul>
+</div>
+</details>
 
-<br>
-This table has the following columns:
-<br>
+<details>
+<summary><b>5. Bucket Activity — <code>bucket_activity_view</code></b></summary>
+<div style="text-align: justify; line-height: 1.5;">
+<p>Aggregated bucket-level operational insights, HTTP response counts, ingress/egress bytes, and top-5 hotspot prefixes:</p>
+<ul>
+    <li><b>count2xx</b>: The total number of 2xx success responses.</li>
+    <li><b>count400</b>: The total number of 400 errors for bad requests.</li>
+    <li><b>count401</b>: The total number of 401 errors for unauthorized requests.</li>
+    <li><b>count403</b>: The total number of 403 errors for forbidden requests.</li>
+    <li><b>count429</b>: The total number of 429 errors for usage limit exceeded requests.</li>
+    <li><b>count4xx</b>: The total number of 4xx errors.</li>
+    <li><b>count5xx</b>: The total number of 5xx errors.</li>
+    <li><b>generation</b>: The bucket's generation number.</li>
+    <li><b>location</b>: The location of the bucket.</li>
+    <li><b>name</b>: The name of the bucket.</li>
+    <li><b>project</b>: The project number.</li>
+    <li><b>snapshotEndTime</b>: The snapshot's end time, in <a href="https://datatracker.ietf.org/doc/html/rfc3339" target="_blank">RFC 3339</a> format.</li>
+    <li><b>snapshotStartTime</b>: The snapshot's start time, in <a href="https://datatracker.ietf.org/doc/html/rfc3339" target="_blank">RFC 3339</a> format.</li>
+    <li><b>topPrefixes429Errors</b>: The top 5 bucket prefixes with the most 429 errors.
+        <ul>
+            <li><b>prefix</b>: The bucket prefix string.</li>
+            <li><b>count</b>: The error count.</li>
+        </ul>
+    </li>
+    <li><b>topPrefixesHighestOperations</b>: The top 5 bucket prefixes with the highest number of operations.
+        <ul>
+            <li><b>prefix</b>: The bucket prefix string.</li>
+            <li><b>count</b>: The operation count.</li>
+        </ul>
+    </li>
+    <li><b>topPrefixesRequestBytes</b>: The top 5 bucket prefixes with the highest number of requested bytes.
+        <ul>
+            <li><b>prefix</b>: The bucket prefix string.</li>
+            <li><b>count</b>: The byte count.</li>
+        </ul>
+    </li>
+    <li><b>topPrefixesResponseBytes</b>: The top 5 bucket prefixes with the highest number of response bytes.
+        <ul>
+            <li><b>prefix</b>: The bucket prefix string.</li>
+            <li><b>count</b>: The byte count.</li>
+        </ul>
+    </li>
+    <li><b>totalDeletes</b>: The total number of delete operations.</li>
+    <li><b>totalLists</b>: The total number of list operations.</li>
+    <li><b>totalReads</b>: The total number of read operations.</li>
+    <li><b>totalRequestBytes</b>: The total number of request bytes transferred.</li>
+    <li><b>totalRequests</b>: The total number of requests made on the bucket.</li>
+    <li><b>totalResponseBytes</b>: The total number of response bytes transferred.</li>
+    <li><b>totalUpdates</b>: The total number of update operations.</li>
+    <li><b>totalWrites</b>: The total number of write operations.</li>
+</ul>
+</div>
+</details>
 
+<details>
+<summary><b>6. Project Activity — <code>project_activity_view</code></b></summary>
+<div style="text-align: justify; line-height: 1.5;">
+<p>Aggregated project-level operational insights, request counts, ingress/egress bytes, and HTTP status summaries:</p>
+<ul>
+    <li><b>count2xx</b>: The total number of 2xx success responses.</li>
+    <li><b>count400</b>: The total number of 400 errors for bad requests.</li>
+    <li><b>count401</b>: The total number of 401 errors for unauthorized requests.</li>
+    <li><b>count403</b>: The total number of 403 errors for forbidden requests.</li>
+    <li><b>count429</b>: The total number of 429 errors for usage limit exceeded requests.</li>
+    <li><b>count4xx</b>: The total number of 4xx errors.</li>
+    <li><b>count5xx</b>: The total number of 5xx errors.</li>
+    <li><b>project</b>: The project number.</li>
+    <li><b>snapshotEndTime</b>: The snapshot's end time, in <a href="https://datatracker.ietf.org/doc/html/rfc3339" target="_blank">RFC 3339</a> format.</li>
+    <li><b>snapshotStartTime</b>: The snapshot's start time, in <a href="https://datatracker.ietf.org/doc/html/rfc3339" target="_blank">RFC 3339</a> format.</li>
+    <li><b>totalDeletes</b>: The total number of delete operations.</li>
+    <li><b>totalLists</b>: The total number of list operations.</li>
+    <li><b>totalReads</b>: The total number of read operations.</li>
+    <li><b>totalRequestBytes</b>: The total number of request bytes transferred.</li>
+    <li><b>totalRequests</b>: The total number of requests made across the project.</li>
+    <li><b>totalResponseBytes</b>: The total number of response bytes transferred.</li>
+    <li><b>totalUpdates</b>: The total number of update operations.</li>
+    <li><b>totalWrites</b>: The total number of write operations.</li>
+</ul>
+</div>
+</details>
+
+<details>
+<summary><b>7. Bucket Region Activity — <code>bucket_region_activity_view</code></b></summary>
+<div style="text-align: justify; line-height: 1.5;">
+<p>Bucket-to-caller regional transfer bytes (ingress and egress) for cross-region network optimization:</p>
+<ul>
+    <li><b>bucketLocation</b>: The location of the bucket.</li>
+    <li><b>generation</b>: The bucket's generation number.</li>
+    <li><b>name</b>: The name of the bucket.</li>
+    <li><b>project</b>: The project number for the bucket.</li>
+    <li><b>requestBytes</b>: The total number of bytes transferred for requests between the specified bucket and the <code>requestLocation</code>.</li>
+    <li><b>requestLocation</b>: The Google Cloud location where the request originated.</li>
+    <li><b>responseBytes</b>: The total number of bytes transferred for responses between the specified bucket and the <code>requestLocation</code>.</li>
+    <li><b>snapshotEndTime</b>: The snapshot's end time, in <a href="https://datatracker.ietf.org/doc/html/rfc3339" target="_blank">RFC 3339</a> format.</li>
+    <li><b>snapshotStartTime</b>: The snapshot's start time, in <a href="https://datatracker.ietf.org/doc/html/rfc3339" target="_blank">RFC 3339</a> format.</li>
+</ul>
+</div>
+</details>
+
+<details>
+<summary><b>8. Object Activity Events — <code>object_events_view</code></b></summary>
+<div style="text-align: justify; line-height: 1.5;">
+<p>Event-level logs of object API requests, processing latency in microseconds, HTTP methods/status codes, 429 error reasons, and TLS metadata:</p>
+<ul>
+    <li><b>bucketName</b>: The name of the bucket specified in the request.</li>
+    <li><b>errorReason</b>: The reason for the error (currently limited to 429 errors).</li>
+    <li><b>generation</b>: The content generation of the object, used for object versioning.</li>
+    <li><b>location</b>: The physical location of the object.</li>
+    <li><b>objectName</b>: The name of the object specified in the request. This field can be null.</li>
+    <li><b>project</b>: The project number that owns the bucket resource.</li>
+    <li><b>requestBytes</b>: The number of bytes sent in the request.</li>
+    <li><b>requestCompletionTimestamp</b>: The timestamp when the request was completed, in <a href="https://datatracker.ietf.org/doc/html/rfc3339" target="_blank">RFC 3339</a> format.</li>
+    <li><b>requestHost</b>: The host specified in the original request.</li>
+    <li><b>requestHttpMethod</b>: The HTTP method used for the request (e.g., PUT, POST, DELETE).</li>
+    <li><b>requestId</b>: The unique identifier for the request.</li>
+    <li><b>requestOperation</b>: The Cloud Storage operation performed (limited to write, update, and delete operations). This field can be null.</li>
+    <li><b>requestProcessingTimeMicros</b>: The time in microseconds the server took to process the request.</li>
+    <li><b>requestReferrer</b>: The HTTP referrer for the request.</li>
+    <li><b>responseBytes</b>: The number of bytes sent in the response.</li>
+    <li><b>responseStatus</b>: The HTTP status code sent in the server's response.</li>
+    <li><b>size</b>: The size of the object in bytes.</li>
+    <li><b>storageClass</b>: The storage class of the object.</li>
+    <li><b>timeCreated</b>: The object's creation time, in <a href="https://datatracker.ietf.org/doc/html/rfc3339" target="_blank">RFC 3339</a> format.</li>
+    <li><b>tlsVersion</b>: The TLS protocol version negotiated for the request (e.g., <code>TLSv1.3</code>), if applicable.</li>
+    <li><b>cipherSuite</b>: The TLS cipher suite negotiated for the request, if applicable.</li>
+</ul>
+</div>
+</details>
+
+<details>
+<summary><b>9. Ingestion Events Log — <code>events_view</code></b></summary>
+<div style="text-align: justify; line-height: 1.5;">
+<p>Pipeline refresh timestamps and manifest status codes indicating when metadata snapshots and activity journals complete:</p>
+<ul>
+    <li><b>eventCode</b>: The event code associated with the pipeline refresh entry:
+        <ul>
+            <li><b>eventCode 1</b>: Indicates that <code>manifest.viewName</code> is refreshed with all entries for the source location (<code>manifest.location</code>) within the snapshot (<code>manifest.snapshotTime</code>).</li>
+            <li><b>eventCode 2</b>: Indicates that the dataset is refreshed with bucket and object metadata entries across <b>all source locations</b> for <code>globalManifest.snapshotTime</code>.</li>
+            <li><b>eventCode 3</b>: Indicates that the activity data views are refreshed with all entries for the source location (<code>activityJournal.location</code> / <code>manifest.location</code>) within the activity journal window.</li>
+        </ul>
+    </li>
+    <li><b>eventTime</b>: The time the event occurred in <a href="https://datatracker.ietf.org/doc/html/rfc3339" target="_blank">RFC 3339</a> format.</li>
+    <li><b>globalManifest</b>: Global metadata refresh details (populated for <code>eventCode 2</code>).
+        <ul>
+            <li><b>globalManifest.snapshotTime</b>: The ingestion completion time, in <a href="https://datatracker.ietf.org/doc/html/rfc3339" target="_blank">RFC 3339</a> format, for bucket and object attributes views across all source locations.</li>
+        </ul>
+    </li>
+    <li><b>manifest</b>: Regional metadata refresh details (populated for <code>eventCode 1</code>).
+        <ul>
+            <li><b>manifest.location</b>: The source location (region or multi-region) of the refreshed data.</li>
+            <li><b>manifest.snapshotTime</b>: The timestamp, in <a href="https://datatracker.ietf.org/doc/html/rfc3339" target="_blank">RFC 3339</a> format, of the refreshed snapshot.</li>
+            <li><b>manifest.viewName</b>: The name of the refreshed view (e.g., <code>bucket_attributes_view</code>, <code>object_attributes_view</code>).</li>
+        </ul>
+    </li>
+    <li><b>activityJournal</b>: Activity window refresh details (populated for <code>eventCode 3</code>).
+        <ul>
+            <li><b>activityJournal.location</b>: The source GCS location for the refreshed activity journal window.</li>
+            <li><b>activityJournal.windowStartTime</b>: The start timestamp of the activity journal window in <a href="https://datatracker.ietf.org/doc/html/rfc3339" target="_blank">RFC 3339</a> format.</li>
+            <li><b>activityJournal.windowEndTime</b>: The end timestamp of the activity journal window in <a href="https://datatracker.ietf.org/doc/html/rfc3339" target="_blank">RFC 3339</a> format.</li>
+        </ul>
+    </li>
+</ul>
+</div>
+</details>
+
+<details>
+<summary><b>10. Configuration &amp; Ingestion Errors — <code>error_attributes_view</code></b></summary>
+<div style="text-align: justify; line-height: 1.5;">
+<p>Configuration preprocessing and IAM authorization errors explaining why specific projects or buckets may be missing from reports:</p>
+<ul>
+    <li><b>errorCode</b>: The unique numerical code for the error. See the troubleshooting table below for details.</li>
+    <li><b>errorSource</b>: The source of the error. Valid value: <code>CONFIGURATION_PREPROCESSING</code>.</li>
+    <li><b>errorTime</b>: The time the error occurred in <a href="https://datatracker.ietf.org/doc/html/rfc3339" target="_blank">RFC 3339</a> format.</li>
+    <li><b>sourceGcsLocation</b>: The source location of the error. This field is <code>null</code> for project-level errors.</li>
+    <li><b>bucketErrorRecord</b>: Data for debugging bucket-level issues.
+        <ul>
+            <li><b>bucketName</b>: The name of the bucket involved in the error.</li>
+            <li><b>serviceAccount</b>: The service account that requires permissions for the bucket.</li>
+        </ul>
+    </li>
+    <li><b>projectErrorRecord</b>: Data for debugging project-level issues.
+        <ul>
+            <li><b>projectNumber</b>: The number of the project involved in the error.</li>
+            <li><b>organizationName</b>: The name of the organization the project must belong to. A value of <code>0</code> indicates the project is not in the organization.</li>
+        </ul>
+    </li>
+</ul>
+</div>
+</details>
+
+<details>
+<summary><b>11. Built-in Regions Information CTE (<code>views/regions_information.view.lkml</code>)</b></summary>
+<div style="text-align: justify; line-height: 1.5;">
+<p>Static GCP region metadata CTE joining bucket/event locations to geographic area, location type, countries, coordinates, and bundled GeoJSON map layers:</p>
 <ul>
     <li><b>location</b>: The <a href="https://cloud.google.com/storage/docs/locations" target="_blank"> location</a> of the source bucket.</li>
     <li><b>geographic_area</b>: The Geographic Area is determined by the bucket's location, as specified in the official documentation for <a href="https://cloud.google.com/storage/docs/locations#location-r" target="_blank"> location</a>. The available zones are categorized into these regions: North America, South America, Europe, Asia, India, Indonesia, the Middle East, Australia, and Africa</li>
@@ -565,151 +640,11 @@ This table has the following columns:
     <li><b>longitude</b>: The longitude of the selected region.</li>
 </ul>
 </div>
+</details>
 
-# Visualizations
-<div style="text-align: justify; line-height: 1.5;">
-<h3>Sankey Visualization for Bucket Region Activity</h3>
-<p>The <b>Bucket Region Activity</b> dashboard utilizes the <b>Sankey Diagram Visualization</b> to effectively map the flow of data between your bucket locations and the regions where requests originate. This visualization must be installed in your Looker instance for the dashboard to render correctly.</p>
+---
 
-<h4>Option 1: Install via Looker Marketplace</h4>
-<ol>
-    <li>Navigate to your Looker instance and click the <b>Marketplace icon</b> (storefront symbol) in the top-right corner.</li>
-    <li>Select <b>Manage</b> to check if the "Sankey" visualization is already installed.</li>
-    <li>If it is not installed, click <b>Discover</b> and search for "Sankey Visualization".</li>
-    <li>Select the visualization, click <b>Install</b>, and follow the on-screen steps to complete the setup.</li>
-</ol>
+## 8. v3.0.0 Highlights &amp; Support
 
-<h4>Option 2: Manual Installation (GitHub Fallback)</h4>
-<p>If you do not have access to the Looker Marketplace, you can install the visualization manually:</p>
-<ol>
-    <li>Visit the <a href="https://github.com/looker-open-source/viz-sankey-marketplace" target="_blank">Sankey Visualization GitHub repository</a>.</li>
-    <li>Download the repository files to your local machine.</li>
-    <li>In Looker, create a new blank project (e.g., <code>sankey-viz</code>).</li>
-    <li>Upload the downloaded files into this new Looker project.</li>
-    <li>Once the project is saved and deployed, the Sankey diagram will become available for use in your dashboards.</li>
-</ol>
-
-<p><i>Note: If you encounter any technical issues during the installation process, please contact Looker Support for assistance.</i></p>
-</div>
-
-## Looker Explores & Dashboards Available
-
-<div style="text-align: justify; line-height: 1.5;">
-
-<p>The Google Cloud Storage Intelligence Looker block provides a comprehensive set of Explores and pre-built LookML Dashboards to help you analyze your storage footprint, govern object contexts, optimize costs, and monitor security.</p>
-
-<h3>Available Explores</h3>
-<p>Explores are the starting point for self-service analytics in Looker:</p>
-<ul>
-    <li><b><code>bucket_activity</code></b>: Analyze operation types, bytes transferred, HTTP response codes, and top prefix hotspots aggregated at the bucket level.</li>
-    <li><b><code>bucket_attributes</code></b>: View the latest snapshot of bucket metadata, including location, default storage class, lifecycle rules, IAM settings, and filtered object context coverage.</li>
-    <li><b><code>bucket_attributes_history</code></b>: Trace historical changes to bucket configurations and capacity over time.</li>
-    <li><b><code>bucket_region_activity</code></b>: Analyze cross-region traffic and data transfers between bucket locations and request origins.</li>
-    <li><b><code>error_attributes</code></b>: Troubleshoot configuration and permission errors that may prevent dataset generation or snapshot processing.</li>
-    <li><b><code>events</code></b>: Monitor internal system logs and manifest snapshots to verify when new Storage Intelligence data becomes available.</li>
-    <li><b><code>object_attributes</code></b>: Inspect the latest metadata of individual objects, including size, storage class, encryption keys, public access insights, and retention configurations.</li>
-    <li><b><code>object_contexts_catalog</code></b>: Explore object contexts, key-value annotations, and structured extended data payloads across buckets and projects.</li>
-    <li><b><code>object_events</code></b>: Query granular, event-level logs of object operations (creates, reads, updates, deletes) to investigate requests, status codes, and latency.</li>
-    <li><b><code>project_activity</code></b>: Evaluate your overall Google Cloud Storage footprint with aggregated project-level metrics for operations and bandwidth.</li>
-</ul>
-
-<h3>Out-of-the-Box Dashboards</h3>
-<p>The Looker block includes 9 pre-built operational dashboards:</p>
-<ul>
-    <li><b>General Analysis</b>: High-level executive summary of the storage environment, total storage footprint, operation counts, and active projects.</li>
-    <li><b>Cost Management</b>: Tracks storage class distribution, identifies unoptimized buckets without lifecycle policies or Autoclass, and highlights cost-saving opportunities.</li>
-    <li><b>Security &amp; Compliance</b>: Visualizes public access prevention status, uniform bucket-level access enablement, encryption types (GMEK/CMEK/CSEK), and retention policy adoption.</li>
-    <li><b>Context Catalog</b>: Tracks object context coverage across buckets, top context keys and values, extended data payloads, and prefix-level metadata annotations.</li>
-    <li><b>Bucket Activity</b>: Visualizes bucket-level traffic, byte transfers, error rates, and top prefixes experiencing rate limits (429s) or high operation volume.</li>
-    <li><b>Project Activity</b>: Provides a project-level comparison of requests, bandwidth, latency, and operation types.</li>
-    <li><b>Object Events</b>: Visualizes granular object-level operation logs, request processing times (95th percentile and average latency), and HTTP method breakdowns.</li>
-    <li><b>Bucket Region Activity</b>: Visualizes cross-region data transfers and regional egress flows (including Sankey flow analysis) to optimize bucket placement and network cost.</li>
-    <li><b>Dataset Status (Error &amp; Events)</b>: Displays dataset ingestion health, snapshot processing events, and diagnostic details for any permission or configuration errors.</li>
-</ul>
-
-</div>
-
-# Connection
-
-<div style="text-align: justify; line-height: 1.5;">
-
-This section provides an overview of the necessary steps to connect your Google Cloud Storage Intelligence dataset with Looker.
-<ol>
-    <li>Enable the Google Cloud Storage - Storage Intelligence Dataset by following the instructions in the Storage Intelligence User Guide.
-    </li>
-    <li>Create the connection with Looker:
-        <ol>
-            <li>Within your Google Cloud project, configure the authentication method that Looker will utilize to access your BigQuery environment. Looker supports the following authentication options for BigQuery:
-            <ul>
-                <li><b>Service Account</b>: Refer to the documentation section titled <a href="https://cloud.google.com/looker/docs/db-config-google-bigquery#bigquery_service_accounts" target="_blank">Authentication with BigQuery service accounts</a> for detailed information.</li>
-                <li><b>OAuth</b>: Refer to the documentation section titled <a href="https://cloud.google.com/looker/docs/db-config-google-bigquery#oauth_for_bigquery_connections" target="_blank">Authentication with OAuth</a> for detailed information.</li>
-            </ul>
-            </li>
-            <li>Within your BigQuery project, create a temporary dataset that Looker will utilize for Persistent Derived Tables (PDTs). (Learn more about <a href="https://cloud.google.com/looker/docs/derived-tables#persistent-derived-tables" target="_blank">persistent derived tables (PDTs)</a>). The procedure for creating this temporary dataset is detailed in the documentation section: <a href="https://cloud.google.com/looker/docs/db-config-google-bigquery#creating_a_temporary_dataset_for_persistent_derived_tables" target="_blank">Creating a temporary dataset for persistent derived</a> for the necessary procedure.
-            <ul>
-                <li><b>Note</b>: If utilizing OAuth authentication and enabling PDT functionality on the connection, a dedicated BigQuery service account must be created for Looker's PDT operations. The procedure is detailed in the documentation section: <a href="https://cloud.google.com/looker/docs/db-config-google-bigquery#bq_pdts_oauth" target="_blank">Enabling PDTs for Looker connections to BigQuery with OAuth</a>.</li>
-            </ul>
-            </li>
-            <li>In Looker, test the connection to your BigQuery database. See the section <a href="https://cloud.google.com/looker/docs/db-config-google-bigquery#connecting_looker_to_bigquery" target="_blank">Connecting Looker to BigQuery</a> on this page for the procedure.</li>
-            <li>In Looker, test the connection between Looker and your BigQuery database. See the section <a href="https://cloud.google.com/looker/docs/db-config-google-bigquery#testing_the_connection" target="_blank">Testing the connection</a> on this page for the procedure.</li>
-        </ol>
-    </li>
-    <li> <b>IF YOU ARE USING A CUSTOMER - HOSTED INSTANCE: Follow steps 3 and 4 of this guide. IF YOU HAVE ACCESS TO THE MARKETPLACE, follow step 5.</b> Download the <b>GCS - Storage Intelligence</b> LookML code from the Looker Open Source Git Repository:
-        <ol>
-            <li>Navigate to the GCS - Storage Intelligence - Looker Open Source Git Repository. Select the 'CODE' button and download the repository as a ZIP archive. </li>
-            <li>Once the files have been obtained, you may integrate these files into your enterprise Git repository.</li>
-        </ol>
-    </li>
-    <li>Create a New LookML project:
-        <ol>
-            <li><a href="https://cloud.google.com/looker/docs/dev-mode-prod-mode#switching_in_and_out_of_development_mode" target="_blank">Verify that you are in Development Mode</a>.</li>
-            <li>Select <b>Projects</b> from the <b>Develop</b> section of the navigation panel.</li>
-            <li>On the <b>LookML Projects</b> page, select <b>New LookML Project</b>  to configure the settings for your project.</li>
-            <li>Name the project: <b><i>gcs_storage_intelligence_block</i></b> and select: <b>"Create Blank Project"</b></li>
-            <li>Upload all the files and folders to the created project.</li>
-            <li>By default, this Looker Block fetches GeoJSON map files from a public URL. If your Looker instance does not have access to the public internet, you will need to configure the map layers to use the local files included in this repository.
-              <ol>
-                  <li>Locate the configuration files inside the `/attributes/map_layers/` directory.</li>
-                  <li>For each map_layer definition, you must modify the code to use the file parameter instead of the url parameter.</li>
-                  <li>Comment out the line containing the url parameter.</li>
-                  <li>Uncomment and verify the line containing the file parameter. The path should be relative to your project root.</li>
-              </ol>
-              <pre>
-              <code>
-                map_layer: gcs_regions {
-                  file: "/maps/regions.geojson"
-                  #url: "https://storage.googleapis.com/gcs-storage-intelligence-looker-files/regions.geojson"
-                  property_key: "Region"
-                }
-              </code>
-              </pre>
-            </li>
-            <li>Inside the manifest you will see the following code snippet. Please update these values with the corresponding names for your looker connection name, GCP project ID and BigQuery dataset ID:
-            <pre>
-            <code>
-                constant: CONNECTION_NAME {
-                    value: "your_connection_name"
-                    export: override_required
-                }
-                constant: PROJECT_ID {
-                    value: "your_project_id"
-                    export: override_required
-                }
-                constant: BIGQUERY_DATASET {
-                    value: "your_bigquery_dataset"
-                    export: override_required
-                }
-            </code>
-            </pre>
-            </li>
-        </ol>
-    </li>
-    <li>To install the GCS - Storage Intelligence Dashboard from the Looker Marketplace, navigate to your Looker instance's Marketplace. Locate the dashboard, click 'Install', and provide the connection details when prompted.</li>
-    <li>Visualize the dashboards under the <a href="/dashboards/gcs_storage_intelligence::general_analysis" target="_blank">LookML dashboard folder</a></li>
-</ol>
-</div>
-
-<div style="text-align: justify; line-height: 1.5;">
-<h1>Coming Soon</h1>
-We are currently developing additional features that will provide complementary insights to your Google Cloud Storage analysis.
-</div>
+- **Key `v3.0.0` Upgrades:** Zero-PDT architecture (`0` PDTs), pure-Liquid dynamic unit formatting (eliminating SQL `_aid` helper columns and join fan-out), deterministic `SHA256` primary keys across all views, `262` cross-Explore drill-downs + GCS Console links, `$0` filter-preserving cross-dashboard navigation (top bar, `Previous`/`Next`, and `Dataset Status` CTA), curated Explore sidebar (`hidden: yes` auxiliary plumbing), unified **GCS Storage Intelligence** Explore group with `34` persona-tagged Quick Starts, real GCS `refinements.lkml` examples, and `14` built-in LookML unit tests.
+- **Questions, Issues &amp; Feedback:** Contact **insights-customer-support@google.com** or open an issue on the GitHub repository.

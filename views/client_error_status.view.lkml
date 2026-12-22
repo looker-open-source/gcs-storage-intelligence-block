@@ -25,6 +25,7 @@ view: client_error_status {
   # --------------------------------------------------------------------------------------------------------
 
   dimension: client_error_label {
+    hidden: yes
     label: "Client error label"
     primary_key: yes
     type: string

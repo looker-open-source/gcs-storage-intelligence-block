@@ -2,7 +2,7 @@
 # Owner: Google Cloud Storage
 # Contact Method: insights-customer-support@google.com
 # Created Date: Feb 12, 2026
-# Modified Date: Nov 4, 2026
+# Modified Date: Dec 16, 2026
 # Purpose: A Dynamic Derived Table that calculates the total ingress/egress per bucket
 #          based on the user's selected timeframe. Used as a source for "Percent of Total"
 #          calculations in the Bucket Region Activity Explore.
@@ -56,12 +56,41 @@ view: bucket_totals_summary {
         ${total_egress_bytes}
       {% endif %} ;;
     html:
-      {% if bucket_region_activity.aggregate_function._parameter_value == 'total_data_egress' %}
-        <span><number>{{ total_egress_bytes_aid._value }}</number></span>
-      {% elsif bucket_region_activity.aggregate_function._parameter_value == 'total_data_ingress' %}
-        <span><number>{{ total_ingress_bytes_aid._value }}</number></span>
+      {% if value == nil %}
+        <span>-</span>
+      {% else %}
+        {% assign u = bucket_region_activity.throughput_size_unit._parameter_value %}
+        {% if u == "PiB" %}
+          {% assign b = value | times: 1125899906842624.0 %}
+        {% elsif u == "TiB" %}
+          {% assign b = value | times: 1099511627776.0 %}
+        {% elsif u == "GiB" %}
+          {% assign b = value | times: 1073741824.0 %}
+        {% elsif u == "MiB" %}
+          {% assign b = value | times: 1048576.0 %}
+        {% elsif u == "KiB" %}
+          {% assign b = value | times: 1024.0 %}
+        {% else %}
+          {% assign b = value | times: 1.0 %}
+        {% endif %}
+        {% assign abs_b = b | abs %}
+        {% if abs_b >= 1152921504606846976.0 %}
+          <span>{{ b | divided_by: 1152921504606846976.0 | round: 2 }} EiB</span>
+        {% elsif abs_b >= 1125899906842624.0 %}
+          <span>{{ b | divided_by: 1125899906842624.0 | round: 2 }} PiB</span>
+        {% elsif abs_b >= 1099511627776.0 %}
+          <span>{{ b | divided_by: 1099511627776.0 | round: 2 }} TiB</span>
+        {% elsif abs_b >= 1073741824.0 %}
+          <span>{{ b | divided_by: 1073741824.0 | round: 2 }} GiB</span>
+        {% elsif abs_b >= 1048576.0 %}
+          <span>{{ b | divided_by: 1048576.0 | round: 2 }} MiB</span>
+        {% elsif abs_b >= 1024.0 %}
+          <span>{{ b | divided_by: 1024.0 | round: 2 }} KiB</span>
+        {% else %}
+          <span>{{ b | round: 0 }} B</span>
+        {% endif %}
       {% endif %}
-      ;;
+    ;;
     description: "Dynamically selects the total bucket volume (Ingress or Egress) based on the user's parameter selection. This value serves as the denominator for the 'Traffic Percent' calculation."
   }
 
@@ -84,7 +113,42 @@ view: bucket_totals_summary {
         ${TABLE}.total_egress_bytes
       {% endif %}
     ;;
-    html: <span>{{ total_egress_bytes_aid._value }}</span>;;
+    html:
+      {% if value == nil %}
+        <span>-</span>
+      {% else %}
+        {% assign u = bucket_region_activity.throughput_size_unit._parameter_value %}
+        {% if u == "PiB" %}
+          {% assign b = value | times: 1125899906842624.0 %}
+        {% elsif u == "TiB" %}
+          {% assign b = value | times: 1099511627776.0 %}
+        {% elsif u == "GiB" %}
+          {% assign b = value | times: 1073741824.0 %}
+        {% elsif u == "MiB" %}
+          {% assign b = value | times: 1048576.0 %}
+        {% elsif u == "KiB" %}
+          {% assign b = value | times: 1024.0 %}
+        {% else %}
+          {% assign b = value | times: 1.0 %}
+        {% endif %}
+        {% assign abs_b = b | abs %}
+        {% if abs_b >= 1152921504606846976.0 %}
+          <span>{{ b | divided_by: 1152921504606846976.0 | round: 2 }} EiB</span>
+        {% elsif abs_b >= 1125899906842624.0 %}
+          <span>{{ b | divided_by: 1125899906842624.0 | round: 2 }} PiB</span>
+        {% elsif abs_b >= 1099511627776.0 %}
+          <span>{{ b | divided_by: 1099511627776.0 | round: 2 }} TiB</span>
+        {% elsif abs_b >= 1073741824.0 %}
+          <span>{{ b | divided_by: 1073741824.0 | round: 2 }} GiB</span>
+        {% elsif abs_b >= 1048576.0 %}
+          <span>{{ b | divided_by: 1048576.0 | round: 2 }} MiB</span>
+        {% elsif abs_b >= 1024.0 %}
+          <span>{{ b | divided_by: 1024.0 | round: 2 }} KiB</span>
+        {% else %}
+          <span>{{ b | round: 0 }} B</span>
+        {% endif %}
+      {% endif %}
+    ;;
     description: "The total volume of data egress (outbound traffic) for the entire bucket within the selected timeframe. This aggregated value serves as the denominator for calculating percentage shares of traffic by location."
   }
 
@@ -107,7 +171,42 @@ view: bucket_totals_summary {
         ${TABLE}.total_ingress_bytes
       {% endif %}
     ;;
-    html: <span>{{ total_ingress_bytes_aid._value }}</span>;;
+    html:
+      {% if value == nil %}
+        <span>-</span>
+      {% else %}
+        {% assign u = bucket_region_activity.throughput_size_unit._parameter_value %}
+        {% if u == "PiB" %}
+          {% assign b = value | times: 1125899906842624.0 %}
+        {% elsif u == "TiB" %}
+          {% assign b = value | times: 1099511627776.0 %}
+        {% elsif u == "GiB" %}
+          {% assign b = value | times: 1073741824.0 %}
+        {% elsif u == "MiB" %}
+          {% assign b = value | times: 1048576.0 %}
+        {% elsif u == "KiB" %}
+          {% assign b = value | times: 1024.0 %}
+        {% else %}
+          {% assign b = value | times: 1.0 %}
+        {% endif %}
+        {% assign abs_b = b | abs %}
+        {% if abs_b >= 1152921504606846976.0 %}
+          <span>{{ b | divided_by: 1152921504606846976.0 | round: 2 }} EiB</span>
+        {% elsif abs_b >= 1125899906842624.0 %}
+          <span>{{ b | divided_by: 1125899906842624.0 | round: 2 }} PiB</span>
+        {% elsif abs_b >= 1099511627776.0 %}
+          <span>{{ b | divided_by: 1099511627776.0 | round: 2 }} TiB</span>
+        {% elsif abs_b >= 1073741824.0 %}
+          <span>{{ b | divided_by: 1073741824.0 | round: 2 }} GiB</span>
+        {% elsif abs_b >= 1048576.0 %}
+          <span>{{ b | divided_by: 1048576.0 | round: 2 }} MiB</span>
+        {% elsif abs_b >= 1024.0 %}
+          <span>{{ b | divided_by: 1024.0 | round: 2 }} KiB</span>
+        {% else %}
+          <span>{{ b | round: 0 }} B</span>
+        {% endif %}
+      {% endif %}
+    ;;
     description: "The total volume of data ingress (inbound traffic) for the entire bucket within the selected timeframe. This aggregated value serves as the denominator for calculating percentage shares of traffic by location."
   }
 
@@ -115,45 +214,12 @@ view: bucket_totals_summary {
   # ---------------------------- Aid Dimensions -------------------------------
   # --------------------------------------------------------------------------------------------------------
 
-  dimension: total_egress_bytes_aid {
-    label: "Total data egress (bytes) - (aid)"
-    hidden: yes
-    type: string
-    sql:
-    CASE
-      WHEN ${TABLE}.total_egress_bytes >= POW(1024, 6) THEN CONCAT(CAST(ROUND(${TABLE}.total_egress_bytes / POW(1024, 6), 2) AS STRING), " EiB")
-      WHEN ${TABLE}.total_egress_bytes >= POW(1024, 5) THEN CONCAT(CAST(ROUND(${TABLE}.total_egress_bytes / POW(1024, 5), 2) AS STRING), " PiB")
-      WHEN ${TABLE}.total_egress_bytes >= POW(1024, 4) THEN CONCAT(CAST(ROUND(${TABLE}.total_egress_bytes / POW(1024, 4), 2) AS STRING), " TiB")
-      WHEN ${TABLE}.total_egress_bytes >= POW(1024, 3) THEN CONCAT(CAST(ROUND(${TABLE}.total_egress_bytes / POW(1024, 3), 2) AS STRING), " GiB")
-      WHEN ${TABLE}.total_egress_bytes >= POW(1024, 2) THEN CONCAT(CAST(ROUND(${TABLE}.total_egress_bytes / POW(1024, 2), 2) AS STRING), " MiB")
-      WHEN ${TABLE}.total_egress_bytes >= 1024 THEN CONCAT(CAST(ROUND(${TABLE}.total_egress_bytes / 1024, 2) AS STRING), " KiB")
-      ELSE CONCAT(CAST(${TABLE}.total_egress_bytes AS STRING), " B")
-    END ;;
-    description: "Helper dimension that formats the pre-aggregated bucket egress total into human-readable IEC units (e.g., '10.55 GiB'). Used to populate the HTML for the 'Total Egress Bytes' dimension."
-  }
-
-  dimension: total_ingress_bytes_aid {
-    label: "Total data ingress (bytes) - (aid)"
-    hidden: yes
-    type: string
-    sql:
-    CASE
-      WHEN ${TABLE}.total_ingress_bytes >= POW(1024, 6) THEN CONCAT(CAST(ROUND(${TABLE}.total_ingress_bytes / POW(1024, 6), 2) AS STRING), " EiB")
-      WHEN ${TABLE}.total_ingress_bytes >= POW(1024, 5) THEN CONCAT(CAST(ROUND(${TABLE}.total_ingress_bytes / POW(1024, 5), 2) AS STRING), " PiB")
-      WHEN ${TABLE}.total_ingress_bytes >= POW(1024, 4) THEN CONCAT(CAST(ROUND(${TABLE}.total_ingress_bytes / POW(1024, 4), 2) AS STRING), " TiB")
-      WHEN ${TABLE}.total_ingress_bytes >= POW(1024, 3) THEN CONCAT(CAST(ROUND(${TABLE}.total_ingress_bytes / POW(1024, 3), 2) AS STRING), " GiB")
-      WHEN ${TABLE}.total_ingress_bytes >= POW(1024, 2) THEN CONCAT(CAST(ROUND(${TABLE}.total_ingress_bytes / POW(1024, 2), 2) AS STRING), " MiB")
-      WHEN ${TABLE}.total_ingress_bytes >= 1024 THEN CONCAT(CAST(ROUND(${TABLE}.total_ingress_bytes / 1024, 2) AS STRING), " KiB")
-      ELSE CONCAT(CAST(${TABLE}.total_ingress_bytes AS STRING), " B")
-    END ;;
-    description: "Helper dimension that formats the pre-aggregated bucket ingress total into human-readable IEC units (e.g., '5.12 GiB'). Used to populate the HTML for the 'Total Ingress Bytes' dimension."
-  }
-
   # --------------------------------------------------------------------------------------------------------
   # ---------------------------- Measures -------------------------------
   # --------------------------------------------------------------------------------------------------------
 
   measure: selected_measure {
+    hidden: yes
     label_from_parameter: bucket_region_activity.aggregate_function
     type: number
     sql:
@@ -165,17 +231,49 @@ view: bucket_totals_summary {
         ${total_data_egress}
       {% endif %} ;;
     html:
-      {% if bucket_region_activity.aggregate_function._parameter_value == 'total_data_egress' %}
-        <span><number>{{ total_data_egress_aid._value }}</number></span>
-      {% elsif bucket_region_activity.aggregate_function._parameter_value == 'total_data_ingress' %}
-        <span><number>{{ total_data_ingress_aid._value }}</number></span>
-      {% endif %}
-      ;;
-    description: "Dynamically switches between Total Egress and Total Ingress based on the user's parameter selection. This measure represents the total for the bucket and serves as the denominator for percentage calculations."
+      <a href="#drillmenu" target="_self" style="color:inherit;text-decoration:none;">
+      {% if value == nil %}
+        <span>-</span>
+      {% else %}
+        {% assign u = bucket_region_activity.throughput_size_unit._parameter_value %}
+        {% if u == "PiB" %}
+          {% assign b = value | times: 1125899906842624.0 %}
+        {% elsif u == "TiB" %}
+          {% assign b = value | times: 1099511627776.0 %}
+        {% elsif u == "GiB" %}
+          {% assign b = value | times: 1073741824.0 %}
+        {% elsif u == "MiB" %}
+          {% assign b = value | times: 1048576.0 %}
+        {% elsif u == "KiB" %}
+          {% assign b = value | times: 1024.0 %}
+        {% else %}
+          {% assign b = value | times: 1.0 %}
+        {% endif %}
+        {% if b >= 1152921504606846976.0 %}
+          <span>{{ b | divided_by: 1152921504606846976.0 | round: 2 }} EiB</span>
+        {% elsif b >= 1125899906842624.0 %}
+          <span>{{ b | divided_by: 1125899906842624.0 | round: 2 }} PiB</span>
+        {% elsif b >= 1099511627776.0 %}
+          <span>{{ b | divided_by: 1099511627776.0 | round: 2 }} TiB</span>
+        {% elsif b >= 1073741824.0 %}
+          <span>{{ b | divided_by: 1073741824.0 | round: 2 }} GiB</span>
+        {% elsif b >= 1048576.0 %}
+          <span>{{ b | divided_by: 1048576.0 | round: 2 }} MiB</span>
+        {% elsif b >= 1024.0 %}
+          <span>{{ b | divided_by: 1024.0 | round: 2 }} KiB</span>
+        {% else %}
+          <span>{{ b | round: 0 }} B</span>
+        {% endif %}
+      {% endif %} 
+      </a>
+    ;;
+    drill_fields: [bucket_region_activity.detail*]
+    description: "Dynamically switches between Total Egress and Total Ingress based on the user's parameter selection. Uses Pure Liquid IEC formatting on the Symmetric-Aggregate-safe numeric value so both per-bucket rows and Totals rows display exact sums without extra SQL columns."
   }
 
   measure: total_data_egress {
     label: "Total data egress"
+    hidden: yes
     type: sum
     sql:
       {% if bucket_region_activity.throughput_size_unit._parameter_value == "PiB" %}
@@ -189,15 +287,49 @@ view: bucket_totals_summary {
       {% elsif bucket_region_activity.throughput_size_unit._parameter_value == "KiB" %}
         ${TABLE}.total_egress_bytes / 1024
       {% else %}
-        ${TABLE}.total_egress_bytes / POW(1024, 3)
+        ${TABLE}.total_egress_bytes
       {% endif %}
     ;;
-    html: <span>{{ total_data_egress_aid._value }}</span>;;
-    description: "The total volume of outbound data (Egress) for the bucket during the selected timeframe. This measure represents the '100% Total' for the bucket and is used as the denominator to calculate the percentage of traffic per location."
+    html:
+      {% if value == nil %}
+        <span>-</span>
+      {% else %}
+        {% assign u = bucket_region_activity.throughput_size_unit._parameter_value %}
+        {% if u == "PiB" %}
+          {% assign b = value | times: 1125899906842624.0 %}
+        {% elsif u == "TiB" %}
+          {% assign b = value | times: 1099511627776.0 %}
+        {% elsif u == "GiB" %}
+          {% assign b = value | times: 1073741824.0 %}
+        {% elsif u == "MiB" %}
+          {% assign b = value | times: 1048576.0 %}
+        {% elsif u == "KiB" %}
+          {% assign b = value | times: 1024.0 %}
+        {% else %}
+          {% assign b = value | times: 1.0 %}
+        {% endif %}
+        {% if b >= 1152921504606846976.0 %}
+          <span>{{ b | divided_by: 1152921504606846976.0 | round: 2 }} EiB</span>
+        {% elsif b >= 1125899906842624.0 %}
+          <span>{{ b | divided_by: 1125899906842624.0 | round: 2 }} PiB</span>
+        {% elsif b >= 1099511627776.0 %}
+          <span>{{ b | divided_by: 1099511627776.0 | round: 2 }} TiB</span>
+        {% elsif b >= 1073741824.0 %}
+          <span>{{ b | divided_by: 1073741824.0 | round: 2 }} GiB</span>
+        {% elsif b >= 1048576.0 %}
+          <span>{{ b | divided_by: 1048576.0 | round: 2 }} MiB</span>
+        {% elsif b >= 1024.0 %}
+          <span>{{ b | divided_by: 1024.0 | round: 2 }} KiB</span>
+        {% else %}
+          <span>{{ b | round: 0 }} B</span>
+        {% endif %}
+      {% endif %} ;;
+    description: "The total volume of outbound data (Egress) for the bucket during the selected timeframe. Uses Looker Symmetric Aggregates (SUM_DISTINCT) with Pure Liquid IEC formatting so per-bucket rows, rollups, and Totals rows all stay exact."
   }
 
-  measure: total_data_ingress{
+  measure: total_data_ingress {
     label: "Total data ingress"
+    hidden: yes
     type: sum
     sql:
       {% if bucket_region_activity.throughput_size_unit._parameter_value == "PiB" %}
@@ -211,62 +343,44 @@ view: bucket_totals_summary {
       {% elsif bucket_region_activity.throughput_size_unit._parameter_value == "KiB" %}
         ${TABLE}.total_ingress_bytes / 1024
       {% else %}
-        ${TABLE}.total_ingress_bytes / POW(1024, 3)
+        ${TABLE}.total_ingress_bytes
       {% endif %}
     ;;
-    html: <span>{{ total_data_ingress_aid._value }}</span>;;
-    description: "The total volume of inbound data (Ingress) for the bucket during the selected timeframe. This measure represents the '100% Total' for the bucket and is used as the denominator to calculate the percentage of traffic per location."
-  }
-
-  # --------------------------------------------------------------------------------------------------------
-  # ---------------------------- Aid Measures -------------------------------
-  # --------------------------------------------------------------------------------------------------------
-
-  measure: total_data_egress_aid {
-    label: "Total data egress (aid)"
-    hidden: yes
-    type: string
-    sql:
-      CASE
-        WHEN MAX(${TABLE}.total_egress_bytes) >= POW(1024, 6)
-          THEN CONCAT(CAST(ROUND(MAX(CAST(${TABLE}.total_egress_bytes AS FLOAT64)) / POW(1024, 6), 2) AS STRING), " EiB")
-        WHEN MAX(${TABLE}.total_egress_bytes) >= POW(1024, 5)
-          THEN CONCAT(CAST(ROUND(MAX(CAST(${TABLE}.total_egress_bytes AS FLOAT64)) / POW(1024, 5), 2) AS STRING), " PiB")
-        WHEN MAX(${TABLE}.total_egress_bytes) >= POW(1024, 4)
-          THEN CONCAT(CAST(ROUND(MAX(CAST(${TABLE}.total_egress_bytes AS FLOAT64)) / POW(1024, 4), 2) AS STRING), " TiB")
-        WHEN MAX(${TABLE}.total_egress_bytes) >= POW(1024, 3)
-          THEN CONCAT(CAST(ROUND(MAX(CAST(${TABLE}.total_egress_bytes AS FLOAT64)) / POW(1024, 3), 2) AS STRING), " GiB")
-        WHEN MAX(${TABLE}.total_egress_bytes) >= POW(1024, 2)
-          THEN CONCAT(CAST(ROUND(MAX(CAST(${TABLE}.total_egress_bytes AS FLOAT64)) / POW(1024, 2), 2) AS STRING), " MiB")
-        WHEN MAX(${TABLE}.total_egress_bytes) >= 1024
-          THEN CONCAT(CAST(ROUND(MAX(CAST(${TABLE}.total_egress_bytes AS FLOAT64)) / 1024, 2) AS STRING), " KiB")
-        ELSE CONCAT(CAST(MAX(${TABLE}.total_egress_bytes) AS STRING), " B")
-      END ;;
-    description: "Helper measure that formats the bucket's total egress. Uses MAX to safely retrieve the bucket total without duplication from the join."
-
-  }
-
-  measure: total_data_ingress_aid {
-    label: "Total data ingress (aid)"
-    hidden: yes
-    type: string
-    sql:
-      CASE
-        WHEN MAX(${TABLE}.total_ingress_bytes) >= POW(1024, 6)
-          THEN CONCAT(CAST(ROUND(MAX(CAST(${TABLE}.total_ingress_bytes AS FLOAT64)) / POW(1024, 6), 2) AS STRING), " EiB")
-        WHEN MAX(${TABLE}.total_ingress_bytes) >= POW(1024, 5)
-          THEN CONCAT(CAST(ROUND(MAX(CAST(${TABLE}.total_ingress_bytes AS FLOAT64)) / POW(1024, 5), 2) AS STRING), " PiB")
-        WHEN MAX(${TABLE}.total_ingress_bytes) >= POW(1024, 4)
-          THEN CONCAT(CAST(ROUND(MAX(CAST(${TABLE}.total_ingress_bytes AS FLOAT64)) / POW(1024, 4), 2) AS STRING), " TiB")
-        WHEN MAX(${TABLE}.total_ingress_bytes) >= POW(1024, 3)
-          THEN CONCAT(CAST(ROUND(MAX(CAST(${TABLE}.total_ingress_bytes AS FLOAT64)) / POW(1024, 3), 2) AS STRING), " GiB")
-        WHEN MAX(${TABLE}.total_ingress_bytes) >= POW(1024, 2)
-          THEN CONCAT(CAST(ROUND(MAX(CAST(${TABLE}.total_ingress_bytes AS FLOAT64)) / POW(1024, 2), 2) AS STRING), " MiB")
-        WHEN MAX(${TABLE}.total_ingress_bytes) >= 1024
-          THEN CONCAT(CAST(ROUND(MAX(CAST(${TABLE}.total_ingress_bytes AS FLOAT64)) / 1024, 2) AS STRING), " KiB")
-        ELSE CONCAT(CAST(MAX(${TABLE}.total_ingress_bytes) AS STRING), " B")
-      END ;;
-    description: "Helper measure that formats the bucket's total ingress. Uses MAX to safely retrieve the bucket total without duplication from the join."
+    html:
+      {% if value == nil %}
+        <span>-</span>
+      {% else %}
+        {% assign u = bucket_region_activity.throughput_size_unit._parameter_value %}
+        {% if u == "PiB" %}
+          {% assign b = value | times: 1125899906842624.0 %}
+        {% elsif u == "TiB" %}
+          {% assign b = value | times: 1099511627776.0 %}
+        {% elsif u == "GiB" %}
+          {% assign b = value | times: 1073741824.0 %}
+        {% elsif u == "MiB" %}
+          {% assign b = value | times: 1048576.0 %}
+        {% elsif u == "KiB" %}
+          {% assign b = value | times: 1024.0 %}
+        {% else %}
+          {% assign b = value | times: 1.0 %}
+        {% endif %}
+        {% if b >= 1152921504606846976.0 %}
+          <span>{{ b | divided_by: 1152921504606846976.0 | round: 2 }} EiB</span>
+        {% elsif b >= 1125899906842624.0 %}
+          <span>{{ b | divided_by: 1125899906842624.0 | round: 2 }} PiB</span>
+        {% elsif b >= 1099511627776.0 %}
+          <span>{{ b | divided_by: 1099511627776.0 | round: 2 }} TiB</span>
+        {% elsif b >= 1073741824.0 %}
+          <span>{{ b | divided_by: 1073741824.0 | round: 2 }} GiB</span>
+        {% elsif b >= 1048576.0 %}
+          <span>{{ b | divided_by: 1048576.0 | round: 2 }} MiB</span>
+        {% elsif b >= 1024.0 %}
+          <span>{{ b | divided_by: 1024.0 | round: 2 }} KiB</span>
+        {% else %}
+          <span>{{ b | round: 0 }} B</span>
+        {% endif %}
+      {% endif %} ;;
+    description: "The total volume of inbound data (Ingress) for the bucket during the selected timeframe. Uses Looker Symmetric Aggregates (SUM_DISTINCT) with Pure Liquid IEC formatting so per-bucket rows, rollups, and Totals rows all stay exact."
   }
 
 }

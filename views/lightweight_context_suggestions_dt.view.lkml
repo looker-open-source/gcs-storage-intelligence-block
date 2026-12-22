@@ -27,7 +27,7 @@ view: lightweight_context_suggestions_dt {
     hidden: yes
     primary_key: yes
     type: string
-    sql: CONCAT(${TABLE}.context_key, '_', COALESCE(${TABLE}.context_value, '')) ;;
+    sql: CONCAT(COALESCE(${TABLE}.context_key, ''), '_', COALESCE(${TABLE}.context_value, '')) ;;
     description: "A composite primary key uniquely identifying each distinct context key-value pair."
   }
 

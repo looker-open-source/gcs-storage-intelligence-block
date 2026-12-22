@@ -2,13 +2,15 @@
 # Owner: Google Cloud Storage
 # Contact Method: insights-customer-support@google.com
 # Created Date: Feb 12, 2026
-# Modified Date: Feb 17, 2026
+# Modified Date: Dec 17, 2026
 # Purpose: Explore for cross-region bucket activity and regional egress analysis.
 # --------------------------------------------------------------------------
 
 include: "/views/*.view.lkml"
 
 explore: bucket_region_activity {
+  group_label: "GCS Storage Intelligence"
+  label: "Bucket Region Activity"
   persist_with: storage_intelligence_activity_datagroup
   description: "A comprehensive view of regional bucket activity contrasted with total bucket metrics. Use this to analyze performance trends relative to overall storage volume and project-level ownership."
 
@@ -24,4 +26,34 @@ explore: bucket_region_activity {
     sql_on: ${bucket_region_activity.project} = ${project_attributes.project} ;;
   }
 
+  # Quick Start Queries
+  query: top_cross_region_egress_corridors {
+    label: "Top Cross-Region & External Egress Corridors (Last 30 Days)"
+    description: "[FinOps] Ranks cross-region bucket-to-caller corridors by data egress, ingress, and share of each bucket's total traffic over the last 30 days."
+    dimensions: [bucket_region_activity.bucket_name, bucket_region_activity.bucket_location, bucket_region_activity.request_location]
+    measures: [bucket_region_activity.total_data_egress, bucket_region_activity.total_data_ingress, bucket_region_activity.traffic_percentage]
+    filters: [bucket_region_activity.snapshot_start_date: "30 days", bucket_region_activity.is_cross_region: "Yes"]
+    sorts: [bucket_region_activity.total_data_egress: desc]
+    limit: 30
+  }
+
+  query: cross_region_vs_same_region_split {
+    label: "Cross-Region vs. Same-Region Traffic Split by Bucket Location"
+    description: "[FinOps] Summarizes bucket counts, egress, and ingress split by same-region vs. cross-region traffic for each bucket location over the last 30 days."
+    dimensions: [bucket_region_activity.bucket_location, bucket_region_activity.is_cross_region]
+    measures: [bucket_region_activity.total_buckets, bucket_region_activity.total_data_egress, bucket_region_activity.total_data_ingress]
+    filters: [bucket_region_activity.snapshot_start_date: "30 days"]
+    sorts: [bucket_region_activity.total_data_egress: desc]
+    limit: 50
+  }
+
+  query: pop_cross_region_egress_shift {
+    label: "Period-over-Period Cross-Region Egress Shift (14d vs Prior 14d)"
+    description: "[FinOps] Tracks changes in cross-region data egress over the last 14 days vs. the prior 14 days using analysis_date_filter to detect new network egress spikes."
+    dimensions: [bucket_region_activity.bucket_name, bucket_region_activity.bucket_location, bucket_region_activity.request_location]
+    measures: [bucket_region_activity.total_data_egress_current, bucket_region_activity.total_data_egress_previous, bucket_region_activity.total_data_egress_pop_change]
+    filters: [bucket_region_activity.analysis_date_filter: "14 days", bucket_region_activity.is_cross_region: "Yes"]
+    sorts: [bucket_region_activity.total_data_egress_current: desc]
+    limit: 25
+  }
 }

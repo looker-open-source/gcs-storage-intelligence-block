@@ -2,7 +2,7 @@
 # Owner: Google Cloud Storage
 # Contact Method: insights-customer-support@google.com
 # Created Date: March 24, 2025
-# Modified Date: Nov 4, 2026
+# Modified Date: Dec 17, 2026
 # Purpose: Contains information about the Google Cloud Storage Regions catalog.
 # --------------------------------------------------------------------------
 view: regions_information {
@@ -19,7 +19,7 @@ view: regions_information {
         UNION ALL SELECT 'asia-northeast3', 'Region', 'South Korea', 'Asia Pacific', '26.228877, 122.920555', 37.552242, 126.994724, '37.552242, 126.994724'
         UNION ALL SELECT 'asia-southeast1', 'Region', 'Singapore', 'Asia Pacific', '26.228877, 122.920555', 1.340198, 103.709014, '1.340198, 103.709014'
         UNION ALL SELECT 'asia1', 'Dual-Region', 'Japan', 'Asia Pacific', '26.228877, 122.920555', 35.201581, 137.563135, '35.201581, 137.563135'
-        UNION ALL SELECT 'au', 'Multi-Region', 'Australia', 'Asia Pacific', '26.228877, 122.920555', -25.2744, 133.7751, '-25.2744, 133.7751'
+        UNION ALL SELECT 'au', 'Multi-Region', 'Australia', 'Australia', '-35.871433, 148.163385', -25.2744, 133.7751, '-25.2744, 133.7751'
         UNION ALL SELECT 'australia-southeast1, australia-southeast2', 'Dual-Region', 'Australia', 'Australia', '-35.871433, 148.163385', -35.871433, 148.163385, '-35.871433, 148.163385'
         UNION ALL SELECT 'australia-southeast1', 'Region', 'Australia', 'Australia', '-35.871433, 148.163385', -33.864912, 151.207943, '-33.864912, 151.207943'
         UNION ALL SELECT 'australia-southeast2', 'Region', 'Australia', 'Australia', '-35.871433, 148.163385', -37.797206, 144.963901, '-37.797206, 144.963901'
@@ -77,6 +77,7 @@ view: regions_information {
         UNION ALL SELECT 'asia-south2', 'Region', 'India', 'Asia Pacific', '23.908849, 74.909677', 28.714557, 77.098665, '28.714557, 77.098665'
         UNION ALL SELECT 'asia-south1, asia-south2', 'Dual-Region', 'India', 'Asia Pacific', '23.908849, 74.909677', 23.90885, 74.909678, '23.90885, 74.909678'
         UNION ALL SELECT 'asia-southeast2', 'Region', 'Indonesia', 'Asia Pacific', '-6.187399, 106.822633', -6.187399, 106.822633, '-6.187399, 106.822633'
+        UNION ALL SELECT 'asia-southeast3', 'Region', 'Thailand', 'Asia Pacific', '26.228877, 122.920555', 13.7563, 100.5018, '13.7563, 100.5018'
         UNION ALL SELECT 'me-central1', 'Region', 'Qatar', 'Middle East', '28.138307, 45.697549', 25.295093, 51.531892, '25.295093, 51.531892'
         UNION ALL SELECT 'me-central2', 'Region', 'Saudi Arabia', 'Middle East', '28.138307, 45.697549', 26.421517, 50.087281, '26.421517, 50.087281'
         UNION ALL SELECT 'me-west1', 'Region', 'Israel', 'Middle East', '28.138307, 45.697549', 32.088196, 34.780762, '32.088196, 34.780762'
@@ -129,7 +130,7 @@ view: regions_information {
         UNION ALL SELECT 'southamerica-east1', 'Region', 'Brazil', 'South America', '-29.013786, -58.159799', -23.532524, -46.788355, '-23.532524, -46.788355'
         UNION ALL SELECT 'southamerica-west1', 'Region', 'Chile', 'South America', '-29.013786, -58.159799', -33.440271, -70.671093, '-33.440271, -70.671093'
         UNION ALL SELECT 'us-central2', 'Region', 'United States', 'North America', '39.490678, -99.266138', 37.0902, -95.7129, '37.0902, -95.7129'
-        UNION ALL SELECT 'northamerica-south1', 'Region', 'Mexico', 'North America', '39.490678, -99.266138', 19.4326, -99.1332, '19.4326, -99.1332'
+        UNION ALL SELECT 'northamerica-south1', 'Region', 'Mexico', 'North America', '39.490678, -99.266138', 20.5888, -100.3899, '20.5888, -100.3899'
         UNION ALL SELECT 'us-east7', 'Region', 'United States', 'North America', '39.490678, -99.266138', 33.83, -81.16, '33.83, -81.16'
         UNION ALL SELECT 'us-central1-a', 'Zone', 'United States', 'North America', '39.490678, -99.266138', 41.264954, -95.860417, '41.264954, -95.860417'
         UNION ALL SELECT 'us-central1-b', 'Zone', 'United States', 'North America', '39.490678, -99.266138', 41.264954, -95.860417, '41.264954, -95.860417'
@@ -156,6 +157,7 @@ view: regions_information {
   # --------------------------------------------------------------------------------------------------------
 
   dimension: location {
+    hidden: yes
     label: "Location"
     primary_key: yes
     type: string
@@ -181,7 +183,7 @@ view: regions_information {
     hidden: yes
     type: string
     sql: ${TABLE}.countries ;;
-    map_layer_name: single_countries
+    map_layer_name: countries
     description: "The country or countries comprising the geographic scope of the region"
   }
 
@@ -206,12 +208,14 @@ view: regions_information {
   }
 
   dimension: geographic_area_coordinates {
+    hidden: yes
     type: string
     sql: ${TABLE}.geographic_area_coordinates ;;
     description: "This field represents the cartesian coordinate pair associated with the Geographic Area."
   }
 
   dimension: geographical_value {
+    hidden: yes
     label_from_parameter: map_selection
     sql:
       {% if map_selection._parameter_value == "countries_map" %}
@@ -219,11 +223,11 @@ view: regions_information {
       {% elsif map_selection._parameter_value == "region_map" %}
         ${region}
       {% endif %};;
-    map_layer_name: geographical_value
-    description: "This field allows users to toggle between displaying values as regions or countries, both of which are map layer-associated. Selection is controlled by a corresponding parameter (Map Selection)."
+    description: "This field allows users to toggle between displaying values as regions or countries. Selection is controlled by a corresponding parameter (Map Selection)."
   }
 
   dimension: latitude {
+    hidden: yes
     label: "Latitude"
     type: number
     sql: ${TABLE}.latitude ;;
@@ -231,6 +235,7 @@ view: regions_information {
   }
 
   dimension: location_coordinates {
+    hidden: yes
     label: "Location coordinates"
     type: string
     sql: ${TABLE}.location_coordinates ;;
@@ -245,6 +250,7 @@ view: regions_information {
   }
 
   dimension: longitude {
+    hidden: yes
     label: "Longitude"
     type: number
     sql: ${TABLE}.longitude ;;
@@ -266,14 +272,15 @@ view: regions_information {
   }
 
   dimension: region {
+    hidden: yes
     label: "Region"
     type: string
     sql: ${TABLE}.location ;;
-    map_layer_name: region_coordinates
-    description: "This field represents the region or multi-region name within Google Cloud Storage (GCS). This dimension is needed as it is associated with a map layer."
+    description: "This field represents the region or multi-region name within Google Cloud Storage (GCS). Use the coordinates dimension for point-based map plotting."
   }
 
   dimension: selected_country {
+    hidden: yes
     label: "Selected country"
     type: string
     sql:
@@ -291,6 +298,7 @@ view: regions_information {
   # --------------------------------------------------------------------------------------------------------
 
   measure: count {
+    value_format_name: decimal_0
     label: "Total regions"
     type: count
     drill_fields: [detail*]
@@ -302,6 +310,7 @@ view: regions_information {
   # --------------------------------------------------------------------------------------------------------
 
   parameter: country_options {
+    hidden: yes
     label: "Country options"
     type: string
     description: "Predefined values representing all single countries within the Google Cloud Storage (GCS) Regions catalog."
@@ -443,6 +452,11 @@ view: regions_information {
     }
 
     allowed_value: {
+      label: "Thailand"
+      value: "Thailand"
+    }
+
+    allowed_value: {
       label: "United Kingdom"
       value: "United Kingdom"
     }
@@ -454,6 +468,7 @@ view: regions_information {
   }
 
   parameter: map_selection {
+    hidden: yes
     label: "Map selection"
     type: unquoted
 
@@ -479,13 +494,9 @@ view: regions_information {
   set: detail {
     fields: [
       location,
-      geographic_area,
-      geographic_area_coordinates,
       location_type,
-      countries,
-      latitude,
-      longitude,
-      location_coordinates
+      geographic_area,
+      countries_union
     ]
   }
 }

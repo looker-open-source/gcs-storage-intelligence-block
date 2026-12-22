@@ -2,7 +2,7 @@
 # Owner: Google Cloud Storage
 # Contact Method: insights-customer-support@google.com
 # Created Date: Feb 12, 2026
-# Modified Date: Nov 4, 2026
+# Modified Date: Dec 2, 2026
 # Purpose: Contains information about the Bucket Activity View Table inside the Storage Intelligence linked Dataset. This view specifically is related to the top object prefixes that experienced the highest volume of requests in bytes.
 # -------------------------------------------------------------------------------------
 view: bucket_activity__top_prefixes_request_bytes {
@@ -16,7 +16,7 @@ view: bucket_activity__top_prefixes_request_bytes {
     hidden: yes
     primary_key: yes
     type: string
-    sql: CONCAT(${bucket_activity.primary_key}, '_', ${TABLE}.prefix) ;;
+    sql: CONCAT(COALESCE(${bucket_activity.primary_key}, ''), '_', COALESCE(${TABLE}.prefix, '')) ;;
     description: "A composite primary key uniquely identifying each top prefix request bytes record per bucket activity window."
   }
 
@@ -43,7 +43,41 @@ view: bucket_activity__top_prefixes_request_bytes {
         CAST(${TABLE}.count AS FLOAT64)
       {% endif %};;
     html:
-      <span>{{ count_aid._value }}</span>;;
+      {% if value == nil %}
+        <span>-</span>
+      {% else %}
+        {% assign u = throughput_size_unit._parameter_value %}
+        {% if u == "PiB" %}
+          {% assign b = value | times: 1125899906842624.0 %}
+        {% elsif u == "TiB" %}
+          {% assign b = value | times: 1099511627776.0 %}
+        {% elsif u == "GiB" %}
+          {% assign b = value | times: 1073741824.0 %}
+        {% elsif u == "MiB" %}
+          {% assign b = value | times: 1048576.0 %}
+        {% elsif u == "KiB" %}
+          {% assign b = value | times: 1024.0 %}
+        {% else %}
+          {% assign b = value | times: 1.0 %}
+        {% endif %}
+        {% assign abs_b = b | abs %}
+        {% if abs_b >= 1152921504606846976.0 %}
+          <span>{{ b | divided_by: 1152921504606846976.0 | round: 2 }} EiB</span>
+        {% elsif abs_b >= 1125899906842624.0 %}
+          <span>{{ b | divided_by: 1125899906842624.0 | round: 2 }} PiB</span>
+        {% elsif abs_b >= 1099511627776.0 %}
+          <span>{{ b | divided_by: 1099511627776.0 | round: 2 }} TiB</span>
+        {% elsif abs_b >= 1073741824.0 %}
+          <span>{{ b | divided_by: 1073741824.0 | round: 2 }} GiB</span>
+        {% elsif abs_b >= 1048576.0 %}
+          <span>{{ b | divided_by: 1048576.0 | round: 2 }} MiB</span>
+        {% elsif abs_b >= 1024.0 %}
+          <span>{{ b | divided_by: 1024.0 | round: 2 }} KiB</span>
+        {% else %}
+          <span>{{ b | round: 0 }} B</span>
+        {% endif %}
+      {% endif %}
+    ;;
     hidden: yes
     description: "The total volume of data uploaded (request bytes) to this specific prefix during the hour, displayed in the selected unit."
   }
@@ -52,28 +86,21 @@ view: bucket_activity__top_prefixes_request_bytes {
     label: "Top object prefix"
     type: string
     sql: ${TABLE}.prefix ;;
+    link: {
+      label: "Open Prefix in Google Cloud Console"
+      url: "{% if bucket_activity.bucket_name._in_query and bucket_activity.bucket_name._value != blank and value != '-' and value != blank %}https://console.cloud.google.com/storage/browser/{{ bucket_activity.bucket_name._value | encode_uri }}/{{ value | encode_uri | replace: '%2F', '/' }}{% if project_attributes.project_id._in_query and project_attributes.project_id._value != blank %}?project={{ project_attributes.project_id._value | url_encode }}{% endif %}{% endif %}"
+      icon_url: "https://www.gstatic.com/images/branding/product/1x/google_cloud_48dp.png"
+    }
+    link: {
+      label: "Inspect Prefix Requests in Object Events Explore"
+      url: "{% if bucket_activity.bucket_name._in_query and bucket_activity.bucket_name._value != blank and value != '-' and value != blank %}{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}/explore/{{ _model._name }}/object_events?fields=object_events.request_completion_time,object_events.bucket_name,object_events.object_name,object_events.request_operation,object_events.response_status,object_events.request_bytes,object_events.request_processing_time&f[object_events.bucket_name]={{ bucket_activity.bucket_name._value | url_encode }}&f[object_events.object_name]={{ value | url_encode }}%25&sorts=object_events.request_completion_time+desc&limit=100&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis{% endif %}"
+    }
     description: "The object key prefix (folder path) associated with the request volume. Represents the directory structure where requests occurred."
   }
 
   # --------------------------------------------------------------------------------------------------------
   # ---------------------------- Aid Dimensions -------------------------------
   # --------------------------------------------------------------------------------------------------------
-
-  dimension: count_aid {
-    label: "Data ingress (aid)"
-    hidden: yes
-    type: string
-    sql:
-      CASE
-        WHEN CAST(${TABLE}.count AS FLOAT64) >= POW(1024,5) THEN CONCAT(ROUND(CAST(${TABLE}.count AS FLOAT64) / POW(1024, 5), 2), " PiB")
-        WHEN CAST(${TABLE}.count AS FLOAT64) >= POW(1024,4) THEN CONCAT(ROUND(CAST(${TABLE}.count AS FLOAT64) / POW(1024, 4), 2), " TiB")
-        WHEN CAST(${TABLE}.count AS FLOAT64) >= POW(1024,3) THEN CONCAT(ROUND(CAST(${TABLE}.count AS FLOAT64) / POW(1024, 3), 2), " GiB")
-        WHEN CAST(${TABLE}.count AS FLOAT64) >= POW(1024,2) THEN CONCAT(ROUND(CAST(${TABLE}.count AS FLOAT64) / POW(1024, 2), 0), " MiB")
-        WHEN CAST(${TABLE}.count AS FLOAT64) >= 1024 THEN CONCAT(ROUND(CAST(${TABLE}.count AS FLOAT64) / 1024, 0), " KiB")
-        ELSE CONCAT(CAST(${TABLE}.count AS FLOAT64), " B")
-      END;;
-    description: "This hidden dimension supports the Hourly-based data ingress dimension by providing the throughput's size in the most appropriate unit. The value is displayed through an html parameter."
-  }
 
   # --------------------------------------------------------------------------------------------------------
   # ---------------------------- Measures -------------------------------
@@ -99,38 +126,54 @@ view: bucket_activity__top_prefixes_request_bytes {
         CAST(${TABLE}.count AS FLOAT64)
       {% endif %};;
     html:
-      <span>{{ total_data_ingress_aid._value }}</span> ;;
+      {% if value == nil %}
+        <span>-</span>
+      {% else %}
+        {% assign u = throughput_size_unit._parameter_value %}
+        {% if u == "PiB" %}
+          {% assign b = value | times: 1125899906842624.0 %}
+        {% elsif u == "TiB" %}
+          {% assign b = value | times: 1099511627776.0 %}
+        {% elsif u == "GiB" %}
+          {% assign b = value | times: 1073741824.0 %}
+        {% elsif u == "MiB" %}
+          {% assign b = value | times: 1048576.0 %}
+        {% elsif u == "KiB" %}
+          {% assign b = value | times: 1024.0 %}
+        {% else %}
+          {% assign b = value | times: 1.0 %}
+        {% endif %}
+        {% assign abs_b = b | abs %}
+        {% if abs_b >= 1152921504606846976.0 %}
+          <span>{{ b | divided_by: 1152921504606846976.0 | round: 2 }} EiB</span>
+        {% elsif abs_b >= 1125899906842624.0 %}
+          <span>{{ b | divided_by: 1125899906842624.0 | round: 2 }} PiB</span>
+        {% elsif abs_b >= 1099511627776.0 %}
+          <span>{{ b | divided_by: 1099511627776.0 | round: 2 }} TiB</span>
+        {% elsif abs_b >= 1073741824.0 %}
+          <span>{{ b | divided_by: 1073741824.0 | round: 2 }} GiB</span>
+        {% elsif abs_b >= 1048576.0 %}
+          <span>{{ b | divided_by: 1048576.0 | round: 2 }} MiB</span>
+        {% elsif abs_b >= 1024.0 %}
+          <span>{{ b | divided_by: 1024.0 | round: 2 }} KiB</span>
+        {% else %}
+          <span>{{ b | round: 0 }} B</span>
+        {% endif %}
+      {% endif %}
+    ;;
     description: "The total volume of data uploaded (Ingress) to the identified object prefixes. The value is dynamically scaled to the unit selected in the 'Throughput Size Unit' parameter."
   }
-
 
   # --------------------------------------------------------------------------------------------------------
   # ---------------------------- Aid Measures -------------------------------
   # --------------------------------------------------------------------------------------------------------
-
-  measure: total_data_ingress_aid {
-    group_label: "Data transfer"
-    label: "Total data ingress (aid)"
-    hidden: yes
-    type: string
-    sql:
-      CASE
-        WHEN SUM(CAST(${TABLE}.count AS FLOAT64)) >= POW(1024, 6) THEN CONCAT(ROUND(SUM(CAST(${TABLE}.count AS FLOAT64)) / POW(1024, 6), 2), " EiB")
-        WHEN SUM(CAST(${TABLE}.count AS FLOAT64)) >= POW(1024, 5) THEN CONCAT(ROUND(SUM(CAST(${TABLE}.count AS FLOAT64)) / POW(1024, 5), 2), " PiB")
-        WHEN SUM(CAST(${TABLE}.count AS FLOAT64)) >= POW(1024, 4) THEN CONCAT(ROUND(SUM(CAST(${TABLE}.count AS FLOAT64)) / POW(1024, 4), 2), " TiB")
-        WHEN SUM(CAST(${TABLE}.count AS FLOAT64)) >= POW(1024, 3) THEN CONCAT(ROUND(SUM(CAST(${TABLE}.count AS FLOAT64)) / POW(1024, 3), 2), " GiB")
-        WHEN SUM(CAST(${TABLE}.count AS FLOAT64)) >= POW(1024, 2) THEN CONCAT(ROUND(SUM(CAST(${TABLE}.count AS FLOAT64)) / POW(1024, 2), 0), " MiB")
-        WHEN SUM(CAST(${TABLE}.count AS FLOAT64)) >= 1024 THEN CONCAT(ROUND(SUM(CAST(${TABLE}.count AS FLOAT64)) / 1024, 0), " KiB")
-        ELSE CONCAT(SUM(CAST(${TABLE}.count AS FLOAT64)), " B")
-      END;;
-    description: "A helper measure that automatically scales and formats the total ingress data volume into the most appropriate human-readable unit (e.g., GiB, TiB) for display purposes."
-  }
 
   # --------------------------------------------------------------------------------------------------------
   # ---------------------------- Parameters -------------------------------
   # --------------------------------------------------------------------------------------------------------
 
   parameter: throughput_size_unit {
+    hidden: yes
     type: unquoted
     label: "Throughput size unit"
 
@@ -167,4 +210,18 @@ view: bucket_activity__top_prefixes_request_bytes {
     default_value: "GiB"
     description: "This parameter allows users to select the desired byte unit for the throughput storage size visualizations and file downloads (CSV, Sheets). The default value is GiB."
   }
+
+  # --------------------------------------------------------------------------------------------------------
+  # ---------------------------- Sets (Drill Fields) ------------------------
+  # --------------------------------------------------------------------------------------------------------
+
+  set: detail {
+    fields: [
+      bucket_activity.bucket_name,
+      prefix,
+      total_ingress_data
+    ]
+  }
+
+  drill_fields: [detail*]
 }

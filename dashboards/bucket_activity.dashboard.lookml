@@ -541,8 +541,6 @@
         tickDensityCustom: 5, type: linear}]
     x_axis_zoom: true
     y_axis_zoom: true
-    series_colors:
-      bucket_activity.selected_measure: "#880E4F"
     trend_lines: [{color: "#C2185B", label_position: right, order: 3, period: 7, regression_type: polynomial,
         series_index: 1, show_label: false}]
     defaults_version: 1
@@ -1296,14 +1294,6 @@
     truncate_header: false
     minimum_column_width: 75
     series_cell_visualizations:
-      bucket_activity__top_prefixes_highest_operations.total_operations:
-        is_active: true
-        palette:
-          palette_id: 3e7f3983-18a5-a591-f3d3-79aa1604a7fa
-          collection_id: f0b1d291-b612-4b2e-80d3-f2a5e41eafce
-          custom_colors:
-          - "#C5CAE9"
-          - "#3F51B5"
       bucket_activity__top_prefixes_response_bytes.total_egress_data:
         is_active: true
         palette:
@@ -1465,65 +1455,86 @@
     width: 72
     height: 12
     tab_name: ''
-  - type: button
-    name: button_373
-    rich_content_json: '{"text":"Previous","description":"","newTab":false,"alignment":"center","size":"large","style":"OUTLINED","color":"#80868B","href":"/dashboards/gcs_storage_intelligence::context_catalog"}'
+  - title: Previous Dashboard
+    name: Previous Dashboard
+    model: gcs_storage_intelligence
+    explore: dashboard_navigation
+    type: single_value
+    fields: [dashboard_navigation.previous_button]
+    filters:
+      dashboard_navigation.active_dashboard: bucketactivity
+    limit: 1
+    custom_color_enabled: true
+    show_single_value_title: false
+    show_comparison: false
+    smart_single_value_size: false
+    enable_conditional_formatting: false
+    defaults_version: 1
+    title_hidden: true
+    aria_description: Previous Dashboard preserving applicable active dashboard filters.
+    listen:
+      1 - Snapshot start date: dashboard_navigation.date_range_filter
+      2 - Project name: dashboard_navigation.project_name_filter
+      3 - Bucket name: dashboard_navigation.bucket_name_filter
+      4 - Location: dashboard_navigation.location_filter
+      5 - Throughput size unit: dashboard_navigation.throughput_size_unit_param
     row: 272
     col: 0
     width: 9
     height: 4
     tab_name: ''
-  - type: button
-    name: button_374
-    rich_content_json: '{"text":"Next","description":"","newTab":false,"alignment":"center","size":"large","style":"OUTLINED","color":"#80868B","href":"/dashboards/gcs_storage_intelligence::project_activity"}'
+  - title: Next Dashboard
+    name: Next Dashboard
+    model: gcs_storage_intelligence
+    explore: dashboard_navigation
+    type: single_value
+    fields: [dashboard_navigation.next_button]
+    filters:
+      dashboard_navigation.active_dashboard: bucketactivity
+    limit: 1
+    custom_color_enabled: true
+    show_single_value_title: false
+    show_comparison: false
+    smart_single_value_size: false
+    enable_conditional_formatting: false
+    defaults_version: 1
+    title_hidden: true
+    aria_description: Next Dashboard preserving applicable active dashboard filters.
+    listen:
+      1 - Snapshot start date: dashboard_navigation.date_range_filter
+      2 - Project name: dashboard_navigation.project_name_filter
+      3 - Bucket name: dashboard_navigation.bucket_name_filter
+      4 - Location: dashboard_navigation.location_filter
+      5 - Throughput size unit: dashboard_navigation.throughput_size_unit_param
     row: 272
     col: 63
     width: 9
     height: 4
     tab_name: ''
-  - name: " (2)"
-    type: text
-    title_text: ''
-    subtitle_text: ''
-    body_text: "<div style=\"\n    font-family: 'Google Sans', Roboto, Arial, sans-serif;\
-      \ \n    background-color: #ffffff; \n    border: 1px solid #dadce0; \n    border-radius:\
-      \ 8px; \n    box-shadow: 0 1px 2px 0 rgba(60,64,67,0.3), 0 1px 3px 1px rgba(60,64,67,0.15);\n\
-      \    margin-bottom: 20px;\n    overflow: hidden;\n\">\n\n  <nav style=\"\n \
-      \     font-size: 18px;       font-weight: 500;\n      display: flex; \n    \
-      \  justify-content: center; \n      align-items: center;\n      border-bottom:\
-      \ 1px solid #f1f3f4;\n      background-color: #fff;\n  \">\n    <a style=\"\n\
-      \        padding: 18px 24px; \n        text-decoration: none; \n        color:\
-      \ #5f6368; \n        font-weight: 500; \n        border-bottom: 3px solid transparent;\
-      \ \n        transition: background 0.2s;\n    \" href=\"/dashboards/gcs_storage_intelligence::general_analysis\"\
-      >General Analysis</a>\n    \n    <a style=\"\n        padding: 18px 24px; \n\
-      \        text-decoration: none; \n        color: #5f6368; \n        font-weight:\
-      \ 500;\n        border-bottom: 3px solid transparent; \n        transition:\
-      \ background 0.2s;\n    \" href=\"/dashboards/gcs_storage_intelligence::cost_management\"\
-      >Cost Management</a>\n    \n    <a style=\"\n        padding: 18px 24px; \n\
-      \        text-decoration: none; \n        color: #5f6368; \n        font-weight:\
-      \ 500;\n        border-bottom: 3px solid transparent; \n        transition:\
-      \ background 0.2s;\n    \" href=\"/dashboards/gcs_storage_intelligence::security_and_compliance\"\
-      >Security & Compliance</a>\n    \n    <a style=\"\n        padding: 18px 24px;\
-      \ \n        text-decoration: none; \n        color: #5f6368; \n        font-weight:\
-      \ 500;\n        border-bottom: 3px solid transparent; \n        transition:\
-      \ background 0.2s;\n    \" href=\"/dashboards/gcs_storage_intelligence::context_catalog\"\
-      >Context Catalog</a>\n  </nav>\n\n  <nav style=\"\n      font-size: 16px;  \
-      \     display: flex; \n      justify-content: center; \n      align-items: center;\n\
-      \      gap: 16px; \n      padding: 16px 0;\n      background-color: #fff;\n\
-      \  \">\n    \n    <a style=\"\n        padding: 8px 20px; \n        text-decoration:\
-      \ none; \n        color: #1967d2; \n        background-color: #e8f0fe; \n  \
-      \      font-weight: 700; \n        border-radius: 24px;\n        letter-spacing:\
-      \ 0.2px;\n    \" href=\"#\">Bucket Activity</a>\n    \n    <a style=\"\n   \
-      \     padding: 8px 20px; \n        text-decoration: none; \n        color: #5f6368;\
-      \ \n        font-weight: 500; \n        border-radius: 24px;\n    \" href=\"\
-      /dashboards/gcs_storage_intelligence::project_activity\">Project Activity</a>\n\
-      \    \n    <a style=\"\n        padding: 8px 20px; \n        text-decoration:\
-      \ none; \n        color: #5f6368; \n        font-weight: 500; \n        border-radius:\
-      \ 24px;\n    \" href=\"/dashboards/gcs_storage_intelligence::object_events\"\
-      >Object Events</a>\n    \n    <a style=\"\n        padding: 8px 20px; \n   \
-      \     text-decoration: none; \n        color: #5f6368; \n        font-weight:\
-      \ 500; \n        border-radius: 24px;\n    \" href=\"/dashboards/gcs_storage_intelligence::bucket_region_activity\"\
-      >Bucket Region Activity</a>\n  </nav>\n\n</div>"
+  - title: Dashboard Navigation
+    name: Dashboard Navigation
+    model: gcs_storage_intelligence
+    explore: dashboard_navigation
+    type: single_value
+    fields: [dashboard_navigation.navigation_bar]
+    filters:
+      dashboard_navigation.active_dashboard: bucketactivity
+    limit: 1
+    custom_color_enabled: true
+    show_single_value_title: false
+    show_comparison: false
+    smart_single_value_size: false
+    enable_conditional_formatting: false
+    defaults_version: 1
+    title_hidden: true
+    aria_description: Cross-dashboard navigation bar preserving applicable active
+      dashboard filters across GCS Storage Intelligence dashboards.
+    listen:
+      1 - Snapshot start date: dashboard_navigation.date_range_filter
+      2 - Project name: dashboard_navigation.project_name_filter
+      3 - Bucket name: dashboard_navigation.bucket_name_filter
+      4 - Location: dashboard_navigation.location_filter
+      5 - Throughput size unit: dashboard_navigation.throughput_size_unit_param
     row: 0
     col: 0
     width: 72

@@ -2,7 +2,7 @@
 # Owner: Google Cloud Storage
 # Contact Method: insights-customer-support@google.com
 # Created Date: Feb 12, 2026
-# Modified Date: Nov 4, 2026
+# Modified Date: Dec 2, 2026
 # Purpose: Contains information about the Bucket Activity View Table inside the Storage Intelligence linked Dataset. This view specifically is related to the top object prefixes that experienced the highest volume of operations during the hourly capture period.
 # -------------------------------------------------------------------------------------
 view: bucket_activity__top_prefixes_highest_operations {
@@ -16,7 +16,7 @@ view: bucket_activity__top_prefixes_highest_operations {
     hidden: yes
     primary_key: yes
     type: string
-    sql: CONCAT(${bucket_activity.primary_key}, '_', ${TABLE}.prefix) ;;
+    sql: CONCAT(COALESCE(${bucket_activity.primary_key}, ''), '_', COALESCE(${TABLE}.prefix, '')) ;;
     description: "A composite primary key uniquely identifying each top prefix operations record per bucket activity window."
   }
 
@@ -36,6 +36,15 @@ view: bucket_activity__top_prefixes_highest_operations {
     label: "Top object prefix"
     type: string
     sql: ${TABLE}.prefix ;;
+    link: {
+      label: "Open Prefix in Google Cloud Console"
+      url: "{% if bucket_activity.bucket_name._in_query and bucket_activity.bucket_name._value != blank and value != '-' and value != blank %}https://console.cloud.google.com/storage/browser/{{ bucket_activity.bucket_name._value | encode_uri }}/{{ value | encode_uri | replace: '%2F', '/' }}{% if project_attributes.project_id._in_query and project_attributes.project_id._value != blank %}?project={{ project_attributes.project_id._value | url_encode }}{% endif %}{% endif %}"
+      icon_url: "https://www.gstatic.com/images/branding/product/1x/google_cloud_48dp.png"
+    }
+    link: {
+      label: "Inspect Prefix Requests in Object Events Explore"
+      url: "{% if bucket_activity.bucket_name._in_query and bucket_activity.bucket_name._value != blank and value != '-' and value != blank %}{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}/explore/{{ _model._name }}/object_events?fields=object_events.request_completion_time,object_events.bucket_name,object_events.object_name,object_events.request_operation,object_events.response_status,object_events.error_reason,object_events.request_processing_time&f[object_events.bucket_name]={{ bucket_activity.bucket_name._value | url_encode }}&f[object_events.object_name]={{ value | url_encode }}%25&sorts=object_events.request_completion_time+desc&limit=100&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis{% endif %}"
+    }
     description: "The object key prefix (folder path) associated with the operations count. Represents the directory structure where operations occurred."
   }
 
@@ -44,6 +53,7 @@ view: bucket_activity__top_prefixes_highest_operations {
   # --------------------------------------------------------------------------------------------------------
 
   measure: total_operations {
+    value_format_name: decimal_0
     group_label: "Operations"
     label: "Total volume of operations"
     type: sum
@@ -51,4 +61,18 @@ view: bucket_activity__top_prefixes_highest_operations {
     description: "The total number of operations recorded for the specific object prefixes identified as hotspots."
   }
 
+
+  # --------------------------------------------------------------------------------------------------------
+  # ---------------------------- Sets (Drill Fields) ------------------------
+  # --------------------------------------------------------------------------------------------------------
+
+  set: detail {
+    fields: [
+      bucket_activity.bucket_name,
+      prefix,
+      total_operations
+    ]
+  }
+
+  drill_fields: [detail*]
 }

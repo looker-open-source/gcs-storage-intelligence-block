@@ -52,7 +52,7 @@ view: object_contexts_catalog__filtered_contexts {
     hidden: yes
     primary_key: yes
     type: string
-    sql: CONCAT(${TABLE}.project, '_', ${TABLE}.bucket_name) ;;
+    sql: CONCAT(COALESCE(CAST(${TABLE}.project AS STRING), ''), '_', COALESCE(${TABLE}.bucket_name, '')) ;;
     description: "A composite primary key uniquely identifying each bucket-level filtered context aggregation."
   }
 
@@ -87,9 +87,11 @@ view: object_contexts_catalog__filtered_contexts {
   # --------------------------------------------------------------------------------------------------------
 
   measure: total_filtered_objects {
+    hidden: yes
     label: "Total objects with contexts"
     type: number
     sql: COALESCE(SUM(${object_count_dim}), 0) ;;
+    drill_fields: [bucket_attributes.context_coverage_drill*]
     description: "Safely sums the filtered object counts, gracefully falling back to zero if a bucket has no matching contexts."
   }
 }
