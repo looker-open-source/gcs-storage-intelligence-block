@@ -17,7 +17,7 @@ This Looker Block integrates directly with your **Google Cloud Storage Intellige
 2. [Quick Start &amp; Installation](#2-quick-start--installation)
 3. [Dashboards, Explores &amp; Interactive Features (v3.0.0)](#3-dashboards-explores--interactive-features-v300)
 4. [Architecture, Caching &amp; BigQuery Cost Control](#4-architecture-caching--bigquery-cost-control)
-5. [Customizing Without Breaking Upgrades &amp; Running Built-in Tests](#5-customizing-without-breaking-upgrades--running-built-in-tests)
+5. [Customizing Without Breaking Upgrades](#5-customizing-without-breaking-upgrades)
 6. [Troubleshooting &amp; FAQ](#6-troubleshooting--faq)
 7. [BigQuery Schema Reference (12 Views + Regions CTE)](#7-bigquery-schema-reference-12-views--regions-cte)
 8. [v3.0.0 Highlights &amp; Support](#8-v300-highlights--support)
@@ -115,7 +115,7 @@ The **Bucket Region Activity** and **Context Catalog** dashboards use the **Sank
 
 ### 3.2 Key Interactive Capabilities in `v3.0.0`
 
-- **Filter-Preserving Cross-Dashboard Navigation (`$0` Unfiltered):** Every dashboard features a unified 2-row Google Material navigation header, bottom **Previous / Next** buttons, and the **Storage Intelligence - Dataset status** banner on *General Analysis*. Clicking any destination preserves applicable filters (`Project`, `Bucket`, `Location`, `Date range`, `Storage class`, `Size unit`) in the same tab, automatically translates `Project name` &harr; `Project ID` when moving to/from *Context Catalog*, and safely strips synthetic `Global` event locations when leaving *Dataset Status*.
+- **Filter-Preserving Cross-Dashboard Navigation:** Every dashboard features a unified 2-row Google Material navigation header, bottom **Previous / Next** buttons, and the **Storage Intelligence - Dataset status** banner on *General Analysis*. Clicking any destination preserves applicable filters (`Project`, `Bucket`, `Location`, `Date range`, `Storage class`, `Size unit`) in the same tab, automatically translates `Project name` &harr; `Project ID` when moving to/from *Context Catalog*, and safely strips synthetic `Global` event locations when leaving *Dataset Status*.
 - **262 Contextual Cross-Explore Drill-Downs &amp; Direct GCS Console Links:** Left-click KPI scorecards, chart bars, or bucket/object names to inspect underlying objects, daily time-series trends, error breakdowns, or open the exact bucket/object directly in Google Cloud Console.
 - **Period-over-Period Analysis (`analysis_date_filter`):** Four Explores (`bucket_activity`, `project_activity`, `object_events`, `bucket_region_activity`) include a dedicated **Period-over-Period** field group:
   1. Add **Period-over-Period &gt; Snapshot start range** (`analysis_date_filter`) as a filter (e.g., `14 days` or `7 days`).
@@ -152,14 +152,14 @@ The **Bucket Region Activity** and **Context Catalog** dashboards use the **Sank
 ### 4.2 90-Day Data Retention &amp; BigQuery Cost Guidance
 - **90-Day Maximum Retention:** Storage Intelligence linked datasets retain up to **90 days** of historical snapshots and activity/event records.
 - **Always Scope High-Volume Activity Queries:** When running ad-hoc Explores on `object_events`, `bucket_activity`, `project_activity`, or `bucket_region_activity`, start with a bounded date filter (`7 days`, `14 days`, or `30 days`) or launch one of the built-in Quick Starts (which include bounded date windows and safe row limits by default).
-- **Zero-Cost Formatting &amp; Navigation:** Dynamic binary storage units (`B` &rarr; `PiB`) are formatted cleanly in Looker Liquid (`html:`) without injecting extra `CASE WHEN` expressions into BigQuery `GROUP BY` clauses, and the navigation bar scans `0 B` whenever `Project name`/`Project ID` are unfiltered.
+- **Lightweight Formatting &amp; Navigation:** Dynamic binary storage units (`B` &rarr; `PiB`) are formatted cleanly in Looker Liquid (`html:`) without injecting extra `CASE WHEN` expressions into BigQuery `GROUP BY` clauses, and the navigation bar uses a lightweight `SELECT 1` query whenever `Project name`/`Project ID` are unfiltered.
 
 ### 4.3 Implementation Details &amp; Project Structure
 - **Dynamic Ephemeral Derived Tables (Non-PDT):**
   - `bucket_attributes_history`: Aggregates daily historical bucket metadata from `bucket_attributes_view`.
   - `bucket_totals_summary` *(hidden)*: Computes per-bucket ingress/egress denominators aligned via `{% condition %}` for `traffic_percentage`.
   - `bucket_history_top_rank_aux` &amp; `object_context_attributes_aux` *(hidden)*: Filter-aware helper CTEs powering ranked historical trends and context-joined object drills.
-  - `dashboard_navigation` *(hidden)*: `$0`-scan `SELECT 1` view powering filter-preserving top bar, `Previous`/`Next`, and `Dataset Status` navigation.
+  - `dashboard_navigation` *(hidden)*: Lightweight `SELECT 1` view powering filter-preserving top bar, `Previous`/`Next`, and `Dataset Status` navigation.
   - `regions_information`, `client_error_status`, `status_values` *(hidden)*: Static reference/unpivoting CTEs for GCP geolocation mapping and HTTP response code breakdowns.
 - **Repository Layout:**
   - `attributes/` — Datagroups, GeoJSON `map_layers`, and custom `value_formats`.
@@ -167,15 +167,14 @@ The **Bucket Region Activity** and **Context Catalog** dashboards use the **Sank
   - `explores/` — 10 visible Explores (with `34` Quick Starts) + 2 hidden utility Explores.
   - `maps/` — Bundled GeoJSON files for optional air-gapped deployments.
   - `models/` — Primary `gcs_storage_intelligence.model.lkml`.
-  - `tests/` — `14` built-in native LookML unit tests (`storage_intelligence_unit_tests.test.lkml`).
   - `views/` — 25 LookML view files covering all 12 BigQuery views, nested arrays, and helper CTEs.
   - `refinements.lkml` — Ready-to-use customer customization template.
 
 ---
 
-## 5. Customizing Without Breaking Upgrades &amp; Running Built-in Tests
+## 5. Customizing Without Breaking Upgrades
 
-### 5.1 Extending With LookML Refinements (`refinements.lkml`)
+### Extending With LookML Refinements (`refinements.lkml`)
 Avoid editing core view files directly so upstream Marketplace upgrades remain conflict-free. Instead, add organization-specific team ownership tags, FinOps cost estimates, or custom SLO flags inside `refinements.lkml` (complete working examples are already templated inside the file):
 
 ```lookml
@@ -196,12 +195,6 @@ view: +bucket_attributes {
   }
 }
 ```
-
-### 5.2 Verifying Your Deployment With Native LookML Data Tests
-This block ships with **14 built-in LookML unit tests** in `tests/storage_intelligence_unit_tests.test.lkml` verifying primary-key uniqueness, zero join fan-out, and BigQuery view connectivity. After configuring `manifest.lkml`:
-1. Open the Looker IDE in **Development Mode**.
-2. Click **Validate LookML** (confirm `0` errors / `0` warnings).
-3. Click **Run Data Tests** to execute all `14` assertions directly against your linked dataset.
 
 ---
 
@@ -646,5 +639,5 @@ This block queries the following **12 official Storage Intelligence BigQuery vie
 
 ## 8. v3.0.0 Highlights &amp; Support
 
-- **Key `v3.0.0` Upgrades:** Zero-PDT architecture (`0` PDTs), pure-Liquid dynamic unit formatting (eliminating SQL `_aid` helper columns and join fan-out), deterministic `SHA256` primary keys across all views, `262` cross-Explore drill-downs + GCS Console links, `$0` filter-preserving cross-dashboard navigation (top bar, `Previous`/`Next`, and `Dataset Status` CTA), curated Explore sidebar (`hidden: yes` auxiliary plumbing), unified **GCS Storage Intelligence** Explore group with `34` persona-tagged Quick Starts, real GCS `refinements.lkml` examples, and `14` built-in LookML unit tests.
+- **Key `v3.0.0` Upgrades:** Zero-PDT architecture (`0` PDTs), pure-Liquid dynamic unit formatting (eliminating SQL `_aid` helper columns and join fan-out), deterministic `SHA256` primary keys across all views, `262` cross-Explore drill-downs + GCS Console links, filter-preserving cross-dashboard navigation (top bar, `Previous`/`Next`, and `Dataset Status` CTA), curated Explore sidebar (`hidden: yes` auxiliary plumbing), unified **GCS Storage Intelligence** Explore group with `34` persona-tagged Quick Starts, bundled lightweight GeoJSON (`maps/regions.geojson`), and ready-to-use `refinements.lkml` examples.
 - **Questions, Issues &amp; Feedback:** Contact **insights-customer-support@google.com** or open an issue on the GitHub repository.
