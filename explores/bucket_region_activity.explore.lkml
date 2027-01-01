@@ -14,6 +14,27 @@ explore: bucket_region_activity {
   persist_with: storage_intelligence_activity_datagroup
   description: "A comprehensive view of regional bucket activity contrasted with total bucket metrics. Use this to analyze performance trends relative to overall storage volume and project-level ownership."
 
+  # Guard against accidental 90-day full-history scans in ad-hoc Explores when no date filter is specified
+  conditionally_filter: {
+    filters: [bucket_region_activity.snapshot_start_date: "14 days"]
+    unless: [
+      bucket_region_activity.analysis_date_filter,
+      bucket_region_activity.snapshot_start_raw,
+      bucket_region_activity.snapshot_start_time,
+      bucket_region_activity.snapshot_start_week,
+      bucket_region_activity.snapshot_start_month,
+      bucket_region_activity.snapshot_start_quarter,
+      bucket_region_activity.snapshot_start_year,
+      bucket_region_activity.snapshot_end_raw,
+      bucket_region_activity.snapshot_end_time,
+      bucket_region_activity.snapshot_end_date,
+      bucket_region_activity.snapshot_end_week,
+      bucket_region_activity.snapshot_end_month,
+      bucket_region_activity.snapshot_end_quarter,
+      bucket_region_activity.snapshot_end_year
+    ]
+  }
+
   # Prune BigQuery partitions to Current + Previous PoP window whenever analysis_date_filter is active
   sql_always_where:
     {% if bucket_region_activity.analysis_date_filter._is_filtered %}

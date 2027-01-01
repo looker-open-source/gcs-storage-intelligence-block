@@ -14,6 +14,27 @@ explore: project_activity {
   persist_with: storage_intelligence_activity_datagroup
   description: "Aggregated project activity metrics enriched with project metadata. Includes all possible error and status dimensions for standardized performance and compliance tracking."
 
+  # Guard against accidental 90-day full-history scans in ad-hoc Explores when no date filter is specified
+  conditionally_filter: {
+    filters: [project_activity.snapshot_start_date: "14 days"]
+    unless: [
+      project_activity.analysis_date_filter,
+      project_activity.snapshot_start_raw,
+      project_activity.snapshot_start_time,
+      project_activity.snapshot_start_week,
+      project_activity.snapshot_start_month,
+      project_activity.snapshot_start_quarter,
+      project_activity.snapshot_start_year,
+      project_activity.snapshot_end_raw,
+      project_activity.snapshot_end_time,
+      project_activity.snapshot_end_date,
+      project_activity.snapshot_end_week,
+      project_activity.snapshot_end_month,
+      project_activity.snapshot_end_quarter,
+      project_activity.snapshot_end_year
+    ]
+  }
+
   # Prune BigQuery partitions to Current + Previous PoP window whenever analysis_date_filter is active
   sql_always_where:
     {% if project_activity.analysis_date_filter._is_filtered %}

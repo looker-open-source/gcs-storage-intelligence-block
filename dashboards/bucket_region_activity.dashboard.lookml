@@ -389,7 +389,7 @@
   - name: 1 - Snapshot Start Time
     title: 1 - Snapshot Start Time
     type: field_filter
-    default_value: ''
+    default_value: 14 days
     allow_multiple_values: true
     required: false
     ui_config:

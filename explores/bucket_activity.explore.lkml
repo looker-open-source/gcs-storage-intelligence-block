@@ -14,6 +14,27 @@ explore: bucket_activity {
   persist_with: storage_intelligence_activity_datagroup
   description: "Comprehensive view of storage bucket performance, including project metadata, top error prefixes (429s), and traffic volume (bytes/operations). Use this to analyze usage patterns and troubleshoot client errors across projects."
 
+  # Guard against accidental 90-day full-history scans in ad-hoc Explores when no date filter is specified
+  conditionally_filter: {
+    filters: [bucket_activity.snapshot_start_date: "14 days"]
+    unless: [
+      bucket_activity.analysis_date_filter,
+      bucket_activity.snapshot_start_raw,
+      bucket_activity.snapshot_start_time,
+      bucket_activity.snapshot_start_week,
+      bucket_activity.snapshot_start_month,
+      bucket_activity.snapshot_start_quarter,
+      bucket_activity.snapshot_start_year,
+      bucket_activity.snapshot_end_raw,
+      bucket_activity.snapshot_end_time,
+      bucket_activity.snapshot_end_date,
+      bucket_activity.snapshot_end_week,
+      bucket_activity.snapshot_end_month,
+      bucket_activity.snapshot_end_quarter,
+      bucket_activity.snapshot_end_year
+    ]
+  }
+
   # Prune BigQuery partitions to Current + Previous PoP window whenever analysis_date_filter is active
   sql_always_where:
     {% if bucket_activity.analysis_date_filter._is_filtered %}
