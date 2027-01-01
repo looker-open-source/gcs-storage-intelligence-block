@@ -12,10 +12,10 @@ view: object_context_attributes_aux {
     sql:
       SELECT
         CONCAT(
-          CAST(c.project AS STRING), '_',
-          c.bucket, '_',
-          c.name, '_',
-          CAST(c.generation AS STRING)
+          COALESCE(CAST(c.project AS STRING), ''), '_',
+          COALESCE(c.bucket, ''), '_',
+          COALESCE(c.name, ''), '_',
+          COALESCE(CAST(c.generation AS STRING), '')
         ) AS primary_key,
         c.bucket AS bucket_name,
         c.name AS object_name,
@@ -215,17 +215,18 @@ view: object_context_attributes_aux {
         <span>-</span>
       {% else %}
         {% assign b = value | times: 1073741824.0 %}
-        {% if b >= 1152921504606846976.0 %}
+        {% assign abs_b = b | abs %}
+        {% if abs_b >= 1152921504606846976.0 %}
           <span>{{ b | divided_by: 1152921504606846976.0 | round: 2 }} EiB</span>
-        {% elsif b >= 1125899906842624.0 %}
+        {% elsif abs_b >= 1125899906842624.0 %}
           <span>{{ b | divided_by: 1125899906842624.0 | round: 2 }} PiB</span>
-        {% elsif b >= 1099511627776.0 %}
+        {% elsif abs_b >= 1099511627776.0 %}
           <span>{{ b | divided_by: 1099511627776.0 | round: 2 }} TiB</span>
-        {% elsif b >= 1073741824.0 %}
+        {% elsif abs_b >= 1073741824.0 %}
           <span>{{ b | divided_by: 1073741824.0 | round: 2 }} GiB</span>
-        {% elsif b >= 1048576.0 %}
+        {% elsif abs_b >= 1048576.0 %}
           <span>{{ b | divided_by: 1048576.0 | round: 2 }} MiB</span>
-        {% elsif b >= 1024.0 %}
+        {% elsif abs_b >= 1024.0 %}
           <span>{{ b | divided_by: 1024.0 | round: 2 }} KiB</span>
         {% else %}
           <span>{{ b | round: 0 }} B</span>

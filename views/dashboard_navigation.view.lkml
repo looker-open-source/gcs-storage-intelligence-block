@@ -3,7 +3,7 @@
 # Contact Method: insights-customer-support@google.com
 # Created Date: Dec 16, 2026
 # Modified Date: Dec 17, 2026
-# Purpose: Zero-cost cross-dashboard navigation bar, Previous/Next buttons, and Dataset Status banner preserving applicable filters across all 9 GCS Storage Intelligence dashboards.
+# Purpose: Lightweight filter-preserving cross-dashboard navigation bar, Previous/Next buttons, and Dataset Status banner across all 9 GCS Storage Intelligence dashboards.
 # --------------------------------------------------------------------------
 
 view: dashboard_navigation {
@@ -50,7 +50,7 @@ view: dashboard_navigation {
   # --------------------------------------------------------------------------------------------------------
 
   dimension: nav_id {
-    description: "Synthetic single-row primary key for the zero-cost dashboard navigation view."
+    description: "Synthetic single-row primary key for the lightweight dashboard navigation view."
     hidden: yes
     primary_key: yes
     type: number

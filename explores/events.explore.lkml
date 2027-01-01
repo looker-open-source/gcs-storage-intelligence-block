@@ -35,7 +35,7 @@ explore: events {
     label: "Daily Ingestion Health Summary by Event Type (Last 30 Days)"
     description: "[Platform Ops] Summarizes daily global snapshot completions (eventCode 2), regional metadata refreshes, and regional activity journal refreshes over the last 30 days."
     dimensions: [events.event_date]
-    measures: [events.total_snapshots, events.total_single_region_metadata_events, events.total_single_region_activity_events, events.total_events]
+    measures: [events.total_global_metadata_events, events.total_single_region_metadata_events, events.total_single_region_activity_events, events.total_events]
     filters: [events.event_date: "30 days"]
     sorts: [events.event_date: desc]
     limit: 30

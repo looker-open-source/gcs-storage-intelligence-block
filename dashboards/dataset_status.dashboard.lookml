@@ -2,7 +2,6 @@
 - dashboard: dataset_status
   title: GCS Storage Intelligence - Dataset Status
   preferred_viewer: dashboards-next
-  style: modern
   description: ''
   preferred_slug: ZVB8FZpW76kTEhHMgZIHKd
   theme_name: ''
@@ -101,14 +100,12 @@
     width: 15
     height: 4
     tab_name: ''
-  - title: Global metadata injection
-    name: Global metadata injection
+  - title: Global metadata ingestion
+    name: Global metadata ingestion
     model: gcs_storage_intelligence
     explore: events
     type: single_value
-    fields: [events.total_events]
-    filters:
-      events.event_code: ''
+    fields: [events.total_global_metadata_events]
     limit: 500
     column_limit: 50
     custom_color_enabled: true
@@ -120,17 +117,18 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    single_value_title: Global metadata injection
+    single_value_title: Global metadata ingestion
     smart_single_value_size: false
     defaults_version: 1
     note_state: collapsed
     note_display: hover
-    note_text: Tracks the frequency of global metadata ingestion events. Monitoring
-      this ensures your dashboard consistently reflects the most up-to-date state
-      of your storage environment.
-    aria_description: A scorecard titled "Global Metadata Injection." It displays
-      a single dynamic number representing the total count of successful metadata
-      ingestion events into the Storage Intelligence system.
+    note_text: Tracks the frequency of global metadata ingestion completion events
+      (eventCode 2) across all metadata views and source locations. Monitoring this
+      ensures your dashboard consistently reflects the most up-to-date state of your
+      storage environment.
+    aria_description: A scorecard titled "Global Metadata Ingestion." It displays
+      a single dynamic number representing the total count of completed global metadata
+      ingestion events (eventCode 2) into the Storage Intelligence system.
     listen:
       Event location: events.general_location
       Event view name: events.general_view_name
@@ -141,14 +139,12 @@
     width: 15
     height: 4
     tab_name: ''
-  - title: Global activity injection
-    name: Global activity injection
+  - title: Regional activity ingestion
+    name: Regional activity ingestion
     model: gcs_storage_intelligence
     explore: events
     type: single_value
     fields: [events.total_single_region_activity_events]
-    filters:
-      events.event_code: ''
     limit: 500
     column_limit: 50
     custom_color_enabled: true
@@ -160,18 +156,18 @@
     enable_conditional_formatting: false
     conditional_formatting_include_totals: false
     conditional_formatting_include_nulls: false
-    single_value_title: Global activity injection
+    single_value_title: Regional activity ingestion
     smart_single_value_size: false
     defaults_version: 1
     hidden_pivots: {}
     note_state: collapsed
     note_display: hover
-    note_text: Tracks the frequency of global activity ingestion events. Monitoring
-      this ensures your dashboard accurately reflects the latest usage and access
-      patterns across your storage environment.
-    aria_description: A scorecard titled "Global Activity Injection." It displays
-      a single dynamic number representing the total count of successful activity
-      log ingestion events into the Storage Intelligence system.
+    note_text: Tracks the frequency of regional activity ingestion events (eventCode
+      3). Monitoring this ensures your dashboard accurately reflects the latest usage
+      and access patterns across your storage environment.
+    aria_description: A scorecard titled "Regional Activity Ingestion." It displays
+      a single dynamic number representing the total count of successful regional
+      activity log ingestion events (eventCode 3) into the Storage Intelligence system.
     listen:
       Event location: events.general_location
       Event view name: events.general_view_name
@@ -224,7 +220,7 @@
     explore: events
     type: looker_grid
     fields: [events.general_display_time, events.event_time, events.general_location,
-      events.code_label, events.view_name]
+      events.code_label, events.general_view_name]
     sorts: [events.event_time desc]
     limit: 500
     column_limit: 50

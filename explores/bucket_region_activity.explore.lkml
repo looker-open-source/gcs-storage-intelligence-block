@@ -14,6 +14,27 @@ explore: bucket_region_activity {
   persist_with: storage_intelligence_activity_datagroup
   description: "A comprehensive view of regional bucket activity contrasted with total bucket metrics. Use this to analyze performance trends relative to overall storage volume and project-level ownership."
 
+  # Prune BigQuery partitions to Current + Previous PoP window whenever analysis_date_filter is active
+  sql_always_where:
+    {% if bucket_region_activity.analysis_date_filter._is_filtered %}
+      (
+        {% condition bucket_region_activity.analysis_date_filter %} ${bucket_region_activity.snapshot_start_raw} {% endcondition %}
+        OR (
+          ${bucket_region_activity.snapshot_start_raw} >= TIMESTAMP_SUB(
+            CAST({% date_start bucket_region_activity.analysis_date_filter %} AS TIMESTAMP),
+            INTERVAL TIMESTAMP_DIFF(
+              CAST({% date_end bucket_region_activity.analysis_date_filter %} AS TIMESTAMP),
+              CAST({% date_start bucket_region_activity.analysis_date_filter %} AS TIMESTAMP),
+              SECOND
+            ) SECOND
+          )
+          AND ${bucket_region_activity.snapshot_start_raw} < CAST({% date_start bucket_region_activity.analysis_date_filter %} AS TIMESTAMP)
+        )
+      )
+    {% else %}
+      1=1
+    {% endif %} ;;
+
   join: bucket_totals_summary {
     type: left_outer
     relationship: many_to_one

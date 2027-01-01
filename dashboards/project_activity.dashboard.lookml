@@ -2,7 +2,6 @@
 - dashboard: project_activity
   title: GCS Storage Intelligence - Project Activity
   preferred_viewer: dashboards-next
-  style: modern
   description: ''
   preferred_slug: IJVLmGw3j18uE47Opvn3xC
   theme_name: ''

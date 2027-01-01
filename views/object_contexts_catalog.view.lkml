@@ -40,7 +40,7 @@ view: object_contexts_catalog {
     drill_fields: [object_contexts_catalog__contexts.key]
     link: {
       label: "Open Bucket in Google Cloud Console"
-      url: "https://console.cloud.google.com/storage/browser/{{ value | encode_uri }}{% if project_attributes.project_id._value != blank %}?project={{ project_attributes.project_id._value | url_encode }}{% endif %}"
+      url: "https://console.cloud.google.com/storage/browser/{{ value | encode_uri }}{% if project_attributes.project_id._is_selected and project_attributes.project_id._value != blank %}?project={{ project_attributes.project_id._value | url_encode }}{% endif %}"
       icon_url: "https://www.gstatic.com/images/branding/product/1x/google_cloud_48dp.png"
     }
     link: {
@@ -128,12 +128,12 @@ view: object_contexts_catalog {
     sql: ${TABLE}.name ;;
     link: {
       label: "Open Object in Google Cloud Console"
-      url: "https://console.cloud.google.com/storage/browser/_details/{{ bucket_name._value | encode_uri }}/{{ value | encode_uri }}{% if project_attributes.project_id._value != blank %}?project={{ project_attributes.project_id._value | url_encode }}{% endif %}"
+      url: "{% assign _proj_q = '' %}{% if project_attributes.project_id._is_selected %}{% if project_attributes.project_id._value != blank %}{% assign _proj_q = project_attributes.project_id._value | url_encode | prepend: '?project=' %}{% endif %}{% endif %}{% if bucket_name._is_selected %}{% if bucket_name._value != blank %}https://console.cloud.google.com/storage/browser/_details/{{ bucket_name._value | encode_uri }}/{{ value | encode_uri }}{{ _proj_q }}{% endif %}{% endif %}"
       icon_url: "https://www.gstatic.com/images/branding/product/1x/google_cloud_48dp.png"
     }
     link: {
       label: "Inspect Object Metadata, Size & Encryption (Object Attributes)"
-      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}/explore/{{ _model._name }}/object_attributes?fields=object_attributes.bucket_name,object_attributes.object_name,object_attributes.storage_class,object_attributes.object_encryption_type_formatted,object_attributes.size,object_attributes.object_status,object_attributes.read_public_access&f[object_attributes.object_name]={{ value | url_encode }}&limit=100{% if bucket_name._in_query %}{% if bucket_name._value != blank %}&f[object_attributes.bucket_name]={{ bucket_name._value | url_encode }}{% endif %}{% elsif _filters['object_contexts_catalog.bucket_name'] != blank %}&f[object_attributes.bucket_name]={{ _filters['object_contexts_catalog.bucket_name'] | url_encode }}{% endif %}&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis"
+      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}/explore/{{ _model._name }}/object_attributes?fields=object_attributes.bucket_name,object_attributes.object_name,object_attributes.storage_class,object_attributes.object_encryption_type_formatted,object_attributes.size,object_attributes.object_status,object_attributes.read_public_access&f[object_attributes.object_name]={{ value | url_encode }}&limit=100{% if bucket_name._is_selected %}{% if bucket_name._value != blank %}&f[object_attributes.bucket_name]={{ bucket_name._value | url_encode }}{% endif %}{% elsif _filters['object_contexts_catalog.bucket_name'] != blank %}&f[object_attributes.bucket_name]={{ _filters['object_contexts_catalog.bucket_name'] | url_encode }}{% endif %}&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis"
     }
     description: "The name of the Google Cloud Storage (GCS) object from which data is being sourced."
   }
@@ -164,7 +164,7 @@ view: object_contexts_catalog {
     drill_fields: [object_name]
     link: {
       label: "Open Prefix in Google Cloud Console"
-      url: "{% if bucket_name._in_query and value != '-' and value != blank %}https://console.cloud.google.com/storage/browser/{{ bucket_name._value | encode_uri }}/{{ value | encode_uri | replace: '%2F', '/' }}{% if project_attributes.project_id._in_query %}{% if project_attributes.project_id._value != blank %}?project={{ project_attributes.project_id._value | url_encode }}{% endif %}{% endif %}{% endif %}"
+      url: "{% assign _proj_q = '' %}{% if project_attributes.project_id._is_selected %}{% if project_attributes.project_id._value != blank %}{% assign _proj_q = project_attributes.project_id._value | url_encode | prepend: '?project=' %}{% endif %}{% endif %}{% if bucket_name._is_selected %}{% if bucket_name._value != blank and value != '-' and value != blank %}https://console.cloud.google.com/storage/browser/{{ bucket_name._value | encode_uri }}/{{ value | encode_uri | replace: '%2F', '/' }}{{ _proj_q }}{% endif %}{% endif %}"
       icon_url: "https://www.gstatic.com/images/branding/product/1x/google_cloud_48dp.png"
     }
     description: "Indicates if the object resides within a directory structure. The folder represents the object's immediate parent directory."
@@ -219,7 +219,7 @@ view: object_contexts_catalog {
     drill_fields: [object_name]
     link: {
       label: "Open Prefix in Google Cloud Console"
-      url: "{% if bucket_name._in_query and value != '(root / no prefix)' and value != blank %}https://console.cloud.google.com/storage/browser/{{ bucket_name._value | encode_uri }}/{{ value | encode_uri | replace: '%2F', '/' }}{% if project_attributes.project_id._in_query %}{% if project_attributes.project_id._value != blank %}?project={{ project_attributes.project_id._value | url_encode }}{% endif %}{% endif %}{% endif %}"
+      url: "{% assign _proj_q = '' %}{% if project_attributes.project_id._is_selected %}{% if project_attributes.project_id._value != blank %}{% assign _proj_q = project_attributes.project_id._value | url_encode | prepend: '?project=' %}{% endif %}{% endif %}{% if bucket_name._is_selected %}{% if bucket_name._value != blank and value != '(root / no prefix)' and value != blank %}https://console.cloud.google.com/storage/browser/{{ bucket_name._value | encode_uri }}/{{ value | encode_uri | replace: '%2F', '/' }}{{ _proj_q }}{% endif %}{% endif %}"
       icon_url: "https://www.gstatic.com/images/branding/product/1x/google_cloud_48dp.png"
     }
     description: "The Object Prefix dimension displays folder paths up to a specified depth, allowing users to analyze data at desired folder levels. For example, selecting a Prefix Depth of '2' shows paths like '/sub-folder1/sub-folder2/'."
@@ -421,7 +421,7 @@ view: object_contexts_catalog {
   measure: drill_contexts_over_time {
     hidden: yes
     type: number
-    sql: ${total_contexts} ;;
+    sql: 1 ;;
     drill_fields: [object_contexts_catalog__contexts.context_creation_date, object_contexts_catalog__contexts.total_contexts]
     description: "Drill helper for daily context creation trend."
   }
@@ -429,7 +429,7 @@ view: object_contexts_catalog {
   measure: drill_extended_data_objects {
     hidden: yes
     type: number
-    sql: ${total_objects_with_extended_data} ;;
+    sql: 1 ;;
     drill_fields: [extended_data_drill*]
     description: "Cost-safe drill helper for context-tagged objects carrying structured extended data payloads."
   }
@@ -437,7 +437,7 @@ view: object_contexts_catalog {
   measure: drill_tagged_objects_by_bucket {
     hidden: yes
     type: number
-    sql: ${object_count} ;;
+    sql: 1 ;;
     drill_fields: [bucket_name, object_count]
     description: "Drill helper for Top-N buckets by context-tagged object count."
   }
@@ -445,7 +445,7 @@ view: object_contexts_catalog {
   measure: drill_tagged_objects_by_key {
     hidden: yes
     type: number
-    sql: ${object_count} ;;
+    sql: 1 ;;
     drill_fields: [object_contexts_catalog__contexts.key, object_count]
     description: "Drill helper for Top-N context keys by tagged object count."
   }
@@ -453,7 +453,7 @@ view: object_contexts_catalog {
   measure: drill_tagged_objects_context_detail {
     hidden: yes
     type: number
-    sql: ${object_count} ;;
+    sql: 1 ;;
     drill_fields: [project_attributes.project_id, bucket_name, object_name, context_keys_summary, context_pairs_preview, has_extended_data, total_contexts]
     description: "Object-level drill helper displaying each context-tagged object alongside its attached keys, pairs preview, and extended data flag."
   }
@@ -461,7 +461,7 @@ view: object_contexts_catalog {
   measure: drill_tagged_objects_enriched {
     hidden: yes
     type: number
-    sql: ${object_count} ;;
+    sql: 1 ;;
     drill_fields: [enriched_context_objects_drill*]
     description: "Auxiliary-enriched object-level drill helper pairing strictly context-tagged objects with their storage size, storage class, encryption, and public access."
   }

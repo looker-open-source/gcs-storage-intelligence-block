@@ -93,7 +93,7 @@ Because this block uses **zero Persistent Derived Tables (PDTs)**, your Looker B
 The **Bucket Region Activity** and **Context Catalog** dashboards use the **Sankey Diagram Visualization** to render cross-region traffic flows and context key-to-value relationships.
 
 - **Via Looker Marketplace:** Click the **Marketplace** icon &rarr; **Discover** &rarr; search for **Sankey Visualization** &rarr; click **Install**.
-- **Manual Fallback (No Marketplace Access):** Download [looker-open-source/viz-sankey-marketplace](https://github.com/looker-open-source/viz-sankey-marketplace), create a blank Looker project (e.g., `sankey-viz`), upload the files, and deploy to production.
+- **Manual Fallback (No Marketplace Access):** Download [looker-open-source/viz-sankey-marketplace](https://github.com/looker-open-source/viz-sankey-marketplace), deploy it to a Looker project, and note that both Sankey dashboard tiles expect the standard Marketplace visualization ID `marketplace_viz_sankey::sankey-marketplace`; if your manual project registers a different project prefix (for example, `viz-sankey-marketplace::sankey-marketplace`), update the two `type:` entries in `dashboards/bucket_region_activity.dashboard.lookml` and `dashboards/context_catalog.dashboard.lookml` to match.
 
 ---
 
@@ -116,7 +116,7 @@ The **Bucket Region Activity** and **Context Catalog** dashboards use the **Sank
 ### 3.2 Key Interactive Capabilities in `v3.0.0`
 
 - **Filter-Preserving Cross-Dashboard Navigation:** Every dashboard features a unified 2-row Google Material navigation header, bottom **Previous / Next** buttons, and the **Storage Intelligence - Dataset status** banner on *General Analysis*. Clicking any destination preserves applicable filters (`Project`, `Bucket`, `Location`, `Date range`, `Storage class`, `Size unit`) in the same tab, automatically translates `Project name` &harr; `Project ID` when moving to/from *Context Catalog*, and safely strips synthetic `Global` event locations when leaving *Dataset Status*.
-- **262 Contextual Cross-Explore Drill-Downs &amp; Direct GCS Console Links:** Left-click KPI scorecards, chart bars, or bucket/object names to inspect underlying objects, daily time-series trends, error breakdowns, or open the exact bucket/object directly in Google Cloud Console.
+- **337 Contextual Drill-Downs, Cross-Explore Links &amp; Direct GCS Console Links:** Left-click KPI scorecards, chart bars, or bucket/object names to inspect underlying objects, daily time-series trends, error breakdowns, or open the exact bucket/object directly in Google Cloud Console (230 helper-backed drill links, 87 cross-Explore URLs, and 20 Cloud Console URLs across 80 reusable drill sets).
 - **Period-over-Period Analysis (`analysis_date_filter`):** Four Explores (`bucket_activity`, `project_activity`, `object_events`, `bucket_region_activity`) include a dedicated **Period-over-Period** field group:
   1. Add **Period-over-Period &gt; Snapshot start range** (`analysis_date_filter`) as a filter (e.g., `14 days` or `7 days`).
   2. Select any `*_current`, `*_previous`, and `*_pop_change` measures.
@@ -145,14 +145,14 @@ The **Bucket Region Activity** and **Context Catalog** dashboards use the **Sank
 ### 4.1 Serverless Pipeline &amp; Data Freshness
 - **Data Generation:** Google Cloud Storage Intelligence systematically inventories your storage buckets, objects, contexts, and API activity logs.
 - **Zero-ETL BigQuery Linked Dataset:** Data is exposed automatically as 12 read-only views inside your BigQuery linked dataset—no custom ETL pipelines or scheduled copies are required.
-- **In-Place Looker Modeling (`0` PDTs):** Looker queries BigQuery directly using two datagroup caching policies defined in `attributes/datagroups/storage_intelligence_datagroups.lkml`:
-  - `storage_intelligence_metadata_datagroup` (for daily metadata &amp; context views)
-  - `storage_intelligence_activity_datagroup` (for continuous activity &amp; event views)
+- **In-Place Looker Modeling (`0` PDTs):** Looker queries BigQuery directly using two datagroup caching policies defined in `attributes/datagroups/`:
+  - `storage_intelligence_metadata_datagroup` (`attributes/datagroups/metadata_datagroup.lkml`, for daily metadata &amp; context views)
+  - `storage_intelligence_activity_datagroup` (`attributes/datagroups/activity_datagroup.lkml`, for continuous activity &amp; event views)
 
 ### 4.2 90-Day Data Retention &amp; BigQuery Cost Guidance
 - **90-Day Maximum Retention:** Storage Intelligence linked datasets retain up to **90 days** of historical snapshots and activity/event records.
 - **Always Scope High-Volume Activity Queries:** When running ad-hoc Explores on `object_events`, `bucket_activity`, `project_activity`, or `bucket_region_activity`, start with a bounded date filter (`7 days`, `14 days`, or `30 days`) or launch one of the built-in Quick Starts (which include bounded date windows and safe row limits by default).
-- **Lightweight Formatting &amp; Navigation:** Dynamic binary storage units (`B` &rarr; `PiB`) are formatted cleanly in Looker Liquid (`html:`) without injecting extra `CASE WHEN` expressions into BigQuery `GROUP BY` clauses, and the navigation bar uses a lightweight `SELECT 1` query whenever `Project name`/`Project ID` are unfiltered.
+- **Lightweight Formatting &amp; Navigation:** Dynamic binary storage units (`B` &rarr; `PiB`) are formatted cleanly in Looker Liquid (`html:`) without injecting extra `CASE WHEN` expressions into BigQuery `GROUP BY` clauses, and the navigation bar avoids scanning Storage Intelligence tables whenever `Project name`/`Project ID` are unfiltered.
 
 ### 4.3 Implementation Details &amp; Project Structure
 - **Dynamic Ephemeral Derived Tables (Non-PDT):**
@@ -174,7 +174,7 @@ The **Bucket Region Activity** and **Context Catalog** dashboards use the **Sank
 
 ## 5. Customizing Without Breaking Upgrades
 
-### Extending With LookML Refinements (`refinements.lkml`)
+### 5.1 Extending With LookML Refinements (`refinements.lkml`)
 Avoid editing core view files directly so upstream Marketplace upgrades remain conflict-free. Instead, add organization-specific team ownership tags, FinOps cost estimates, or custom SLO flags inside `refinements.lkml` (complete working examples are already templated inside the file):
 
 ```lookml
@@ -196,6 +196,12 @@ view: +bucket_attributes {
 }
 ```
 
+### 5.2 Validating Your LookML Configuration
+After configuring `manifest.lkml`:
+1. Open the Looker IDE in **Development Mode**.
+2. Click **Validate LookML** and confirm `0` errors and `0` warnings.
+3. Open the **Dataset Status** dashboard to confirm live ingestion visibility against your linked BigQuery dataset.
+
 ---
 
 ## 6. Troubleshooting &amp; FAQ
@@ -206,7 +212,7 @@ view: +bucket_attributes {
 | :--- | :--- | :--- |
 | **Sankey tiles show "Visualization not found"** | The Looker Marketplace Sankey visualization plugin is not installed. | Install **Sankey Visualization** from Looker Marketplace (or GitHub fallback) — see [Step 3](#step-3--install-the-sankey-visualization-required-for-2-dashboards). |
 | **Period-over-Period (`*_current` / `*_previous` / `*_pop_change`) return `0` or blank** | No Period-over-Period analysis window is selected. | Add the **Period-over-Period &gt; Snapshot start range** (`analysis_date_filter`) filter (e.g., `14 days`), or open any PoP Quick Start query. |
-| **GeoJSON map tiles fail to render in a private / air-gapped Looker instance** | Looker cannot fetch public GitHub raw GeoJSON URLs. | Switch `url:` &rarr; `file:` in `attributes/map_layers/*.lkml` — see [Option B, Step 5](#option-b-customer-hosted--manual-git-installation). |
+| **GeoJSON map tiles fail to render** | The bundled local map layer `maps/regions.geojson` is missing, excluded from the model, or `property_key` / label matching is misconfigured. | Verify `/maps/regions.geojson` exists in the project, `attributes/map_layers/gcs_regions.lkml` is included via `/attributes/map_layers/*.lkml` with `file: "/maps/regions.geojson"` and `property_key: "Region"`, and region labels match `regions_information.geographic_area` (note: the optional Sankey visualization still loads hosted JavaScript unless self-hosted). |
 | **`bucket_attributes` total objects differs slightly from `object_attributes` object count** | Bucket and object views can momentarily reflect staggered snapshot refreshes. | Check **Dataset Status** for the latest `eventCode = 2` (Global Metadata Refresh Complete) timestamp. |
 | **`Project ID` is `NULL` on some historical buckets/events** | The project was deleted or is outside the scope of `project_attributes_view`. | Filter or inspect by `Project number` (preserved across all views) to audit orphaned/deleted project records. |
 | **`Dataset Status` displays `Global` as an Event location** | `eventCode = 2` represents a multi-location global metadata completion manifest. | Expected behavior. Navigating from *Dataset Status* to bucket dashboards automatically strips `Global` so downstream tiles never show 0 rows. |
@@ -624,13 +630,10 @@ This block queries the following **12 official Storage Intelligence BigQuery vie
 <p>Static GCP region metadata CTE joining bucket/event locations to geographic area, location type, countries, coordinates, and bundled GeoJSON map layers:</p>
 <ul>
     <li><b>location</b>: The <a href="https://cloud.google.com/storage/docs/locations" target="_blank"> location</a> of the source bucket.</li>
-    <li><b>geographic_area</b>: The Geographic Area is determined by the bucket's location, as specified in the official documentation for <a href="https://cloud.google.com/storage/docs/locations#location-r" target="_blank"> location</a>. The available zones are categorized into these regions: North America, South America, Europe, Asia, India, Indonesia, the Middle East, Australia, and Africa</li>
-    <li><b>location_type</b>: The location type is contingent upon the region configuration. It may be Single-Region, Dual-Region, or Multi-Region.</li>
-    <li><b>countries</b>: The different countries' combinations that are based on the selected region.</li>
-    <li><b>state</b>: The different state combinations that are based on the selected region.</li>
-    <li><b>city</b>: The different city  combinations that are based on the selected region.</li>
-    <li><b>latitude</b>: The latitude of the selected region.</li>
-    <li><b>longitude</b>: The longitude of the selected region.</li>
+    <li><b>geographic_area</b>: The Geographic Area determined from the bucket's Google Cloud Storage location (Single-Region, Dual-Region, or Multi-Region), categorized into 7 geographic areas: Africa, Asia Pacific (including India and Indonesia), Australia, Europe, Middle East, North America, and South America.</li>
+    <li><b>location_type</b>: The location type contingent upon the region configuration: Single-Region, Dual-Region, or Multi-Region.</li>
+    <li><b>countries</b> / <b>countries_union</b>: The country or countries comprising the selected region (with European Union / United States groupings via <code>countries_union</code>).</li>
+    <li><b>coordinates</b> (<b>latitude</b>, <b>longitude</b>): The geographic coordinate pair (latitude and longitude) mapped to each region.</li>
 </ul>
 </div>
 </details>
@@ -639,5 +642,5 @@ This block queries the following **12 official Storage Intelligence BigQuery vie
 
 ## 8. v3.0.0 Highlights &amp; Support
 
-- **Key `v3.0.0` Upgrades:** Zero-PDT architecture (`0` PDTs), pure-Liquid dynamic unit formatting (eliminating SQL `_aid` helper columns and join fan-out), deterministic `SHA256` primary keys across all views, `262` cross-Explore drill-downs + GCS Console links, filter-preserving cross-dashboard navigation (top bar, `Previous`/`Next`, and `Dataset Status` CTA), curated Explore sidebar (`hidden: yes` auxiliary plumbing), unified **GCS Storage Intelligence** Explore group with `34` persona-tagged Quick Starts, bundled lightweight GeoJSON (`maps/regions.geojson`), and ready-to-use `refinements.lkml` examples.
+- **Key `v3.0.0` Upgrades:** Zero-PDT architecture (`0` PDTs), pure-Liquid dynamic unit formatting (eliminating SQL `_aid` helper columns and join fan-out), 100% `primary_key: yes` coverage across all 25 views (composite keys and deterministic `SHA256` hashing on `events`), `337` contextual drill-downs, cross-Explore links &amp; GCS Console links, lightweight filter-preserving cross-dashboard navigation (top bar, `Previous`/`Next`, and `Dataset Status` CTA), curated Explore sidebar (`hidden: yes` auxiliary plumbing), unified **GCS Storage Intelligence** Explore group with `34` persona-tagged Quick Starts, and real GCS `refinements.lkml` examples.
 - **Questions, Issues &amp; Feedback:** Contact **insights-customer-support@google.com** or open an issue on the GitHub repository.

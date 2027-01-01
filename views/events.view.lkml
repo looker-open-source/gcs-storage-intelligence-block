@@ -111,14 +111,14 @@ view: events {
     type: time
     timeframes: [raw, time, date, week, month, quarter, year]
     sql: ${TABLE}.globalManifest.snapshotTime ;;
-    description: "The global manifest snapshotTime field in the GCS Storage Intelligence table is a timestamp string in RFC 3339 format. It represents the specific date used to group the daily snapshots of the Bucket or Object metadata tables. This field is only available when the eventCode is 2, which indicates that all metadata tables were injected for each available region."
+    description: "The global manifest snapshotTime field in the GCS Storage Intelligence table is a timestamp string in RFC 3339 format. It represents the specific date used to group the daily snapshots of the Bucket or Object metadata tables. This field is only available when the eventCode is 2, which indicates that all metadata tables were ingested for each available region."
   }
 
   dimension_group: manifest_snapshot {
     type: time
     timeframes: [raw, time, date, week, month, quarter, year]
     sql: ${TABLE}.manifest.snapshotTime ;;
-    description: "The global manifest snapshotTime field in the GCS Storage Intelligence table is a timestamp string in RFC 3339 format. It represents the specific date used to group the daily snapshots of the Bucket or Object metadata tables."
+    description: "The regional manifest snapshotTime field in the GCS Storage Intelligence table is a timestamp string in RFC 3339 format. It represents the snapshot timestamp for a single-region metadata view refresh (eventCode 1)."
   }
 
   # --------------------------------------------------------------------------------------------------------
@@ -132,7 +132,7 @@ view: events {
     sql:
       CASE
         WHEN ${TABLE}.eventCode = 1 THEN 'Metadata Single Region - Event'
-        WHEN ${TABLE}.eventCode = 2 THEN 'Metadata Full Regions - Injection Completion'
+        WHEN ${TABLE}.eventCode = 2 THEN 'Metadata Full Regions - Ingestion Completion'
         WHEN ${TABLE}.eventCode = 3 THEN 'Activity Single Region - Event'
       END;;
     description: "A descriptive label for the GCS Storage Intelligence eventCode. Use this auxiliary field to understand the meaning of the numeric event codes."
@@ -206,6 +206,15 @@ view: events {
     description: "A measure that counts the total number of events."
   }
 
+  measure: total_global_metadata_events {
+    value_format_name: decimal_0
+    label: "Total global metadata events"
+    type: count
+    filters: [event_code: "2"]
+    drill_fields: [event_time, global_manifest_snapshot_time, code_label, general_view_name, general_location]
+    description: "The total count of global metadata ingestion completion events (eventCode 2), emitted when bucket and object metadata views across all source locations finish loading for a snapshot."
+  }
+
   measure: total_single_region_activity_events {
     value_format_name: decimal_0
     label: "Total single region activity events"
@@ -219,7 +228,7 @@ view: events {
     label: "Total single region events"
     type: count
     filters: [event_code: "1, 3"]
-    description: "The total count of events specific to a single region. This measure excludes global full-region injection events."
+    description: "The total count of events specific to a single region. This measure excludes global full-region ingestion events."
   }
 
   measure: total_single_region_metadata_events {
@@ -248,7 +257,7 @@ view: events {
   measure: drill_events_by_code {
     hidden: yes
     type: number
-    sql: ${total_events} ;;
+    sql: 1 ;;
     drill_fields: [code_label, total_events]
     description: "Drill helper for Storage Intelligence dataset pipeline events by status code label."
   }

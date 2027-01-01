@@ -2,7 +2,6 @@
 - dashboard: general_analysis
   title: GCS Storage Intelligence - General Analysis
   preferred_viewer: dashboards-next
-  style: modern
   description: ''
   preferred_slug: xipdgnkWBY6KDrZrC36Hue
   theme_name: ''

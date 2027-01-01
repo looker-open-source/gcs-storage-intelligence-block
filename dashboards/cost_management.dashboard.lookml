@@ -2,7 +2,6 @@
 - dashboard: cost_management
   title: GCS Storage Intelligence - Cost Management
   preferred_viewer: dashboards-next
-  style: modern
   description: ''
   preferred_slug: PzGrz33xUIiUi7nhbmHqz0
   theme_name: ''
@@ -988,6 +987,7 @@
       1 - Project name: project_attributes.project_name
       2 - Bucket name: object_attributes.bucket_name
       3 - Location: object_attributes.location
+      4 - Size unit: object_attributes.size_unit
     row: 148
     col: 0
     width: 72
@@ -1005,7 +1005,7 @@
       display: popover
     model: gcs_storage_intelligence
     explore: bucket_attributes
-    listens_to_filters: [2 - Bucket name, 3 - Location, Object Name]
+    listens_to_filters: [2 - Bucket name, 3 - Location]
     field: project_attributes.project_name
   - name: 2 - Bucket name
     title: 2 - Bucket name
@@ -1018,8 +1018,7 @@
       display: popover
     model: gcs_storage_intelligence
     explore: bucket_attributes
-    listens_to_filters: [3 - Location, Has lifecycle policies (Yes / No), Autoclass,
-      Object Name, 1 - Project name]
+    listens_to_filters: [3 - Location, Lifecycle, Autoclass, 1 - Project name]
     field: bucket_attributes.bucket_name
   - name: 3 - Location
     title: 3 - Location
@@ -1032,7 +1031,7 @@
       display: popover
     model: gcs_storage_intelligence
     explore: bucket_attributes
-    listens_to_filters: [2 - Bucket name, Object Name, 1 - Project name]
+    listens_to_filters: [2 - Bucket name, 1 - Project name]
     field: bucket_attributes.location
   - name: 4 - Size unit
     title: 4 - Size unit

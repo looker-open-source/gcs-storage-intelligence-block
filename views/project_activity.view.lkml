@@ -275,7 +275,7 @@ view: project_activity {
     drill_fields: [error_drill*]
     link: {
       label: "Top 25 Buckets by Error Rate (Bucket Activity)"
-      url: "{% assign vis_config = '{\"type\":\"looker_bar\",\"x_axis_gridlines\":false,\"y_axis_gridlines\":true,\"show_view_names\":false,\"show_value_labels\":true,\"legend_position\":\"center\",\"series_colors\":{\"bucket_activity.error_rate\":\"#EA4335\"},\"defaults_version\":1}' %}/explore/{{ _model._name }}/bucket_activity?fields=bucket_activity.bucket_name,bucket_activity.error_rate&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis&sorts=bucket_activity.error_rate+desc&limit=25{% if project_attributes.project_id._in_query %}{% if project_attributes.project_id._value != blank %}&f[project_attributes.project_id]={{ project_attributes.project_id._value | url_encode }}{% endif %}{% elsif _filters['project_attributes.project_id'] != blank %}&f[project_attributes.project_id]={{ _filters['project_attributes.project_id'] | url_encode }}{% endif %}{% if snapshot_start_date._in_query %}{% if snapshot_start_date._value != blank %}&f[bucket_activity.snapshot_start_date]={{ snapshot_start_date._value | url_encode }}{% endif %}{% elsif _filters['project_activity.snapshot_start_date'] != blank %}&f[bucket_activity.snapshot_start_date]={{ _filters['project_activity.snapshot_start_date'] | url_encode }}{% endif %}"
+      url: "{% assign vis_config = '{\"type\":\"looker_bar\",\"x_axis_gridlines\":false,\"y_axis_gridlines\":true,\"show_view_names\":false,\"show_value_labels\":true,\"legend_position\":\"center\",\"series_colors\":{\"bucket_activity.error_rate\":\"#EA4335\"},\"defaults_version\":1}' %}/explore/{{ _model._name }}/bucket_activity?fields=bucket_activity.bucket_name,bucket_activity.error_rate&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis&sorts=bucket_activity.error_rate+desc&limit=25{% if project_attributes.project_id._is_selected %}{% if project_attributes.project_id._value != blank %}&f[project_attributes.project_id]={{ project_attributes.project_id._value | url_encode }}{% endif %}{% elsif _filters['project_attributes.project_id'] != blank %}&f[project_attributes.project_id]={{ _filters['project_attributes.project_id'] | url_encode }}{% endif %}{% if snapshot_start_date._is_selected %}{% if snapshot_start_date._value != blank %}&f[bucket_activity.snapshot_start_date]={{ snapshot_start_date._value | url_encode }}{% endif %}{% elsif _filters['project_activity.snapshot_start_date'] != blank %}&f[bucket_activity.snapshot_start_date]={{ _filters['project_activity.snapshot_start_date'] | url_encode }}{% endif %}"
     }
     link: {
       label: "Top 25 Projects by Error Rate (Bar Chart)"
@@ -943,7 +943,7 @@ view: project_activity {
     drill_fields: [project_attributes.project_id, snapshot_start_date, selected_measure, error_rate]
     link: {
       label: "Top 25 Buckets by Selected Metric (Bucket Activity)"
-      url: "{% assign vis_config = '{\"type\":\"looker_bar\",\"x_axis_gridlines\":false,\"y_axis_gridlines\":true,\"show_view_names\":false,\"show_value_labels\":true,\"legend_position\":\"center\",\"series_colors\":{\"bucket_activity.selected_measure\":\"#1A73E8\"},\"defaults_version\":1}' %}/explore/{{ _model._name }}/bucket_activity?fields=bucket_activity.bucket_name,bucket_activity.selected_measure&f[bucket_activity.aggregate_function]={{ aggregate_function._parameter_value | replace: '_', '^_' | url_encode }}&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis&sorts=bucket_activity.selected_measure+desc&limit=25{% if project_attributes.project_id._in_query %}{% if project_attributes.project_id._value != blank %}&f[project_attributes.project_id]={{ project_attributes.project_id._value | url_encode }}{% endif %}{% elsif _filters['project_attributes.project_id'] != blank %}&f[project_attributes.project_id]={{ _filters['project_attributes.project_id'] | url_encode }}{% endif %}{% if snapshot_start_date._in_query %}{% if snapshot_start_date._value != blank %}&f[bucket_activity.snapshot_start_date]={{ snapshot_start_date._value | url_encode }}{% endif %}{% elsif _filters['project_activity.snapshot_start_date'] != blank %}&f[bucket_activity.snapshot_start_date]={{ _filters['project_activity.snapshot_start_date'] | url_encode }}{% endif %}"
+      url: "{% assign vis_config = '{\"type\":\"looker_bar\",\"x_axis_gridlines\":false,\"y_axis_gridlines\":true,\"show_view_names\":false,\"show_value_labels\":true,\"legend_position\":\"center\",\"series_colors\":{\"bucket_activity.selected_measure\":\"#1A73E8\"},\"defaults_version\":1}' %}/explore/{{ _model._name }}/bucket_activity?fields=bucket_activity.bucket_name,bucket_activity.selected_measure&f[bucket_activity.aggregate_function]={{ aggregate_function._parameter_value | replace: '_', '^_' | url_encode }}&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis&sorts=bucket_activity.selected_measure+desc&limit=25{% if project_attributes.project_id._is_selected %}{% if project_attributes.project_id._value != blank %}&f[project_attributes.project_id]={{ project_attributes.project_id._value | url_encode }}{% endif %}{% elsif _filters['project_attributes.project_id'] != blank %}&f[project_attributes.project_id]={{ _filters['project_attributes.project_id'] | url_encode }}{% endif %}{% if snapshot_start_date._is_selected %}{% if snapshot_start_date._value != blank %}&f[bucket_activity.snapshot_start_date]={{ snapshot_start_date._value | url_encode }}{% endif %}{% elsif _filters['project_activity.snapshot_start_date'] != blank %}&f[bucket_activity.snapshot_start_date]={{ _filters['project_activity.snapshot_start_date'] | url_encode }}{% endif %}"
     }
     link: {
       label: "Top 25 Projects by Selected Metric (Bar Chart)"
@@ -1492,11 +1492,11 @@ view: project_activity {
     drill_fields: [error_drill*]
     link: {
       label: "Top 25 Throttled Buckets (Bucket Activity)"
-      url: "{% assign vis_config = '{\"type\":\"looker_bar\",\"x_axis_gridlines\":false,\"y_axis_gridlines\":true,\"show_view_names\":false,\"show_value_labels\":true,\"legend_position\":\"center\",\"series_colors\":{\"bucket_activity.total_429_error_responses\":\"#E8710A\"},\"defaults_version\":1}' %}/explore/{{ _model._name }}/bucket_activity?fields=bucket_activity.bucket_name,bucket_activity.total_429_error_responses&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis&sorts=bucket_activity.total_429_error_responses+desc&limit=25{% if project_attributes.project_id._in_query %}{% if project_attributes.project_id._value != blank %}&f[project_attributes.project_id]={{ project_attributes.project_id._value | url_encode }}{% endif %}{% elsif _filters['project_attributes.project_id'] != blank %}&f[project_attributes.project_id]={{ _filters['project_attributes.project_id'] | url_encode }}{% endif %}{% if snapshot_start_date._in_query %}{% if snapshot_start_date._value != blank %}&f[bucket_activity.snapshot_start_date]={{ snapshot_start_date._value | url_encode }}{% endif %}{% elsif _filters['project_activity.snapshot_start_date'] != blank %}&f[bucket_activity.snapshot_start_date]={{ _filters['project_activity.snapshot_start_date'] | url_encode }}{% endif %}"
+      url: "{% assign vis_config = '{\"type\":\"looker_bar\",\"x_axis_gridlines\":false,\"y_axis_gridlines\":true,\"show_view_names\":false,\"show_value_labels\":true,\"legend_position\":\"center\",\"series_colors\":{\"bucket_activity.total_429_error_responses\":\"#E8710A\"},\"defaults_version\":1}' %}/explore/{{ _model._name }}/bucket_activity?fields=bucket_activity.bucket_name,bucket_activity.total_429_error_responses&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis&sorts=bucket_activity.total_429_error_responses+desc&limit=25{% if project_attributes.project_id._is_selected %}{% if project_attributes.project_id._value != blank %}&f[project_attributes.project_id]={{ project_attributes.project_id._value | url_encode }}{% endif %}{% elsif _filters['project_attributes.project_id'] != blank %}&f[project_attributes.project_id]={{ _filters['project_attributes.project_id'] | url_encode }}{% endif %}{% if snapshot_start_date._is_selected %}{% if snapshot_start_date._value != blank %}&f[bucket_activity.snapshot_start_date]={{ snapshot_start_date._value | url_encode }}{% endif %}{% elsif _filters['project_activity.snapshot_start_date'] != blank %}&f[bucket_activity.snapshot_start_date]={{ _filters['project_activity.snapshot_start_date'] | url_encode }}{% endif %}"
     }
     link: {
       label: "Latest 100 HTTP 429 Events (Object Events)"
-      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}/explore/{{ _model._name }}/object_events?fields=object_events.request_completion_time,object_events.bucket_name,object_events.object_name,object_events.request_operation,object_events.response_status,object_events.error_reason,object_events.request_processing_time&f[object_events.response_status]=429{% if project_attributes.project_id._in_query %}{% if project_attributes.project_id._value != blank %}&f[project_attributes.project_id]={{ project_attributes.project_id._value | url_encode }}{% endif %}{% elsif _filters['project_attributes.project_id'] != blank %}&f[project_attributes.project_id]={{ _filters['project_attributes.project_id'] | url_encode }}{% endif %}{% if snapshot_start_date._in_query %}{% if snapshot_start_date._value != blank %}&f[object_events.request_completion_date]={{ snapshot_start_date._value | url_encode }}{% endif %}{% elsif _filters['project_activity.snapshot_start_date'] != blank %}&f[object_events.request_completion_date]={{ _filters['project_activity.snapshot_start_date'] | url_encode }}{% endif %}&sorts=object_events.request_completion_time+desc&limit=100&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis"
+      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}/explore/{{ _model._name }}/object_events?fields=object_events.request_completion_time,object_events.bucket_name,object_events.object_name,object_events.request_operation,object_events.response_status,object_events.error_reason,object_events.request_processing_time&f[object_events.response_status]=429{% if project_attributes.project_id._is_selected %}{% if project_attributes.project_id._value != blank %}&f[project_attributes.project_id]={{ project_attributes.project_id._value | url_encode }}{% endif %}{% elsif _filters['project_attributes.project_id'] != blank %}&f[project_attributes.project_id]={{ _filters['project_attributes.project_id'] | url_encode }}{% endif %}{% if snapshot_start_date._is_selected %}{% if snapshot_start_date._value != blank %}&f[object_events.request_completion_date]={{ snapshot_start_date._value | url_encode }}{% endif %}{% elsif _filters['project_activity.snapshot_start_date'] != blank %}&f[object_events.request_completion_date]={{ _filters['project_activity.snapshot_start_date'] | url_encode }}{% endif %}&sorts=object_events.request_completion_time+desc&limit=100&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis"
     }
     link: {
       label: "Top 25 Projects by 429 Errors (Bar Chart)"
@@ -1603,11 +1603,11 @@ view: project_activity {
     drill_fields: [throughput_drill*]
     link: {
       label: "Top 25 Egress Buckets (Bucket Activity)"
-      url: "{% assign vis_config = '{\"type\":\"looker_bar\",\"x_axis_gridlines\":false,\"y_axis_gridlines\":true,\"show_view_names\":false,\"show_value_labels\":true,\"legend_position\":\"center\",\"series_colors\":{\"bucket_activity.total_data_egress\":\"#1A73E8\"},\"defaults_version\":1}' %}/explore/{{ _model._name }}/bucket_activity?fields=bucket_activity.bucket_name,bucket_activity.total_data_egress&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis&sorts=bucket_activity.total_data_egress+desc&limit=25{% if project_attributes.project_id._in_query %}{% if project_attributes.project_id._value != blank %}&f[project_attributes.project_id]={{ project_attributes.project_id._value | url_encode }}{% endif %}{% elsif _filters['project_attributes.project_id'] != blank %}&f[project_attributes.project_id]={{ _filters['project_attributes.project_id'] | url_encode }}{% endif %}{% if snapshot_start_date._in_query %}{% if snapshot_start_date._value != blank %}&f[bucket_activity.snapshot_start_date]={{ snapshot_start_date._value | url_encode }}{% endif %}{% elsif _filters['project_activity.snapshot_start_date'] != blank %}&f[bucket_activity.snapshot_start_date]={{ _filters['project_activity.snapshot_start_date'] | url_encode }}{% endif %}"
+      url: "{% assign vis_config = '{\"type\":\"looker_bar\",\"x_axis_gridlines\":false,\"y_axis_gridlines\":true,\"show_view_names\":false,\"show_value_labels\":true,\"legend_position\":\"center\",\"series_colors\":{\"bucket_activity.total_data_egress\":\"#1A73E8\"},\"defaults_version\":1}' %}/explore/{{ _model._name }}/bucket_activity?fields=bucket_activity.bucket_name,bucket_activity.total_data_egress&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis&sorts=bucket_activity.total_data_egress+desc&limit=25{% if project_attributes.project_id._is_selected %}{% if project_attributes.project_id._value != blank %}&f[project_attributes.project_id]={{ project_attributes.project_id._value | url_encode }}{% endif %}{% elsif _filters['project_attributes.project_id'] != blank %}&f[project_attributes.project_id]={{ _filters['project_attributes.project_id'] | url_encode }}{% endif %}{% if snapshot_start_date._is_selected %}{% if snapshot_start_date._value != blank %}&f[bucket_activity.snapshot_start_date]={{ snapshot_start_date._value | url_encode }}{% endif %}{% elsif _filters['project_activity.snapshot_start_date'] != blank %}&f[bucket_activity.snapshot_start_date]={{ _filters['project_activity.snapshot_start_date'] | url_encode }}{% endif %}"
     }
     link: {
       label: "Bucket-Grouped Cross-Region Egress Share (Bucket Region Activity)"
-      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"series_labels\":{\"bucket_region_activity.selected_measure\":\"Total Requested Region\",\"bucket_totals_summary.selected_measure\":\"Total Bucket Origin\"},\"series_cell_visualizations\":{\"bucket_region_activity.selected_measure\":{\"is_active\":true,\"palette\":{\"palette_id\":\"custom\",\"collection_id\":\"custom\",\"custom_colors\":[\"#E8F0FE\",\"#1A73E8\"]}},\"bucket_region_activity.traffic_percentage\":{\"is_active\":true,\"palette\":{\"palette_id\":\"custom\",\"collection_id\":\"custom\",\"custom_colors\":[\"#E0F7FA\",\"#2BB8CA\"]}},\"bucket_totals_summary.selected_measure\":{\"is_active\":false}},\"defaults_version\":1}' %}/explore/{{ _model._name }}/bucket_region_activity?fields=bucket_region_activity.bucket_name,project_attributes.project_id,bucket_region_activity.bucket_location,bucket_region_activity.request_location,bucket_region_activity.selected_measure,bucket_region_activity.traffic_percentage,bucket_totals_summary.selected_measure&f[bucket_region_activity.aggregate_function]=total%5E_data%5E_egress{% if project_attributes.project_id._in_query %}{% if project_attributes.project_id._value != blank %}&f[project_attributes.project_id]={{ project_attributes.project_id._value | url_encode }}{% endif %}{% elsif _filters['project_attributes.project_id'] != blank %}&f[project_attributes.project_id]={{ _filters['project_attributes.project_id'] | url_encode }}{% endif %}{% if snapshot_start_date._in_query %}{% if snapshot_start_date._value != blank %}&f[bucket_region_activity.snapshot_start_date]={{ snapshot_start_date._value | url_encode }}{% endif %}{% elsif _filters['project_activity.snapshot_start_date'] != blank %}&f[bucket_region_activity.snapshot_start_date]={{ _filters['project_activity.snapshot_start_date'] | url_encode }}{% endif %}&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis&sorts=bucket_totals_summary.selected_measure+desc,bucket_region_activity.bucket_name+asc,bucket_region_activity.traffic_percentage+desc&limit=100"
+      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"series_labels\":{\"bucket_region_activity.selected_measure\":\"Total Requested Region\",\"bucket_totals_summary.selected_measure\":\"Total Bucket Origin\"},\"series_cell_visualizations\":{\"bucket_region_activity.selected_measure\":{\"is_active\":true,\"palette\":{\"palette_id\":\"custom\",\"collection_id\":\"custom\",\"custom_colors\":[\"#E8F0FE\",\"#1A73E8\"]}},\"bucket_region_activity.traffic_percentage\":{\"is_active\":true,\"palette\":{\"palette_id\":\"custom\",\"collection_id\":\"custom\",\"custom_colors\":[\"#E0F7FA\",\"#2BB8CA\"]}},\"bucket_totals_summary.selected_measure\":{\"is_active\":false}},\"defaults_version\":1}' %}/explore/{{ _model._name }}/bucket_region_activity?fields=bucket_region_activity.bucket_name,project_attributes.project_id,bucket_region_activity.bucket_location,bucket_region_activity.request_location,bucket_region_activity.selected_measure,bucket_region_activity.traffic_percentage,bucket_totals_summary.selected_measure&f[bucket_region_activity.aggregate_function]=total%5E_data%5E_egress{% if project_attributes.project_id._is_selected %}{% if project_attributes.project_id._value != blank %}&f[project_attributes.project_id]={{ project_attributes.project_id._value | url_encode }}{% endif %}{% elsif _filters['project_attributes.project_id'] != blank %}&f[project_attributes.project_id]={{ _filters['project_attributes.project_id'] | url_encode }}{% endif %}{% if snapshot_start_date._is_selected %}{% if snapshot_start_date._value != blank %}&f[bucket_region_activity.snapshot_start_date]={{ snapshot_start_date._value | url_encode }}{% endif %}{% elsif _filters['project_activity.snapshot_start_date'] != blank %}&f[bucket_region_activity.snapshot_start_date]={{ _filters['project_activity.snapshot_start_date'] | url_encode }}{% endif %}&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis&sorts=bucket_totals_summary.selected_measure+desc,bucket_region_activity.bucket_name+asc,bucket_region_activity.traffic_percentage+desc&limit=100"
     }
     link: {
       label: "Top 25 Projects by Egress (Bar Chart)"
@@ -1681,7 +1681,7 @@ view: project_activity {
     drill_fields: [throughput_drill*]
     link: {
       label: "Top 25 Ingress Buckets (Bucket Activity)"
-      url: "{% assign vis_config = '{\"type\":\"looker_bar\",\"x_axis_gridlines\":false,\"y_axis_gridlines\":true,\"show_view_names\":false,\"show_value_labels\":true,\"legend_position\":\"center\",\"series_colors\":{\"bucket_activity.total_data_ingress\":\"#7CB342\"},\"defaults_version\":1}' %}/explore/{{ _model._name }}/bucket_activity?fields=bucket_activity.bucket_name,bucket_activity.total_data_ingress&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis&sorts=bucket_activity.total_data_ingress+desc&limit=25{% if project_attributes.project_id._in_query %}{% if project_attributes.project_id._value != blank %}&f[project_attributes.project_id]={{ project_attributes.project_id._value | url_encode }}{% endif %}{% elsif _filters['project_attributes.project_id'] != blank %}&f[project_attributes.project_id]={{ _filters['project_attributes.project_id'] | url_encode }}{% endif %}{% if snapshot_start_date._in_query %}{% if snapshot_start_date._value != blank %}&f[bucket_activity.snapshot_start_date]={{ snapshot_start_date._value | url_encode }}{% endif %}{% elsif _filters['project_activity.snapshot_start_date'] != blank %}&f[bucket_activity.snapshot_start_date]={{ _filters['project_activity.snapshot_start_date'] | url_encode }}{% endif %}"
+      url: "{% assign vis_config = '{\"type\":\"looker_bar\",\"x_axis_gridlines\":false,\"y_axis_gridlines\":true,\"show_view_names\":false,\"show_value_labels\":true,\"legend_position\":\"center\",\"series_colors\":{\"bucket_activity.total_data_ingress\":\"#7CB342\"},\"defaults_version\":1}' %}/explore/{{ _model._name }}/bucket_activity?fields=bucket_activity.bucket_name,bucket_activity.total_data_ingress&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis&sorts=bucket_activity.total_data_ingress+desc&limit=25{% if project_attributes.project_id._is_selected %}{% if project_attributes.project_id._value != blank %}&f[project_attributes.project_id]={{ project_attributes.project_id._value | url_encode }}{% endif %}{% elsif _filters['project_attributes.project_id'] != blank %}&f[project_attributes.project_id]={{ _filters['project_attributes.project_id'] | url_encode }}{% endif %}{% if snapshot_start_date._is_selected %}{% if snapshot_start_date._value != blank %}&f[bucket_activity.snapshot_start_date]={{ snapshot_start_date._value | url_encode }}{% endif %}{% elsif _filters['project_activity.snapshot_start_date'] != blank %}&f[bucket_activity.snapshot_start_date]={{ _filters['project_activity.snapshot_start_date'] | url_encode }}{% endif %}"
     }
     link: {
       label: "Daily Project Ingress vs Egress (Dual Line Chart)"
@@ -1689,7 +1689,7 @@ view: project_activity {
     }
     link: {
       label: "Bucket-Grouped Cross-Region Ingress Share (Bucket Region Activity)"
-      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"series_labels\":{\"bucket_region_activity.selected_measure\":\"Total Requested Region\",\"bucket_totals_summary.selected_measure\":\"Total Bucket Origin\"},\"series_cell_visualizations\":{\"bucket_region_activity.selected_measure\":{\"is_active\":true,\"palette\":{\"palette_id\":\"custom\",\"collection_id\":\"custom\",\"custom_colors\":[\"#E8F0FE\",\"#1A73E8\"]}},\"bucket_region_activity.traffic_percentage\":{\"is_active\":true,\"palette\":{\"palette_id\":\"custom\",\"collection_id\":\"custom\",\"custom_colors\":[\"#E0F7FA\",\"#2BB8CA\"]}},\"bucket_totals_summary.selected_measure\":{\"is_active\":false}},\"defaults_version\":1}' %}/explore/{{ _model._name }}/bucket_region_activity?fields=bucket_region_activity.bucket_name,project_attributes.project_id,bucket_region_activity.bucket_location,bucket_region_activity.request_location,bucket_region_activity.selected_measure,bucket_region_activity.traffic_percentage,bucket_totals_summary.selected_measure&f[bucket_region_activity.aggregate_function]=total%5E_data%5E_ingress{% if project_attributes.project_id._in_query %}{% if project_attributes.project_id._value != blank %}&f[project_attributes.project_id]={{ project_attributes.project_id._value | url_encode }}{% endif %}{% elsif _filters['project_attributes.project_id'] != blank %}&f[project_attributes.project_id]={{ _filters['project_attributes.project_id'] | url_encode }}{% endif %}{% if snapshot_start_date._in_query %}{% if snapshot_start_date._value != blank %}&f[bucket_region_activity.snapshot_start_date]={{ snapshot_start_date._value | url_encode }}{% endif %}{% elsif _filters['project_activity.snapshot_start_date'] != blank %}&f[bucket_region_activity.snapshot_start_date]={{ _filters['project_activity.snapshot_start_date'] | url_encode }}{% endif %}&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis&sorts=bucket_totals_summary.selected_measure+desc,bucket_region_activity.bucket_name+asc,bucket_region_activity.traffic_percentage+desc&limit=100"
+      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"series_labels\":{\"bucket_region_activity.selected_measure\":\"Total Requested Region\",\"bucket_totals_summary.selected_measure\":\"Total Bucket Origin\"},\"series_cell_visualizations\":{\"bucket_region_activity.selected_measure\":{\"is_active\":true,\"palette\":{\"palette_id\":\"custom\",\"collection_id\":\"custom\",\"custom_colors\":[\"#E8F0FE\",\"#1A73E8\"]}},\"bucket_region_activity.traffic_percentage\":{\"is_active\":true,\"palette\":{\"palette_id\":\"custom\",\"collection_id\":\"custom\",\"custom_colors\":[\"#E0F7FA\",\"#2BB8CA\"]}},\"bucket_totals_summary.selected_measure\":{\"is_active\":false}},\"defaults_version\":1}' %}/explore/{{ _model._name }}/bucket_region_activity?fields=bucket_region_activity.bucket_name,project_attributes.project_id,bucket_region_activity.bucket_location,bucket_region_activity.request_location,bucket_region_activity.selected_measure,bucket_region_activity.traffic_percentage,bucket_totals_summary.selected_measure&f[bucket_region_activity.aggregate_function]=total%5E_data%5E_ingress{% if project_attributes.project_id._is_selected %}{% if project_attributes.project_id._value != blank %}&f[project_attributes.project_id]={{ project_attributes.project_id._value | url_encode }}{% endif %}{% elsif _filters['project_attributes.project_id'] != blank %}&f[project_attributes.project_id]={{ _filters['project_attributes.project_id'] | url_encode }}{% endif %}{% if snapshot_start_date._is_selected %}{% if snapshot_start_date._value != blank %}&f[bucket_region_activity.snapshot_start_date]={{ snapshot_start_date._value | url_encode }}{% endif %}{% elsif _filters['project_activity.snapshot_start_date'] != blank %}&f[bucket_region_activity.snapshot_start_date]={{ _filters['project_activity.snapshot_start_date'] | url_encode }}{% endif %}&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis&sorts=bucket_totals_summary.selected_measure+desc,bucket_region_activity.bucket_name+asc,bucket_region_activity.traffic_percentage+desc&limit=100"
     }
     description: "The total volume of data uploaded or transferred into Google Cloud Storage (GCS). The unit scales dynamically based on the 'Throughput Size Unit' parameter."
   }
@@ -1716,7 +1716,7 @@ view: project_activity {
     drill_fields: [error_drill*]
     link: {
       label: "Top 25 Buckets by Total Errors (Bucket Activity)"
-      url: "{% assign vis_config = '{\"type\":\"looker_bar\",\"x_axis_gridlines\":false,\"y_axis_gridlines\":true,\"show_view_names\":false,\"show_value_labels\":true,\"legend_position\":\"center\",\"series_colors\":{\"bucket_activity.total_errors\":\"#EA4335\"},\"defaults_version\":1}' %}/explore/{{ _model._name }}/bucket_activity?fields=bucket_activity.bucket_name,bucket_activity.total_errors&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis&sorts=bucket_activity.total_errors+desc&limit=25{% if project_attributes.project_id._in_query %}{% if project_attributes.project_id._value != blank %}&f[project_attributes.project_id]={{ project_attributes.project_id._value | url_encode }}{% endif %}{% elsif _filters['project_attributes.project_id'] != blank %}&f[project_attributes.project_id]={{ _filters['project_attributes.project_id'] | url_encode }}{% endif %}{% if snapshot_start_date._in_query %}{% if snapshot_start_date._value != blank %}&f[bucket_activity.snapshot_start_date]={{ snapshot_start_date._value | url_encode }}{% endif %}{% elsif _filters['project_activity.snapshot_start_date'] != blank %}&f[bucket_activity.snapshot_start_date]={{ _filters['project_activity.snapshot_start_date'] | url_encode }}{% endif %}"
+      url: "{% assign vis_config = '{\"type\":\"looker_bar\",\"x_axis_gridlines\":false,\"y_axis_gridlines\":true,\"show_view_names\":false,\"show_value_labels\":true,\"legend_position\":\"center\",\"series_colors\":{\"bucket_activity.total_errors\":\"#EA4335\"},\"defaults_version\":1}' %}/explore/{{ _model._name }}/bucket_activity?fields=bucket_activity.bucket_name,bucket_activity.total_errors&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis&sorts=bucket_activity.total_errors+desc&limit=25{% if project_attributes.project_id._is_selected %}{% if project_attributes.project_id._value != blank %}&f[project_attributes.project_id]={{ project_attributes.project_id._value | url_encode }}{% endif %}{% elsif _filters['project_attributes.project_id'] != blank %}&f[project_attributes.project_id]={{ _filters['project_attributes.project_id'] | url_encode }}{% endif %}{% if snapshot_start_date._is_selected %}{% if snapshot_start_date._value != blank %}&f[bucket_activity.snapshot_start_date]={{ snapshot_start_date._value | url_encode }}{% endif %}{% elsif _filters['project_activity.snapshot_start_date'] != blank %}&f[bucket_activity.snapshot_start_date]={{ _filters['project_activity.snapshot_start_date'] | url_encode }}{% endif %}"
     }
     link: {
       label: "Daily Project Error Breakdown: 429 vs 403 vs 5xx (Stacked Column)"
@@ -1762,7 +1762,7 @@ view: project_activity {
     drill_fields: [operations_drill*]
     link: {
       label: "Top 25 Buckets by Requests (Bucket Activity)"
-      url: "{% assign vis_config = '{\"type\":\"looker_bar\",\"x_axis_gridlines\":false,\"y_axis_gridlines\":true,\"show_view_names\":false,\"show_value_labels\":true,\"legend_position\":\"center\",\"series_colors\":{\"bucket_activity.total_requests\":\"#1A73E8\"},\"defaults_version\":1}' %}/explore/{{ _model._name }}/bucket_activity?fields=bucket_activity.bucket_name,bucket_activity.total_requests&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis&sorts=bucket_activity.total_requests+desc&limit=25{% if project_attributes.project_id._in_query %}{% if project_attributes.project_id._value != blank %}&f[project_attributes.project_id]={{ project_attributes.project_id._value | url_encode }}{% endif %}{% elsif _filters['project_attributes.project_id'] != blank %}&f[project_attributes.project_id]={{ _filters['project_attributes.project_id'] | url_encode }}{% endif %}{% if snapshot_start_date._in_query %}{% if snapshot_start_date._value != blank %}&f[bucket_activity.snapshot_start_date]={{ snapshot_start_date._value | url_encode }}{% endif %}{% elsif _filters['project_activity.snapshot_start_date'] != blank %}&f[bucket_activity.snapshot_start_date]={{ _filters['project_activity.snapshot_start_date'] | url_encode }}{% endif %}"
+      url: "{% assign vis_config = '{\"type\":\"looker_bar\",\"x_axis_gridlines\":false,\"y_axis_gridlines\":true,\"show_view_names\":false,\"show_value_labels\":true,\"legend_position\":\"center\",\"series_colors\":{\"bucket_activity.total_requests\":\"#1A73E8\"},\"defaults_version\":1}' %}/explore/{{ _model._name }}/bucket_activity?fields=bucket_activity.bucket_name,bucket_activity.total_requests&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis&sorts=bucket_activity.total_requests+desc&limit=25{% if project_attributes.project_id._is_selected %}{% if project_attributes.project_id._value != blank %}&f[project_attributes.project_id]={{ project_attributes.project_id._value | url_encode }}{% endif %}{% elsif _filters['project_attributes.project_id'] != blank %}&f[project_attributes.project_id]={{ _filters['project_attributes.project_id'] | url_encode }}{% endif %}{% if snapshot_start_date._is_selected %}{% if snapshot_start_date._value != blank %}&f[bucket_activity.snapshot_start_date]={{ snapshot_start_date._value | url_encode }}{% endif %}{% elsif _filters['project_activity.snapshot_start_date'] != blank %}&f[bucket_activity.snapshot_start_date]={{ _filters['project_activity.snapshot_start_date'] | url_encode }}{% endif %}"
     }
     link: {
       label: "Top 25 Projects by Requests (Bar Chart)"
@@ -1987,10 +1987,10 @@ view: project_activity {
       {% if analysis_date_filter._is_filtered %}
         CASE WHEN
           ${snapshot_start_raw} >=
-            TIMESTAMP_SUB({% date_start analysis_date_filter %},
-            INTERVAL TIMESTAMP_DIFF({% date_end analysis_date_filter %}, {% date_start analysis_date_filter %}, SECOND) SECOND)
+            TIMESTAMP_SUB(CAST({% date_start analysis_date_filter %} AS TIMESTAMP),
+            INTERVAL TIMESTAMP_DIFF(CAST({% date_end analysis_date_filter %} AS TIMESTAMP), CAST({% date_start analysis_date_filter %} AS TIMESTAMP), SECOND) SECOND)
           AND
-          ${snapshot_start_raw} < {% date_start analysis_date_filter %}
+          ${snapshot_start_raw} < CAST({% date_start analysis_date_filter %} AS TIMESTAMP)
         THEN ${count429_preaggregated}
         ELSE 0
         END
@@ -2070,10 +2070,10 @@ view: project_activity {
       {% if analysis_date_filter._is_filtered %}
         CASE WHEN
           ${snapshot_start_raw} >=
-            TIMESTAMP_SUB({% date_start analysis_date_filter %},
-            INTERVAL TIMESTAMP_DIFF({% date_end analysis_date_filter %}, {% date_start analysis_date_filter %}, SECOND) SECOND)
+            TIMESTAMP_SUB(CAST({% date_start analysis_date_filter %} AS TIMESTAMP),
+            INTERVAL TIMESTAMP_DIFF(CAST({% date_end analysis_date_filter %} AS TIMESTAMP), CAST({% date_start analysis_date_filter %} AS TIMESTAMP), SECOND) SECOND)
           AND
-          ${snapshot_start_raw} < {% date_start analysis_date_filter %}
+          ${snapshot_start_raw} < CAST({% date_start analysis_date_filter %} AS TIMESTAMP)
         THEN ${count4xx_preaggregated}
         ELSE 0
         END
@@ -2218,10 +2218,10 @@ view: project_activity {
     {% if analysis_date_filter._is_filtered %}
       CASE WHEN
         ${snapshot_start_raw} >=
-          TIMESTAMP_SUB({% date_start analysis_date_filter %},
-          INTERVAL TIMESTAMP_DIFF({% date_end analysis_date_filter %}, {% date_start analysis_date_filter %}, SECOND) SECOND)
+          TIMESTAMP_SUB(CAST({% date_start analysis_date_filter %} AS TIMESTAMP),
+          INTERVAL TIMESTAMP_DIFF(CAST({% date_end analysis_date_filter %} AS TIMESTAMP), CAST({% date_start analysis_date_filter %} AS TIMESTAMP), SECOND) SECOND)
         AND
-        ${snapshot_start_raw} < {% date_start analysis_date_filter %}
+        ${snapshot_start_raw} < CAST({% date_start analysis_date_filter %} AS TIMESTAMP)
       THEN
         {% if throughput_size_unit._parameter_value == "PiB" %}
           CAST(${TABLE}.totalResponseBytes AS FLOAT64) / (POW(1024, 5))
@@ -2418,10 +2418,10 @@ view: project_activity {
         {% if analysis_date_filter._is_filtered %}
           CASE WHEN
             ${snapshot_start_raw} >=
-              TIMESTAMP_SUB({% date_start analysis_date_filter %},
-              INTERVAL TIMESTAMP_DIFF({% date_end analysis_date_filter %}, {% date_start analysis_date_filter %}, SECOND) SECOND)
+              TIMESTAMP_SUB(CAST({% date_start analysis_date_filter %} AS TIMESTAMP),
+              INTERVAL TIMESTAMP_DIFF(CAST({% date_end analysis_date_filter %} AS TIMESTAMP), CAST({% date_start analysis_date_filter %} AS TIMESTAMP), SECOND) SECOND)
             AND
-            ${snapshot_start_raw} < {% date_start analysis_date_filter %}
+            ${snapshot_start_raw} < CAST({% date_start analysis_date_filter %} AS TIMESTAMP)
           THEN
             {% if throughput_size_unit._parameter_value == "PiB" %}
               CAST(${TABLE}.totalRequestBytes AS FLOAT64) / (POW(1024, 5))
@@ -2553,10 +2553,10 @@ view: project_activity {
     {% if analysis_date_filter._is_filtered %}
       CASE WHEN
         ${snapshot_start_raw} >=
-          TIMESTAMP_SUB({% date_start analysis_date_filter %},
-          INTERVAL TIMESTAMP_DIFF({% date_end analysis_date_filter %}, {% date_start analysis_date_filter %}, SECOND) SECOND)
+          TIMESTAMP_SUB(CAST({% date_start analysis_date_filter %} AS TIMESTAMP),
+          INTERVAL TIMESTAMP_DIFF(CAST({% date_end analysis_date_filter %} AS TIMESTAMP), CAST({% date_start analysis_date_filter %} AS TIMESTAMP), SECOND) SECOND)
         AND
-        ${snapshot_start_raw} < {% date_start analysis_date_filter %}
+        ${snapshot_start_raw} < CAST({% date_start analysis_date_filter %} AS TIMESTAMP)
       THEN ${total_reads_preaggregated}
       ELSE 0
       END
@@ -2637,10 +2637,10 @@ view: project_activity {
     {% if analysis_date_filter._is_filtered %}
       CASE WHEN
         ${snapshot_start_raw} >=
-          TIMESTAMP_SUB({% date_start analysis_date_filter %},
-          INTERVAL TIMESTAMP_DIFF({% date_end analysis_date_filter %}, {% date_start analysis_date_filter %}, SECOND) SECOND)
+          TIMESTAMP_SUB(CAST({% date_start analysis_date_filter %} AS TIMESTAMP),
+          INTERVAL TIMESTAMP_DIFF(CAST({% date_end analysis_date_filter %} AS TIMESTAMP), CAST({% date_start analysis_date_filter %} AS TIMESTAMP), SECOND) SECOND)
         AND
-        ${snapshot_start_raw} < {% date_start analysis_date_filter %}
+        ${snapshot_start_raw} < CAST({% date_start analysis_date_filter %} AS TIMESTAMP)
       THEN ${total_requests_preaggregated}
       ELSE 0
       END
@@ -2721,10 +2721,10 @@ view: project_activity {
       {% if analysis_date_filter._is_filtered %}
         CASE WHEN
           ${snapshot_start_raw} >=
-            TIMESTAMP_SUB({% date_start analysis_date_filter %},
-            INTERVAL TIMESTAMP_DIFF({% date_end analysis_date_filter %}, {% date_start analysis_date_filter %}, SECOND) SECOND)
+            TIMESTAMP_SUB(CAST({% date_start analysis_date_filter %} AS TIMESTAMP),
+            INTERVAL TIMESTAMP_DIFF(CAST({% date_end analysis_date_filter %} AS TIMESTAMP), CAST({% date_start analysis_date_filter %} AS TIMESTAMP), SECOND) SECOND)
           AND
-          ${snapshot_start_raw} < {% date_start analysis_date_filter %}
+          ${snapshot_start_raw} < CAST({% date_start analysis_date_filter %} AS TIMESTAMP)
         THEN ${count5xx_preaggregated}
         ELSE 0
         END
@@ -2805,10 +2805,10 @@ view: project_activity {
     {% if analysis_date_filter._is_filtered %}
       CASE WHEN
         ${snapshot_start_raw} >=
-          TIMESTAMP_SUB({% date_start analysis_date_filter %},
-          INTERVAL TIMESTAMP_DIFF({% date_end analysis_date_filter %}, {% date_start analysis_date_filter %}, SECOND) SECOND)
+          TIMESTAMP_SUB(CAST({% date_start analysis_date_filter %} AS TIMESTAMP),
+          INTERVAL TIMESTAMP_DIFF(CAST({% date_end analysis_date_filter %} AS TIMESTAMP), CAST({% date_start analysis_date_filter %} AS TIMESTAMP), SECOND) SECOND)
         AND
-        ${snapshot_start_raw} < {% date_start analysis_date_filter %}
+        ${snapshot_start_raw} < CAST({% date_start analysis_date_filter %} AS TIMESTAMP)
       THEN ${count2xx_preaggregated}
       ELSE 0
       END
@@ -2999,7 +2999,7 @@ view: project_activity {
   measure: drill_400_over_time {
     hidden: yes
     type: number
-    sql: ${total_400_error_responses} ;;
+    sql: 1 ;;
     drill_fields: [snapshot_start_date, total_400_error_responses]
     description: "Drill helper for daily project total_400_error_responses trend."
   }
@@ -3007,7 +3007,7 @@ view: project_activity {
   measure: drill_401_over_time {
     hidden: yes
     type: number
-    sql: ${total_401_error_responses} ;;
+    sql: 1 ;;
     drill_fields: [snapshot_start_date, total_401_error_responses]
     description: "Drill helper for daily project total_401_error_responses trend."
   }
@@ -3015,7 +3015,7 @@ view: project_activity {
   measure: drill_403_over_time {
     hidden: yes
     type: number
-    sql: ${total_403_error_responses} ;;
+    sql: 1 ;;
     drill_fields: [snapshot_start_date, total_403_error_responses]
     description: "Drill helper for daily project total_403_error_responses trend."
   }
@@ -3023,7 +3023,7 @@ view: project_activity {
   measure: drill_429_by_project {
     hidden: yes
     type: number
-    sql: ${total_429_error_responses} ;;
+    sql: 1 ;;
     drill_fields: [project_attributes.project_id, total_429_error_responses]
     description: "Drill helper for Top-N 429 throttled projects by Project ID (1 dim + 1 measure)."
   }
@@ -3031,7 +3031,7 @@ view: project_activity {
   measure: drill_429_over_time {
     hidden: yes
     type: number
-    sql: ${total_429_error_responses} ;;
+    sql: 1 ;;
     drill_fields: [snapshot_start_date, total_429_error_responses]
     description: "Drill helper for daily project 429 trend."
   }
@@ -3039,7 +3039,7 @@ view: project_activity {
   measure: drill_client_errors_over_time {
     hidden: yes
     type: number
-    sql: ${total_client_error_responses} ;;
+    sql: 1 ;;
     drill_fields: [snapshot_start_date, total_client_error_responses]
     description: "Drill helper for daily project total_client_error_responses trend."
   }
@@ -3047,7 +3047,7 @@ view: project_activity {
   measure: drill_deletes_over_time {
     hidden: yes
     type: number
-    sql: ${total_delete_requests} ;;
+    sql: 1 ;;
     drill_fields: [snapshot_start_date, total_delete_requests]
     description: "Drill helper for daily project total_delete_requests trend."
   }
@@ -3055,7 +3055,7 @@ view: project_activity {
   measure: drill_egress_by_project {
     hidden: yes
     type: number
-    sql: ${total_data_egress} ;;
+    sql: 1 ;;
     drill_fields: [project_attributes.project_id, total_data_egress]
     description: "Drill helper for Top-N egress projects by Project ID (1 dim + 1 measure)."
   }
@@ -3063,7 +3063,7 @@ view: project_activity {
   measure: drill_egress_over_time {
     hidden: yes
     type: number
-    sql: ${total_data_egress} ;;
+    sql: 1 ;;
     drill_fields: [snapshot_start_date, total_data_egress]
     description: "Drill helper for daily project egress trend."
   }
@@ -3071,7 +3071,7 @@ view: project_activity {
   measure: drill_egress_vs_ingress_over_time {
     hidden: yes
     type: number
-    sql: ${total_data_egress} ;;
+    sql: 1 ;;
     drill_fields: [snapshot_start_date, total_data_ingress, total_data_egress]
     description: "Drill helper for daily project ingress vs egress comparison."
   }
@@ -3079,7 +3079,7 @@ view: project_activity {
   measure: drill_error_breakdown_over_time {
     hidden: yes
     type: number
-    sql: ${total_errors} ;;
+    sql: 1 ;;
     drill_fields: [snapshot_start_date, total_429_error_responses, total_403_error_responses, total_server_error_responses]
     description: "Drill helper for daily project error breakdown (429 vs 403 vs 5xx)."
   }
@@ -3087,7 +3087,7 @@ view: project_activity {
   measure: drill_error_rate_by_project {
     hidden: yes
     type: number
-    sql: ${error_rate} ;;
+    sql: 1 ;;
     drill_fields: [project_attributes.project_id, error_rate]
     description: "Drill helper for Top-N projects by error rate using Project ID (1 dim + 1 measure)."
   }
@@ -3095,7 +3095,7 @@ view: project_activity {
   measure: drill_error_rate_over_time {
     hidden: yes
     type: number
-    sql: ${error_rate} ;;
+    sql: 1 ;;
     drill_fields: [snapshot_start_date, error_rate]
     description: "Drill helper for daily project error rate trend."
   }
@@ -3103,7 +3103,7 @@ view: project_activity {
   measure: drill_lists_over_time {
     hidden: yes
     type: number
-    sql: ${total_list_requests} ;;
+    sql: 1 ;;
     drill_fields: [snapshot_start_date, total_list_requests]
     description: "Drill helper for daily project total_list_requests trend."
   }
@@ -3111,7 +3111,7 @@ view: project_activity {
   measure: drill_pop_429_by_project {
     hidden: yes
     type: number
-    sql: ${total_429_error_responses_current} ;;
+    sql: 1 ;;
     drill_fields: [project_attributes.project_id, total_429_error_responses_current, total_429_error_responses_previous]
     description: "PoP drill helper comparing current vs previous 429 Errors across top projects."
   }
@@ -3119,7 +3119,7 @@ view: project_activity {
   measure: drill_pop_client_errors_by_project {
     hidden: yes
     type: number
-    sql: ${total_client_error_responses_current} ;;
+    sql: 1 ;;
     drill_fields: [project_attributes.project_id, total_client_error_responses_current, total_client_error_responses_previous]
     description: "PoP drill helper comparing current vs previous Client Errors (4xx) across top projects."
   }
@@ -3127,7 +3127,7 @@ view: project_activity {
   measure: drill_pop_egress_by_project {
     hidden: yes
     type: number
-    sql: ${total_data_egress_current} ;;
+    sql: 1 ;;
     drill_fields: [project_attributes.project_id, total_data_egress_current, total_data_egress_previous]
     description: "PoP drill helper comparing current vs previous Data Egress across top projects."
   }
@@ -3135,7 +3135,7 @@ view: project_activity {
   measure: drill_pop_error_rate_by_project {
     hidden: yes
     type: number
-    sql: ${error_rate_current} ;;
+    sql: 1 ;;
     drill_fields: [project_attributes.project_id, error_rate_current, error_rate_previous]
     description: "PoP drill helper comparing current vs previous Error Rate across top projects."
   }
@@ -3143,7 +3143,7 @@ view: project_activity {
   measure: drill_pop_ingress_by_project {
     hidden: yes
     type: number
-    sql: ${total_data_ingress_current} ;;
+    sql: 1 ;;
     drill_fields: [project_attributes.project_id, total_data_ingress_current, total_data_ingress_previous]
     description: "PoP drill helper comparing current vs previous Data Ingress across top projects."
   }
@@ -3151,7 +3151,7 @@ view: project_activity {
   measure: drill_pop_read_requests_by_project {
     hidden: yes
     type: number
-    sql: ${total_read_requests_current} ;;
+    sql: 1 ;;
     drill_fields: [project_attributes.project_id, total_read_requests_current, total_read_requests_previous]
     description: "PoP drill helper comparing current vs previous Read Requests across top projects."
   }
@@ -3159,7 +3159,7 @@ view: project_activity {
   measure: drill_pop_requests_by_project {
     hidden: yes
     type: number
-    sql: ${total_requests_current} ;;
+    sql: 1 ;;
     drill_fields: [project_attributes.project_id, total_requests_current, total_requests_previous]
     description: "PoP drill helper comparing current vs previous Total Requests across top projects."
   }
@@ -3167,7 +3167,7 @@ view: project_activity {
   measure: drill_pop_server_errors_by_project {
     hidden: yes
     type: number
-    sql: ${total_server_error_responses_current} ;;
+    sql: 1 ;;
     drill_fields: [project_attributes.project_id, total_server_error_responses_current, total_server_error_responses_previous]
     description: "PoP drill helper comparing current vs previous Server Errors (5xx) across top projects."
   }
@@ -3175,7 +3175,7 @@ view: project_activity {
   measure: drill_pop_success_responses_by_project {
     hidden: yes
     type: number
-    sql: ${total_success_responses_current} ;;
+    sql: 1 ;;
     drill_fields: [project_attributes.project_id, total_success_responses_current, total_success_responses_previous]
     description: "PoP drill helper comparing current vs previous Success Responses (2xx) across top projects."
   }
@@ -3183,7 +3183,7 @@ view: project_activity {
   measure: drill_reads_over_time {
     hidden: yes
     type: number
-    sql: ${total_read_requests} ;;
+    sql: 1 ;;
     drill_fields: [snapshot_start_date, total_read_requests]
     description: "Drill helper for daily project total_read_requests trend."
   }
@@ -3191,7 +3191,7 @@ view: project_activity {
   measure: drill_request_mix_over_time {
     hidden: yes
     type: number
-    sql: ${total_requests} ;;
+    sql: 1 ;;
     drill_fields: [snapshot_start_date, total_read_requests, total_update_requests, total_delete_requests, total_list_requests]
     description: "Drill helper for daily project request mix (Read/Update/Delete/List)."
   }
@@ -3199,7 +3199,7 @@ view: project_activity {
   measure: drill_requests_by_project {
     hidden: yes
     type: number
-    sql: ${total_requests} ;;
+    sql: 1 ;;
     drill_fields: [project_attributes.project_id, total_requests]
     description: "Drill helper for Top-N projects by request volume using Project ID (1 dim + 1 measure)."
   }
@@ -3207,7 +3207,7 @@ view: project_activity {
   measure: drill_requests_over_time {
     hidden: yes
     type: number
-    sql: ${total_requests} ;;
+    sql: 1 ;;
     drill_fields: [snapshot_start_date, total_requests]
     description: "Drill helper for daily project request trend."
   }
@@ -3215,7 +3215,7 @@ view: project_activity {
   measure: drill_selected_by_project {
     hidden: yes
     type: number
-    sql: ${selected_measure} ;;
+    sql: 1 ;;
     drill_fields: [project_attributes.project_id, selected_measure]
     description: "Parameter-aware drill helper for Top-N projects by selected metric using Project ID."
   }
@@ -3223,7 +3223,7 @@ view: project_activity {
   measure: drill_selected_over_time {
     hidden: yes
     type: number
-    sql: ${selected_measure} ;;
+    sql: 1 ;;
     drill_fields: [snapshot_start_date, selected_measure]
     description: "Parameter-aware drill helper for daily project selected metric trend."
   }
@@ -3231,7 +3231,7 @@ view: project_activity {
   measure: drill_server_errors_over_time {
     hidden: yes
     type: number
-    sql: ${total_server_error_responses} ;;
+    sql: 1 ;;
     drill_fields: [snapshot_start_date, total_server_error_responses]
     description: "Drill helper for daily project total_server_error_responses trend."
   }
@@ -3239,7 +3239,7 @@ view: project_activity {
   measure: drill_success_over_time {
     hidden: yes
     type: number
-    sql: ${total_success_responses} ;;
+    sql: 1 ;;
     drill_fields: [snapshot_start_date, total_success_responses]
     description: "Drill helper for daily project total_success_responses trend."
   }
@@ -3247,7 +3247,7 @@ view: project_activity {
   measure: drill_updates_over_time {
     hidden: yes
     type: number
-    sql: ${total_update_requests} ;;
+    sql: 1 ;;
     drill_fields: [snapshot_start_date, total_update_requests]
     description: "Drill helper for daily project total_update_requests trend."
   }
@@ -3255,7 +3255,7 @@ view: project_activity {
   measure: drill_writes_over_time {
     hidden: yes
     type: number
-    sql: ${total_write_requests} ;;
+    sql: 1 ;;
     drill_fields: [snapshot_start_date, total_write_requests]
     description: "Drill helper for daily project total_write_requests trend."
   }

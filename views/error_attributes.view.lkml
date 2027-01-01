@@ -205,7 +205,7 @@ view: error_attributes {
   measure: drill_errors_by_case {
     hidden: yes
     type: number
-    sql: ${total_errors} ;;
+    sql: 1 ;;
     drill_fields: [error_case, total_errors]
     description: "Drill helper for errors grouped by error case (1 dim + 1 measure)."
   }
@@ -213,7 +213,7 @@ view: error_attributes {
   measure: drill_latest_errors {
     hidden: yes
     type: number
-    sql: ${total_errors} ;;
+    sql: 1 ;;
     drill_fields: [detail*]
     description: "Drill helper for latest 100 Storage Intelligence collection errors."
   }

@@ -2,7 +2,6 @@
 - dashboard: security_and_compliance
   title: GCS Storage Intelligence - Security & Compliance
   preferred_viewer: dashboards-next
-  style: modern
   description: ''
   preferred_slug: sOhnu8RbzSYbmALfZMuvCd
   theme_name: ''
@@ -861,6 +860,8 @@
     listen:
       1 - Project name: project_attributes.project_name
       2 - Bucket name: bucket_attributes.bucket_name
+      Encryption posture - metric selection I: bucket_attributes.aggregate_function
+      3 - Storage size unit: bucket_attributes.size_unit
     row: 99
     col: 35
     width: 31
@@ -1447,6 +1448,8 @@
       1 - Project name: project_attributes.project_name
       2 - Bucket name: object_attributes.bucket_name
       Object retention profile: object_attributes.object_retention_profile
+      Retention posture - metric selection: object_attributes.aggregate_function
+      3 - Storage size unit: object_attributes.size_unit
     row: 165
     col: 0
     width: 35
