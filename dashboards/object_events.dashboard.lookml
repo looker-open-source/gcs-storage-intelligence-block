@@ -1585,7 +1585,7 @@
   - name: 1 - Request completion Time
     title: 1 - Request completion Time
     type: field_filter
-    default_value: ''
+    default_value: 7 days
     allow_multiple_values: true
     required: false
     ui_config:

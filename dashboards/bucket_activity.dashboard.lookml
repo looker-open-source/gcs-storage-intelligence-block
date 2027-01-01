@@ -1713,7 +1713,7 @@
   - name: 1 - Snapshot start date
     title: 1 - Snapshot start date
     type: field_filter
-    default_value: ''
+    default_value: 14 days
     allow_multiple_values: true
     required: false
     ui_config:

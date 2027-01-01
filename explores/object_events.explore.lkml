@@ -14,6 +14,20 @@ explore: object_events {
   persist_with: storage_intelligence_activity_datagroup
   description: "Object-level API event tracking, including creation, update, and deletion requests. Maps operational actions to project attributes for cross-functional usage analysis."
 
+  # Guard against accidental 90-day full-history scans in ad-hoc Explores when no date filter is specified
+  conditionally_filter: {
+    filters: [object_events.request_completion_date: "7 days"]
+    unless: [
+      object_events.analysis_date_filter,
+      object_events.request_completion_raw,
+      object_events.request_completion_time,
+      object_events.request_completion_week,
+      object_events.request_completion_month,
+      object_events.request_completion_quarter,
+      object_events.request_completion_year
+    ]
+  }
+
   # Prune BigQuery partitions to Current + Previous PoP window whenever analysis_date_filter is active
   sql_always_where:
     {% if object_events.analysis_date_filter._is_filtered %}
