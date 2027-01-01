@@ -2,7 +2,6 @@
 - dashboard: object_events
   title: GCS Storage Intelligence - Object Events
   preferred_viewer: dashboards-next
-  style: modern
   description: ''
   preferred_slug: ROyzRVzdNgSQlRQ6oDhwEF
   theme_name: ''

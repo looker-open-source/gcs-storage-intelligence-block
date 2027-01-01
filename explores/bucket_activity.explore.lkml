@@ -14,6 +14,27 @@ explore: bucket_activity {
   persist_with: storage_intelligence_activity_datagroup
   description: "Comprehensive view of storage bucket performance, including project metadata, top error prefixes (429s), and traffic volume (bytes/operations). Use this to analyze usage patterns and troubleshoot client errors across projects."
 
+  # Prune BigQuery partitions to Current + Previous PoP window whenever analysis_date_filter is active
+  sql_always_where:
+    {% if bucket_activity.analysis_date_filter._is_filtered %}
+      (
+        {% condition bucket_activity.analysis_date_filter %} ${bucket_activity.snapshot_start_raw} {% endcondition %}
+        OR (
+          ${bucket_activity.snapshot_start_raw} >= TIMESTAMP_SUB(
+            CAST({% date_start bucket_activity.analysis_date_filter %} AS TIMESTAMP),
+            INTERVAL TIMESTAMP_DIFF(
+              CAST({% date_end bucket_activity.analysis_date_filter %} AS TIMESTAMP),
+              CAST({% date_start bucket_activity.analysis_date_filter %} AS TIMESTAMP),
+              SECOND
+            ) SECOND
+          )
+          AND ${bucket_activity.snapshot_start_raw} < CAST({% date_start bucket_activity.analysis_date_filter %} AS TIMESTAMP)
+        )
+      )
+    {% else %}
+      1=1
+    {% endif %} ;;
+
   join: project_attributes {
     type: left_outer
     sql_on: ${bucket_activity.project} = ${project_attributes.project} ;;

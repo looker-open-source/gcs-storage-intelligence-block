@@ -89,8 +89,8 @@ view: object_contexts_catalog__filtered_contexts {
   measure: total_filtered_objects {
     hidden: yes
     label: "Total objects with contexts"
-    type: number
-    sql: COALESCE(SUM(${object_count_dim}), 0) ;;
+    type: sum
+    sql: ${object_count_dim} ;;
     drill_fields: [bucket_attributes.context_coverage_drill*]
     description: "Safely sums the filtered object counts, gracefully falling back to zero if a bucket has no matching contexts."
   }

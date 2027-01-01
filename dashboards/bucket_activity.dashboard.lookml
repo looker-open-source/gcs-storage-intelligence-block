@@ -2,7 +2,6 @@
 - dashboard: bucket_activity
   title: GCS Storage Intelligence - Bucket Activity
   preferred_viewer: dashboards-next
-  style: modern
   description: ''
   preferred_slug: kDUZATwDISsbaugqaZQM3f
   theme_name: ''

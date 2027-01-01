@@ -14,6 +14,27 @@ explore: object_events {
   persist_with: storage_intelligence_activity_datagroup
   description: "Object-level API event tracking, including creation, update, and deletion requests. Maps operational actions to project attributes for cross-functional usage analysis."
 
+  # Prune BigQuery partitions to Current + Previous PoP window whenever analysis_date_filter is active
+  sql_always_where:
+    {% if object_events.analysis_date_filter._is_filtered %}
+      (
+        {% condition object_events.analysis_date_filter %} ${object_events.request_completion_raw} {% endcondition %}
+        OR (
+          ${object_events.request_completion_raw} >= TIMESTAMP_SUB(
+            CAST({% date_start object_events.analysis_date_filter %} AS TIMESTAMP),
+            INTERVAL TIMESTAMP_DIFF(
+              CAST({% date_end object_events.analysis_date_filter %} AS TIMESTAMP),
+              CAST({% date_start object_events.analysis_date_filter %} AS TIMESTAMP),
+              SECOND
+            ) SECOND
+          )
+          AND ${object_events.request_completion_raw} < CAST({% date_start object_events.analysis_date_filter %} AS TIMESTAMP)
+        )
+      )
+    {% else %}
+      1=1
+    {% endif %} ;;
+
   join: project_attributes {
     type: left_outer
     sql_on: ${object_events.project} = ${project_attributes.project} ;;

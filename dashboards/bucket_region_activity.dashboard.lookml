@@ -2,7 +2,6 @@
 - dashboard: bucket_region_activity
   title: GCS Storage Intelligence - Bucket Region Activity
   preferred_viewer: dashboards-next
-  style: modern
   description: ''
   preferred_slug: 03XYfpAg6gzvI7yv3hFKas
   theme_name: ''

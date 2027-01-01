@@ -204,7 +204,7 @@ view: regions_information {
     type: string
     sql: ${TABLE}.geographic_area ;;
     map_layer_name: gcs_regions
-    description: "Geographic Area is derived from the bucket's location, adhering to Google Cloud Storage Single-Region location specifications. Available regions are categorized as: North America, South America, Europe, Asia, India, Indonesia, the Middle East, Australia, and Africa."
+    description: "Geographic Area derived from the bucket's Google Cloud Storage location (Single-Region, Dual-Region, or Multi-Region). Available values are categorized into 7 geographic areas: Africa, Asia Pacific (including India and Indonesia), Australia, Europe, Middle East, North America, and South America."
   }
 
   dimension: geographic_area_coordinates {

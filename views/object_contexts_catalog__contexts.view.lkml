@@ -142,7 +142,7 @@ view: object_contexts_catalog__contexts {
   measure: drill_contexts_by_key {
     hidden: yes
     type: number
-    sql: ${total_contexts} ;;
+    sql: 1 ;;
     drill_fields: [key, total_contexts]
     description: "Drill helper for Top-N context tag keys by occurrence count."
   }
@@ -150,7 +150,7 @@ view: object_contexts_catalog__contexts {
   measure: drill_contexts_over_time {
     hidden: yes
     type: number
-    sql: ${total_contexts} ;;
+    sql: 1 ;;
     drill_fields: [context_creation_date, total_contexts]
     description: "Drill helper for daily context creation trend."
   }

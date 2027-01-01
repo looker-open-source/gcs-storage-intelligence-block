@@ -41,7 +41,7 @@ view: bucket_activity {
     sql: ${TABLE}.name ;;
     link: {
       label: "Open Bucket in Google Cloud Console"
-      url: "https://console.cloud.google.com/storage/browser/{{ value | encode_uri }}{% if project_attributes.project_id._value != blank %}?project={{ project_attributes.project_id._value | url_encode }}{% endif %}"
+      url: "https://console.cloud.google.com/storage/browser/{{ value | encode_uri }}{% if project_attributes.project_id._is_selected and project_attributes.project_id._value != blank %}?project={{ project_attributes.project_id._value | url_encode }}{% endif %}"
       icon_url: "https://www.gstatic.com/images/branding/product/1x/google_cloud_48dp.png"
     }
     link: {
@@ -343,7 +343,7 @@ view: bucket_activity {
     drill_fields: [error_drill*]
     link: {
       label: "Latest 100 Failed Events HTTP >= 400 (Object Events)"
-      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}/explore/{{ _model._name }}/object_events?fields=object_events.request_completion_time,object_events.bucket_name,object_events.object_name,object_events.request_operation,object_events.response_status,object_events.error_reason,object_events.request_processing_time&f[object_events.is_error_request]=Yes{% if bucket_name._in_query %}{% if bucket_name._value != blank %}&f[object_events.bucket_name]={{ bucket_name._value | url_encode }}{% endif %}{% elsif _filters['bucket_activity.bucket_name'] != blank %}&f[object_events.bucket_name]={{ _filters['bucket_activity.bucket_name'] | url_encode }}{% endif %}{% if location._in_query %}{% if location._value != blank %}&f[object_events.location]={{ location._value | url_encode }}{% endif %}{% elsif _filters['bucket_activity.location'] != blank %}&f[object_events.location]={{ _filters['bucket_activity.location'] | url_encode }}{% endif %}{% if project_attributes.project_id._in_query %}{% if project_attributes.project_id._value != blank %}&f[project_attributes.project_id]={{ project_attributes.project_id._value | url_encode }}{% endif %}{% elsif _filters['project_attributes.project_id'] != blank %}&f[project_attributes.project_id]={{ _filters['project_attributes.project_id'] | url_encode }}{% endif %}{% if snapshot_start_date._in_query %}{% if snapshot_start_date._value != blank %}&f[object_events.request_completion_date]={{ snapshot_start_date._value | url_encode }}{% endif %}{% elsif _filters['bucket_activity.snapshot_start_date'] != blank %}&f[object_events.request_completion_date]={{ _filters['bucket_activity.snapshot_start_date'] | url_encode }}{% endif %}&sorts=object_events.request_completion_time+desc&limit=100&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis"
+      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}/explore/{{ _model._name }}/object_events?fields=object_events.request_completion_time,object_events.bucket_name,object_events.object_name,object_events.request_operation,object_events.response_status,object_events.error_reason,object_events.request_processing_time&f[object_events.is_error_request]=Yes{% if bucket_name._is_selected %}{% if bucket_name._value != blank %}&f[object_events.bucket_name]={{ bucket_name._value | url_encode }}{% endif %}{% elsif _filters['bucket_activity.bucket_name'] != blank %}&f[object_events.bucket_name]={{ _filters['bucket_activity.bucket_name'] | url_encode }}{% endif %}{% if location._is_selected %}{% if location._value != blank %}&f[object_events.location]={{ location._value | url_encode }}{% endif %}{% elsif _filters['bucket_activity.location'] != blank %}&f[object_events.location]={{ _filters['bucket_activity.location'] | url_encode }}{% endif %}{% if project_attributes.project_id._is_selected %}{% if project_attributes.project_id._value != blank %}&f[project_attributes.project_id]={{ project_attributes.project_id._value | url_encode }}{% endif %}{% elsif _filters['project_attributes.project_id'] != blank %}&f[project_attributes.project_id]={{ _filters['project_attributes.project_id'] | url_encode }}{% endif %}{% if snapshot_start_date._is_selected %}{% if snapshot_start_date._value != blank %}&f[object_events.request_completion_date]={{ snapshot_start_date._value | url_encode }}{% endif %}{% elsif _filters['bucket_activity.snapshot_start_date'] != blank %}&f[object_events.request_completion_date]={{ _filters['bucket_activity.snapshot_start_date'] | url_encode }}{% endif %}&sorts=object_events.request_completion_time+desc&limit=100&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis"
     }
     link: {
       label: "Top 25 Buckets by Error Rate (Bar Chart)"
@@ -1556,7 +1556,7 @@ view: bucket_activity {
     drill_fields: [error_drill*]
     link: {
       label: "Latest 100 HTTP 429 Events (Object Events)"
-      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}/explore/{{ _model._name }}/object_events?fields=object_events.request_completion_time,object_events.bucket_name,object_events.object_name,object_events.request_operation,object_events.response_status,object_events.error_reason,object_events.request_processing_time&f[object_events.response_status]=429{% if bucket_name._in_query %}{% if bucket_name._value != blank %}&f[object_events.bucket_name]={{ bucket_name._value | url_encode }}{% endif %}{% elsif _filters['bucket_activity.bucket_name'] != blank %}&f[object_events.bucket_name]={{ _filters['bucket_activity.bucket_name'] | url_encode }}{% endif %}{% if location._in_query %}{% if location._value != blank %}&f[object_events.location]={{ location._value | url_encode }}{% endif %}{% elsif _filters['bucket_activity.location'] != blank %}&f[object_events.location]={{ _filters['bucket_activity.location'] | url_encode }}{% endif %}{% if project_attributes.project_id._in_query %}{% if project_attributes.project_id._value != blank %}&f[project_attributes.project_id]={{ project_attributes.project_id._value | url_encode }}{% endif %}{% elsif _filters['project_attributes.project_id'] != blank %}&f[project_attributes.project_id]={{ _filters['project_attributes.project_id'] | url_encode }}{% endif %}{% if snapshot_start_date._in_query %}{% if snapshot_start_date._value != blank %}&f[object_events.request_completion_date]={{ snapshot_start_date._value | url_encode }}{% endif %}{% elsif _filters['bucket_activity.snapshot_start_date'] != blank %}&f[object_events.request_completion_date]={{ _filters['bucket_activity.snapshot_start_date'] | url_encode }}{% endif %}&sorts=object_events.request_completion_time+desc&limit=100&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis"
+      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}/explore/{{ _model._name }}/object_events?fields=object_events.request_completion_time,object_events.bucket_name,object_events.object_name,object_events.request_operation,object_events.response_status,object_events.error_reason,object_events.request_processing_time&f[object_events.response_status]=429{% if bucket_name._is_selected %}{% if bucket_name._value != blank %}&f[object_events.bucket_name]={{ bucket_name._value | url_encode }}{% endif %}{% elsif _filters['bucket_activity.bucket_name'] != blank %}&f[object_events.bucket_name]={{ _filters['bucket_activity.bucket_name'] | url_encode }}{% endif %}{% if location._is_selected %}{% if location._value != blank %}&f[object_events.location]={{ location._value | url_encode }}{% endif %}{% elsif _filters['bucket_activity.location'] != blank %}&f[object_events.location]={{ _filters['bucket_activity.location'] | url_encode }}{% endif %}{% if project_attributes.project_id._is_selected %}{% if project_attributes.project_id._value != blank %}&f[project_attributes.project_id]={{ project_attributes.project_id._value | url_encode }}{% endif %}{% elsif _filters['project_attributes.project_id'] != blank %}&f[project_attributes.project_id]={{ _filters['project_attributes.project_id'] | url_encode }}{% endif %}{% if snapshot_start_date._is_selected %}{% if snapshot_start_date._value != blank %}&f[object_events.request_completion_date]={{ snapshot_start_date._value | url_encode }}{% endif %}{% elsif _filters['bucket_activity.snapshot_start_date'] != blank %}&f[object_events.request_completion_date]={{ _filters['bucket_activity.snapshot_start_date'] | url_encode }}{% endif %}&sorts=object_events.request_completion_time+desc&limit=100&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis"
     }
     link: {
       label: "Top 25 Throttled Buckets (Bar Chart)"
@@ -1582,7 +1582,7 @@ view: bucket_activity {
     drill_fields: [error_drill*]
     link: {
       label: "Latest 100 Client Error Events HTTP 4xx (Object Events)"
-      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}/explore/{{ _model._name }}/object_events?fields=object_events.request_completion_time,object_events.bucket_name,object_events.object_name,object_events.request_operation,object_events.response_status,object_events.error_reason,object_events.request_processing_time&f[object_events.response_status]=%3E%3D400%20AND%20%3C500{% if bucket_name._in_query %}{% if bucket_name._value != blank %}&f[object_events.bucket_name]={{ bucket_name._value | url_encode }}{% endif %}{% elsif _filters['bucket_activity.bucket_name'] != blank %}&f[object_events.bucket_name]={{ _filters['bucket_activity.bucket_name'] | url_encode }}{% endif %}{% if location._in_query %}{% if location._value != blank %}&f[object_events.location]={{ location._value | url_encode }}{% endif %}{% elsif _filters['bucket_activity.location'] != blank %}&f[object_events.location]={{ _filters['bucket_activity.location'] | url_encode }}{% endif %}{% if project_attributes.project_id._in_query %}{% if project_attributes.project_id._value != blank %}&f[project_attributes.project_id]={{ project_attributes.project_id._value | url_encode }}{% endif %}{% elsif _filters['project_attributes.project_id'] != blank %}&f[project_attributes.project_id]={{ _filters['project_attributes.project_id'] | url_encode }}{% endif %}{% if snapshot_start_date._in_query %}{% if snapshot_start_date._value != blank %}&f[object_events.request_completion_date]={{ snapshot_start_date._value | url_encode }}{% endif %}{% elsif _filters['bucket_activity.snapshot_start_date'] != blank %}&f[object_events.request_completion_date]={{ _filters['bucket_activity.snapshot_start_date'] | url_encode }}{% endif %}&sorts=object_events.request_completion_time+desc&limit=100&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis"
+      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}/explore/{{ _model._name }}/object_events?fields=object_events.request_completion_time,object_events.bucket_name,object_events.object_name,object_events.request_operation,object_events.response_status,object_events.error_reason,object_events.request_processing_time&f[object_events.response_status]=%3E%3D400%20AND%20%3C500{% if bucket_name._is_selected %}{% if bucket_name._value != blank %}&f[object_events.bucket_name]={{ bucket_name._value | url_encode }}{% endif %}{% elsif _filters['bucket_activity.bucket_name'] != blank %}&f[object_events.bucket_name]={{ _filters['bucket_activity.bucket_name'] | url_encode }}{% endif %}{% if location._is_selected %}{% if location._value != blank %}&f[object_events.location]={{ location._value | url_encode }}{% endif %}{% elsif _filters['bucket_activity.location'] != blank %}&f[object_events.location]={{ _filters['bucket_activity.location'] | url_encode }}{% endif %}{% if project_attributes.project_id._is_selected %}{% if project_attributes.project_id._value != blank %}&f[project_attributes.project_id]={{ project_attributes.project_id._value | url_encode }}{% endif %}{% elsif _filters['project_attributes.project_id'] != blank %}&f[project_attributes.project_id]={{ _filters['project_attributes.project_id'] | url_encode }}{% endif %}{% if snapshot_start_date._is_selected %}{% if snapshot_start_date._value != blank %}&f[object_events.request_completion_date]={{ snapshot_start_date._value | url_encode }}{% endif %}{% elsif _filters['bucket_activity.snapshot_start_date'] != blank %}&f[object_events.request_completion_date]={{ _filters['bucket_activity.snapshot_start_date'] | url_encode }}{% endif %}&sorts=object_events.request_completion_time+desc&limit=100&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis"
     }
     link: {
       label: "Daily Client Error (4xx) Trend (Line Chart)"
@@ -1671,7 +1671,7 @@ view: bucket_activity {
     drill_fields: [throughput_drill*]
     link: {
       label: "Bucket-Grouped Cross-Region Egress Share (Bucket Region Activity)"
-      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"series_labels\":{\"bucket_region_activity.selected_measure\":\"Total Requested Region\",\"bucket_totals_summary.selected_measure\":\"Total Bucket Origin\"},\"series_cell_visualizations\":{\"bucket_region_activity.selected_measure\":{\"is_active\":true,\"palette\":{\"palette_id\":\"custom\",\"collection_id\":\"custom\",\"custom_colors\":[\"#E8F0FE\",\"#1A73E8\"]}},\"bucket_region_activity.traffic_percentage\":{\"is_active\":true,\"palette\":{\"palette_id\":\"custom\",\"collection_id\":\"custom\",\"custom_colors\":[\"#E0F7FA\",\"#2BB8CA\"]}},\"bucket_totals_summary.selected_measure\":{\"is_active\":false}},\"defaults_version\":1}' %}/explore/{{ _model._name }}/bucket_region_activity?fields=bucket_region_activity.bucket_name,project_attributes.project_id,bucket_region_activity.bucket_location,bucket_region_activity.request_location,bucket_region_activity.selected_measure,bucket_region_activity.traffic_percentage,bucket_totals_summary.selected_measure&f[bucket_region_activity.aggregate_function]=total%5E_data%5E_egress{% if bucket_name._in_query %}{% if bucket_name._value != blank %}&f[bucket_region_activity.bucket_name]={{ bucket_name._value | url_encode }}{% endif %}{% elsif _filters['bucket_activity.bucket_name'] != blank %}&f[bucket_region_activity.bucket_name]={{ _filters['bucket_activity.bucket_name'] | url_encode }}{% endif %}{% if location._in_query %}{% if location._value != blank %}&f[bucket_region_activity.bucket_location]={{ location._value | url_encode }}{% endif %}{% elsif _filters['bucket_activity.location'] != blank %}&f[bucket_region_activity.bucket_location]={{ _filters['bucket_activity.location'] | url_encode }}{% endif %}{% if project_attributes.project_id._in_query %}{% if project_attributes.project_id._value != blank %}&f[project_attributes.project_id]={{ project_attributes.project_id._value | url_encode }}{% endif %}{% elsif _filters['project_attributes.project_id'] != blank %}&f[project_attributes.project_id]={{ _filters['project_attributes.project_id'] | url_encode }}{% endif %}{% if snapshot_start_date._in_query %}{% if snapshot_start_date._value != blank %}&f[bucket_region_activity.snapshot_start_date]={{ snapshot_start_date._value | url_encode }}{% endif %}{% elsif _filters['bucket_activity.snapshot_start_date'] != blank %}&f[bucket_region_activity.snapshot_start_date]={{ _filters['bucket_activity.snapshot_start_date'] | url_encode }}{% endif %}&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis&sorts=bucket_totals_summary.selected_measure+desc,bucket_region_activity.bucket_name+asc,bucket_region_activity.traffic_percentage+desc&limit=100"
+      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"series_labels\":{\"bucket_region_activity.selected_measure\":\"Total Requested Region\",\"bucket_totals_summary.selected_measure\":\"Total Bucket Origin\"},\"series_cell_visualizations\":{\"bucket_region_activity.selected_measure\":{\"is_active\":true,\"palette\":{\"palette_id\":\"custom\",\"collection_id\":\"custom\",\"custom_colors\":[\"#E8F0FE\",\"#1A73E8\"]}},\"bucket_region_activity.traffic_percentage\":{\"is_active\":true,\"palette\":{\"palette_id\":\"custom\",\"collection_id\":\"custom\",\"custom_colors\":[\"#E0F7FA\",\"#2BB8CA\"]}},\"bucket_totals_summary.selected_measure\":{\"is_active\":false}},\"defaults_version\":1}' %}/explore/{{ _model._name }}/bucket_region_activity?fields=bucket_region_activity.bucket_name,project_attributes.project_id,bucket_region_activity.bucket_location,bucket_region_activity.request_location,bucket_region_activity.selected_measure,bucket_region_activity.traffic_percentage,bucket_totals_summary.selected_measure&f[bucket_region_activity.aggregate_function]=total%5E_data%5E_egress{% if bucket_name._is_selected %}{% if bucket_name._value != blank %}&f[bucket_region_activity.bucket_name]={{ bucket_name._value | url_encode }}{% endif %}{% elsif _filters['bucket_activity.bucket_name'] != blank %}&f[bucket_region_activity.bucket_name]={{ _filters['bucket_activity.bucket_name'] | url_encode }}{% endif %}{% if location._is_selected %}{% if location._value != blank %}&f[bucket_region_activity.bucket_location]={{ location._value | url_encode }}{% endif %}{% elsif _filters['bucket_activity.location'] != blank %}&f[bucket_region_activity.bucket_location]={{ _filters['bucket_activity.location'] | url_encode }}{% endif %}{% if project_attributes.project_id._is_selected %}{% if project_attributes.project_id._value != blank %}&f[project_attributes.project_id]={{ project_attributes.project_id._value | url_encode }}{% endif %}{% elsif _filters['project_attributes.project_id'] != blank %}&f[project_attributes.project_id]={{ _filters['project_attributes.project_id'] | url_encode }}{% endif %}{% if snapshot_start_date._is_selected %}{% if snapshot_start_date._value != blank %}&f[bucket_region_activity.snapshot_start_date]={{ snapshot_start_date._value | url_encode }}{% endif %}{% elsif _filters['bucket_activity.snapshot_start_date'] != blank %}&f[bucket_region_activity.snapshot_start_date]={{ _filters['bucket_activity.snapshot_start_date'] | url_encode }}{% endif %}&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis&sorts=bucket_totals_summary.selected_measure+desc,bucket_region_activity.bucket_name+asc,bucket_region_activity.traffic_percentage+desc&limit=100"
     }
     link: {
       label: "Top 25 Buckets by Egress (Bar Chart)"
@@ -1761,7 +1761,7 @@ view: bucket_activity {
     }
     link: {
       label: "Bucket-Grouped Cross-Region Ingress Share (Bucket Region Activity)"
-      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"series_labels\":{\"bucket_region_activity.selected_measure\":\"Total Requested Region\",\"bucket_totals_summary.selected_measure\":\"Total Bucket Origin\"},\"series_cell_visualizations\":{\"bucket_region_activity.selected_measure\":{\"is_active\":true,\"palette\":{\"palette_id\":\"custom\",\"collection_id\":\"custom\",\"custom_colors\":[\"#E8F0FE\",\"#1A73E8\"]}},\"bucket_region_activity.traffic_percentage\":{\"is_active\":true,\"palette\":{\"palette_id\":\"custom\",\"collection_id\":\"custom\",\"custom_colors\":[\"#E0F7FA\",\"#2BB8CA\"]}},\"bucket_totals_summary.selected_measure\":{\"is_active\":false}},\"defaults_version\":1}' %}/explore/{{ _model._name }}/bucket_region_activity?fields=bucket_region_activity.bucket_name,project_attributes.project_id,bucket_region_activity.bucket_location,bucket_region_activity.request_location,bucket_region_activity.selected_measure,bucket_region_activity.traffic_percentage,bucket_totals_summary.selected_measure&f[bucket_region_activity.aggregate_function]=total%5E_data%5E_ingress{% if bucket_name._in_query %}{% if bucket_name._value != blank %}&f[bucket_region_activity.bucket_name]={{ bucket_name._value | url_encode }}{% endif %}{% elsif _filters['bucket_activity.bucket_name'] != blank %}&f[bucket_region_activity.bucket_name]={{ _filters['bucket_activity.bucket_name'] | url_encode }}{% endif %}{% if location._in_query %}{% if location._value != blank %}&f[bucket_region_activity.bucket_location]={{ location._value | url_encode }}{% endif %}{% elsif _filters['bucket_activity.location'] != blank %}&f[bucket_region_activity.bucket_location]={{ _filters['bucket_activity.location'] | url_encode }}{% endif %}{% if project_attributes.project_id._in_query %}{% if project_attributes.project_id._value != blank %}&f[project_attributes.project_id]={{ project_attributes.project_id._value | url_encode }}{% endif %}{% elsif _filters['project_attributes.project_id'] != blank %}&f[project_attributes.project_id]={{ _filters['project_attributes.project_id'] | url_encode }}{% endif %}{% if snapshot_start_date._in_query %}{% if snapshot_start_date._value != blank %}&f[bucket_region_activity.snapshot_start_date]={{ snapshot_start_date._value | url_encode }}{% endif %}{% elsif _filters['bucket_activity.snapshot_start_date'] != blank %}&f[bucket_region_activity.snapshot_start_date]={{ _filters['bucket_activity.snapshot_start_date'] | url_encode }}{% endif %}&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis&sorts=bucket_totals_summary.selected_measure+desc,bucket_region_activity.bucket_name+asc,bucket_region_activity.traffic_percentage+desc&limit=100"
+      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"series_labels\":{\"bucket_region_activity.selected_measure\":\"Total Requested Region\",\"bucket_totals_summary.selected_measure\":\"Total Bucket Origin\"},\"series_cell_visualizations\":{\"bucket_region_activity.selected_measure\":{\"is_active\":true,\"palette\":{\"palette_id\":\"custom\",\"collection_id\":\"custom\",\"custom_colors\":[\"#E8F0FE\",\"#1A73E8\"]}},\"bucket_region_activity.traffic_percentage\":{\"is_active\":true,\"palette\":{\"palette_id\":\"custom\",\"collection_id\":\"custom\",\"custom_colors\":[\"#E0F7FA\",\"#2BB8CA\"]}},\"bucket_totals_summary.selected_measure\":{\"is_active\":false}},\"defaults_version\":1}' %}/explore/{{ _model._name }}/bucket_region_activity?fields=bucket_region_activity.bucket_name,project_attributes.project_id,bucket_region_activity.bucket_location,bucket_region_activity.request_location,bucket_region_activity.selected_measure,bucket_region_activity.traffic_percentage,bucket_totals_summary.selected_measure&f[bucket_region_activity.aggregate_function]=total%5E_data%5E_ingress{% if bucket_name._is_selected %}{% if bucket_name._value != blank %}&f[bucket_region_activity.bucket_name]={{ bucket_name._value | url_encode }}{% endif %}{% elsif _filters['bucket_activity.bucket_name'] != blank %}&f[bucket_region_activity.bucket_name]={{ _filters['bucket_activity.bucket_name'] | url_encode }}{% endif %}{% if location._is_selected %}{% if location._value != blank %}&f[bucket_region_activity.bucket_location]={{ location._value | url_encode }}{% endif %}{% elsif _filters['bucket_activity.location'] != blank %}&f[bucket_region_activity.bucket_location]={{ _filters['bucket_activity.location'] | url_encode }}{% endif %}{% if project_attributes.project_id._is_selected %}{% if project_attributes.project_id._value != blank %}&f[project_attributes.project_id]={{ project_attributes.project_id._value | url_encode }}{% endif %}{% elsif _filters['project_attributes.project_id'] != blank %}&f[project_attributes.project_id]={{ _filters['project_attributes.project_id'] | url_encode }}{% endif %}{% if snapshot_start_date._is_selected %}{% if snapshot_start_date._value != blank %}&f[bucket_region_activity.snapshot_start_date]={{ snapshot_start_date._value | url_encode }}{% endif %}{% elsif _filters['bucket_activity.snapshot_start_date'] != blank %}&f[bucket_region_activity.snapshot_start_date]={{ _filters['bucket_activity.snapshot_start_date'] | url_encode }}{% endif %}&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis&sorts=bucket_totals_summary.selected_measure+desc,bucket_region_activity.bucket_name+asc,bucket_region_activity.traffic_percentage+desc&limit=100"
     }
     description: "The total volume of data uploaded or transferred into Google Cloud Storage (GCS). The unit scales dynamically based on the 'Throughput Size Unit' parameter."
   }
@@ -1788,7 +1788,7 @@ view: bucket_activity {
     drill_fields: [error_drill*]
     link: {
       label: "Latest 100 Failed Events HTTP >= 400 (Object Events)"
-      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}/explore/{{ _model._name }}/object_events?fields=object_events.request_completion_time,object_events.bucket_name,object_events.object_name,object_events.request_operation,object_events.response_status,object_events.error_reason,object_events.request_processing_time&f[object_events.is_error_request]=Yes{% if bucket_name._in_query %}{% if bucket_name._value != blank %}&f[object_events.bucket_name]={{ bucket_name._value | url_encode }}{% endif %}{% elsif _filters['bucket_activity.bucket_name'] != blank %}&f[object_events.bucket_name]={{ _filters['bucket_activity.bucket_name'] | url_encode }}{% endif %}{% if location._in_query %}{% if location._value != blank %}&f[object_events.location]={{ location._value | url_encode }}{% endif %}{% elsif _filters['bucket_activity.location'] != blank %}&f[object_events.location]={{ _filters['bucket_activity.location'] | url_encode }}{% endif %}{% if project_attributes.project_id._in_query %}{% if project_attributes.project_id._value != blank %}&f[project_attributes.project_id]={{ project_attributes.project_id._value | url_encode }}{% endif %}{% elsif _filters['project_attributes.project_id'] != blank %}&f[project_attributes.project_id]={{ _filters['project_attributes.project_id'] | url_encode }}{% endif %}{% if snapshot_start_date._in_query %}{% if snapshot_start_date._value != blank %}&f[object_events.request_completion_date]={{ snapshot_start_date._value | url_encode }}{% endif %}{% elsif _filters['bucket_activity.snapshot_start_date'] != blank %}&f[object_events.request_completion_date]={{ _filters['bucket_activity.snapshot_start_date'] | url_encode }}{% endif %}&sorts=object_events.request_completion_time+desc&limit=100&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis"
+      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}/explore/{{ _model._name }}/object_events?fields=object_events.request_completion_time,object_events.bucket_name,object_events.object_name,object_events.request_operation,object_events.response_status,object_events.error_reason,object_events.request_processing_time&f[object_events.is_error_request]=Yes{% if bucket_name._is_selected %}{% if bucket_name._value != blank %}&f[object_events.bucket_name]={{ bucket_name._value | url_encode }}{% endif %}{% elsif _filters['bucket_activity.bucket_name'] != blank %}&f[object_events.bucket_name]={{ _filters['bucket_activity.bucket_name'] | url_encode }}{% endif %}{% if location._is_selected %}{% if location._value != blank %}&f[object_events.location]={{ location._value | url_encode }}{% endif %}{% elsif _filters['bucket_activity.location'] != blank %}&f[object_events.location]={{ _filters['bucket_activity.location'] | url_encode }}{% endif %}{% if project_attributes.project_id._is_selected %}{% if project_attributes.project_id._value != blank %}&f[project_attributes.project_id]={{ project_attributes.project_id._value | url_encode }}{% endif %}{% elsif _filters['project_attributes.project_id'] != blank %}&f[project_attributes.project_id]={{ _filters['project_attributes.project_id'] | url_encode }}{% endif %}{% if snapshot_start_date._is_selected %}{% if snapshot_start_date._value != blank %}&f[object_events.request_completion_date]={{ snapshot_start_date._value | url_encode }}{% endif %}{% elsif _filters['bucket_activity.snapshot_start_date'] != blank %}&f[object_events.request_completion_date]={{ _filters['bucket_activity.snapshot_start_date'] | url_encode }}{% endif %}&sorts=object_events.request_completion_time+desc&limit=100&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis"
     }
     link: {
       label: "Top 25 Buckets by Total Errors (Bar Chart)"
@@ -1838,7 +1838,7 @@ view: bucket_activity {
     drill_fields: [operations_drill*]
     link: {
       label: "Latest 100 Object Events (Object Events)"
-      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}/explore/{{ _model._name }}/object_events?fields=object_events.request_completion_time,object_events.bucket_name,object_events.object_name,object_events.request_operation,object_events.response_status,object_events.error_reason,object_events.request_processing_time&sorts=object_events.request_completion_time+desc&limit=100{% if bucket_name._in_query %}{% if bucket_name._value != blank %}&f[object_events.bucket_name]={{ bucket_name._value | url_encode }}{% endif %}{% elsif _filters['bucket_activity.bucket_name'] != blank %}&f[object_events.bucket_name]={{ _filters['bucket_activity.bucket_name'] | url_encode }}{% endif %}{% if location._in_query %}{% if location._value != blank %}&f[object_events.location]={{ location._value | url_encode }}{% endif %}{% elsif _filters['bucket_activity.location'] != blank %}&f[object_events.location]={{ _filters['bucket_activity.location'] | url_encode }}{% endif %}{% if project_attributes.project_id._in_query %}{% if project_attributes.project_id._value != blank %}&f[project_attributes.project_id]={{ project_attributes.project_id._value | url_encode }}{% endif %}{% elsif _filters['project_attributes.project_id'] != blank %}&f[project_attributes.project_id]={{ _filters['project_attributes.project_id'] | url_encode }}{% endif %}{% if snapshot_start_date._in_query %}{% if snapshot_start_date._value != blank %}&f[object_events.request_completion_date]={{ snapshot_start_date._value | url_encode }}{% endif %}{% elsif _filters['bucket_activity.snapshot_start_date'] != blank %}&f[object_events.request_completion_date]={{ _filters['bucket_activity.snapshot_start_date'] | url_encode }}{% endif %}&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis"
+      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}/explore/{{ _model._name }}/object_events?fields=object_events.request_completion_time,object_events.bucket_name,object_events.object_name,object_events.request_operation,object_events.response_status,object_events.error_reason,object_events.request_processing_time&sorts=object_events.request_completion_time+desc&limit=100{% if bucket_name._is_selected %}{% if bucket_name._value != blank %}&f[object_events.bucket_name]={{ bucket_name._value | url_encode }}{% endif %}{% elsif _filters['bucket_activity.bucket_name'] != blank %}&f[object_events.bucket_name]={{ _filters['bucket_activity.bucket_name'] | url_encode }}{% endif %}{% if location._is_selected %}{% if location._value != blank %}&f[object_events.location]={{ location._value | url_encode }}{% endif %}{% elsif _filters['bucket_activity.location'] != blank %}&f[object_events.location]={{ _filters['bucket_activity.location'] | url_encode }}{% endif %}{% if project_attributes.project_id._is_selected %}{% if project_attributes.project_id._value != blank %}&f[project_attributes.project_id]={{ project_attributes.project_id._value | url_encode }}{% endif %}{% elsif _filters['project_attributes.project_id'] != blank %}&f[project_attributes.project_id]={{ _filters['project_attributes.project_id'] | url_encode }}{% endif %}{% if snapshot_start_date._is_selected %}{% if snapshot_start_date._value != blank %}&f[object_events.request_completion_date]={{ snapshot_start_date._value | url_encode }}{% endif %}{% elsif _filters['bucket_activity.snapshot_start_date'] != blank %}&f[object_events.request_completion_date]={{ _filters['bucket_activity.snapshot_start_date'] | url_encode }}{% endif %}&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis"
     }
     link: {
       label: "Top 25 Buckets by Requests (Bar Chart)"
@@ -1882,7 +1882,7 @@ view: bucket_activity {
     drill_fields: [error_drill*]
     link: {
       label: "Latest 100 Server Error Events HTTP >= 500 (Object Events)"
-      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}/explore/{{ _model._name }}/object_events?fields=object_events.request_completion_time,object_events.bucket_name,object_events.object_name,object_events.request_operation,object_events.response_status,object_events.request_host,object_events.request_processing_time&f[object_events.response_status]=%3E%3D500{% if bucket_name._in_query %}{% if bucket_name._value != blank %}&f[object_events.bucket_name]={{ bucket_name._value | url_encode }}{% endif %}{% elsif _filters['bucket_activity.bucket_name'] != blank %}&f[object_events.bucket_name]={{ _filters['bucket_activity.bucket_name'] | url_encode }}{% endif %}{% if location._in_query %}{% if location._value != blank %}&f[object_events.location]={{ location._value | url_encode }}{% endif %}{% elsif _filters['bucket_activity.location'] != blank %}&f[object_events.location]={{ _filters['bucket_activity.location'] | url_encode }}{% endif %}{% if project_attributes.project_id._in_query %}{% if project_attributes.project_id._value != blank %}&f[project_attributes.project_id]={{ project_attributes.project_id._value | url_encode }}{% endif %}{% elsif _filters['project_attributes.project_id'] != blank %}&f[project_attributes.project_id]={{ _filters['project_attributes.project_id'] | url_encode }}{% endif %}{% if snapshot_start_date._in_query %}{% if snapshot_start_date._value != blank %}&f[object_events.request_completion_date]={{ snapshot_start_date._value | url_encode }}{% endif %}{% elsif _filters['bucket_activity.snapshot_start_date'] != blank %}&f[object_events.request_completion_date]={{ _filters['bucket_activity.snapshot_start_date'] | url_encode }}{% endif %}&sorts=object_events.request_completion_time+desc&limit=100&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis"
+      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}/explore/{{ _model._name }}/object_events?fields=object_events.request_completion_time,object_events.bucket_name,object_events.object_name,object_events.request_operation,object_events.response_status,object_events.request_host,object_events.request_processing_time&f[object_events.response_status]=%3E%3D500{% if bucket_name._is_selected %}{% if bucket_name._value != blank %}&f[object_events.bucket_name]={{ bucket_name._value | url_encode }}{% endif %}{% elsif _filters['bucket_activity.bucket_name'] != blank %}&f[object_events.bucket_name]={{ _filters['bucket_activity.bucket_name'] | url_encode }}{% endif %}{% if location._is_selected %}{% if location._value != blank %}&f[object_events.location]={{ location._value | url_encode }}{% endif %}{% elsif _filters['bucket_activity.location'] != blank %}&f[object_events.location]={{ _filters['bucket_activity.location'] | url_encode }}{% endif %}{% if project_attributes.project_id._is_selected %}{% if project_attributes.project_id._value != blank %}&f[project_attributes.project_id]={{ project_attributes.project_id._value | url_encode }}{% endif %}{% elsif _filters['project_attributes.project_id'] != blank %}&f[project_attributes.project_id]={{ _filters['project_attributes.project_id'] | url_encode }}{% endif %}{% if snapshot_start_date._is_selected %}{% if snapshot_start_date._value != blank %}&f[object_events.request_completion_date]={{ snapshot_start_date._value | url_encode }}{% endif %}{% elsif _filters['bucket_activity.snapshot_start_date'] != blank %}&f[object_events.request_completion_date]={{ _filters['bucket_activity.snapshot_start_date'] | url_encode }}{% endif %}&sorts=object_events.request_completion_time+desc&limit=100&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis"
     }
     link: {
       label: "Daily Server Error (5xx) Trend (Line Chart)"
@@ -2071,10 +2071,10 @@ view: bucket_activity {
       {% if analysis_date_filter._is_filtered %}
         CASE WHEN
           ${snapshot_start_raw} >=
-            TIMESTAMP_SUB({% date_start analysis_date_filter %},
-            INTERVAL TIMESTAMP_DIFF({% date_end analysis_date_filter %}, {% date_start analysis_date_filter %}, SECOND) SECOND)
+            TIMESTAMP_SUB(CAST({% date_start analysis_date_filter %} AS TIMESTAMP),
+            INTERVAL TIMESTAMP_DIFF(CAST({% date_end analysis_date_filter %} AS TIMESTAMP), CAST({% date_start analysis_date_filter %} AS TIMESTAMP), SECOND) SECOND)
           AND
-          ${snapshot_start_raw} < {% date_start analysis_date_filter %}
+          ${snapshot_start_raw} < CAST({% date_start analysis_date_filter %} AS TIMESTAMP)
         THEN ${count429_preaggregated}
         ELSE 0
         END
@@ -2154,10 +2154,10 @@ view: bucket_activity {
       {% if analysis_date_filter._is_filtered %}
         CASE WHEN
           ${snapshot_start_raw} >=
-            TIMESTAMP_SUB({% date_start analysis_date_filter %},
-            INTERVAL TIMESTAMP_DIFF({% date_end analysis_date_filter %}, {% date_start analysis_date_filter %}, SECOND) SECOND)
+            TIMESTAMP_SUB(CAST({% date_start analysis_date_filter %} AS TIMESTAMP),
+            INTERVAL TIMESTAMP_DIFF(CAST({% date_end analysis_date_filter %} AS TIMESTAMP), CAST({% date_start analysis_date_filter %} AS TIMESTAMP), SECOND) SECOND)
           AND
-          ${snapshot_start_raw} < {% date_start analysis_date_filter %}
+          ${snapshot_start_raw} < CAST({% date_start analysis_date_filter %} AS TIMESTAMP)
         THEN ${count4xx_preaggregated}
         ELSE 0
         END
@@ -2302,10 +2302,10 @@ view: bucket_activity {
     {% if analysis_date_filter._is_filtered %}
       CASE WHEN
         ${snapshot_start_raw} >=
-          TIMESTAMP_SUB({% date_start analysis_date_filter %},
-          INTERVAL TIMESTAMP_DIFF({% date_end analysis_date_filter %}, {% date_start analysis_date_filter %}, SECOND) SECOND)
+          TIMESTAMP_SUB(CAST({% date_start analysis_date_filter %} AS TIMESTAMP),
+          INTERVAL TIMESTAMP_DIFF(CAST({% date_end analysis_date_filter %} AS TIMESTAMP), CAST({% date_start analysis_date_filter %} AS TIMESTAMP), SECOND) SECOND)
         AND
-        ${snapshot_start_raw} < {% date_start analysis_date_filter %}
+        ${snapshot_start_raw} < CAST({% date_start analysis_date_filter %} AS TIMESTAMP)
       THEN
         {% if throughput_size_unit._parameter_value == "PiB" %}
           CAST(${TABLE}.totalResponseBytes AS FLOAT64) / (POW(1024, 5))
@@ -2502,10 +2502,10 @@ view: bucket_activity {
         {% if analysis_date_filter._is_filtered %}
           CASE WHEN
             ${snapshot_start_raw} >=
-              TIMESTAMP_SUB({% date_start analysis_date_filter %},
-              INTERVAL TIMESTAMP_DIFF({% date_end analysis_date_filter %}, {% date_start analysis_date_filter %}, SECOND) SECOND)
+              TIMESTAMP_SUB(CAST({% date_start analysis_date_filter %} AS TIMESTAMP),
+              INTERVAL TIMESTAMP_DIFF(CAST({% date_end analysis_date_filter %} AS TIMESTAMP), CAST({% date_start analysis_date_filter %} AS TIMESTAMP), SECOND) SECOND)
             AND
-            ${snapshot_start_raw} < {% date_start analysis_date_filter %}
+            ${snapshot_start_raw} < CAST({% date_start analysis_date_filter %} AS TIMESTAMP)
           THEN
             {% if throughput_size_unit._parameter_value == "PiB" %}
               CAST(${TABLE}.totalRequestBytes AS FLOAT64) / (POW(1024, 5))
@@ -2637,10 +2637,10 @@ view: bucket_activity {
     {% if analysis_date_filter._is_filtered %}
       CASE WHEN
         ${snapshot_start_raw} >=
-          TIMESTAMP_SUB({% date_start analysis_date_filter %},
-          INTERVAL TIMESTAMP_DIFF({% date_end analysis_date_filter %}, {% date_start analysis_date_filter %}, SECOND) SECOND)
+          TIMESTAMP_SUB(CAST({% date_start analysis_date_filter %} AS TIMESTAMP),
+          INTERVAL TIMESTAMP_DIFF(CAST({% date_end analysis_date_filter %} AS TIMESTAMP), CAST({% date_start analysis_date_filter %} AS TIMESTAMP), SECOND) SECOND)
         AND
-        ${snapshot_start_raw} < {% date_start analysis_date_filter %}
+        ${snapshot_start_raw} < CAST({% date_start analysis_date_filter %} AS TIMESTAMP)
       THEN ${total_reads_preaggregated}
       ELSE 0
       END
@@ -2721,10 +2721,10 @@ view: bucket_activity {
     {% if analysis_date_filter._is_filtered %}
       CASE WHEN
         ${snapshot_start_raw} >=
-          TIMESTAMP_SUB({% date_start analysis_date_filter %},
-          INTERVAL TIMESTAMP_DIFF({% date_end analysis_date_filter %}, {% date_start analysis_date_filter %}, SECOND) SECOND)
+          TIMESTAMP_SUB(CAST({% date_start analysis_date_filter %} AS TIMESTAMP),
+          INTERVAL TIMESTAMP_DIFF(CAST({% date_end analysis_date_filter %} AS TIMESTAMP), CAST({% date_start analysis_date_filter %} AS TIMESTAMP), SECOND) SECOND)
         AND
-        ${snapshot_start_raw} < {% date_start analysis_date_filter %}
+        ${snapshot_start_raw} < CAST({% date_start analysis_date_filter %} AS TIMESTAMP)
       THEN ${total_requests_preaggregated}
       ELSE 0
       END
@@ -2805,10 +2805,10 @@ view: bucket_activity {
       {% if analysis_date_filter._is_filtered %}
         CASE WHEN
           ${snapshot_start_raw} >=
-            TIMESTAMP_SUB({% date_start analysis_date_filter %},
-            INTERVAL TIMESTAMP_DIFF({% date_end analysis_date_filter %}, {% date_start analysis_date_filter %}, SECOND) SECOND)
+            TIMESTAMP_SUB(CAST({% date_start analysis_date_filter %} AS TIMESTAMP),
+            INTERVAL TIMESTAMP_DIFF(CAST({% date_end analysis_date_filter %} AS TIMESTAMP), CAST({% date_start analysis_date_filter %} AS TIMESTAMP), SECOND) SECOND)
           AND
-          ${snapshot_start_raw} < {% date_start analysis_date_filter %}
+          ${snapshot_start_raw} < CAST({% date_start analysis_date_filter %} AS TIMESTAMP)
         THEN ${count5xx_preaggregated}
         ELSE 0
         END
@@ -2889,10 +2889,10 @@ view: bucket_activity {
     {% if analysis_date_filter._is_filtered %}
       CASE WHEN
         ${snapshot_start_raw} >=
-          TIMESTAMP_SUB({% date_start analysis_date_filter %},
-          INTERVAL TIMESTAMP_DIFF({% date_end analysis_date_filter %}, {% date_start analysis_date_filter %}, SECOND) SECOND)
+          TIMESTAMP_SUB(CAST({% date_start analysis_date_filter %} AS TIMESTAMP),
+          INTERVAL TIMESTAMP_DIFF(CAST({% date_end analysis_date_filter %} AS TIMESTAMP), CAST({% date_start analysis_date_filter %} AS TIMESTAMP), SECOND) SECOND)
         AND
-        ${snapshot_start_raw} < {% date_start analysis_date_filter %}
+        ${snapshot_start_raw} < CAST({% date_start analysis_date_filter %} AS TIMESTAMP)
       THEN ${count2xx_preaggregated}
       ELSE 0
       END
@@ -3083,7 +3083,7 @@ view: bucket_activity {
   measure: drill_400_over_time {
     hidden: yes
     type: number
-    sql: ${total_400_error_responses} ;;
+    sql: 1 ;;
     drill_fields: [snapshot_start_date, total_400_error_responses]
     description: "Drill helper for daily total_400_error_responses trend."
   }
@@ -3091,7 +3091,7 @@ view: bucket_activity {
   measure: drill_401_over_time {
     hidden: yes
     type: number
-    sql: ${total_401_error_responses} ;;
+    sql: 1 ;;
     drill_fields: [snapshot_start_date, total_401_error_responses]
     description: "Drill helper for daily total_401_error_responses trend."
   }
@@ -3099,7 +3099,7 @@ view: bucket_activity {
   measure: drill_403_over_time {
     hidden: yes
     type: number
-    sql: ${total_403_error_responses} ;;
+    sql: 1 ;;
     drill_fields: [snapshot_start_date, total_403_error_responses]
     description: "Drill helper for daily total_403_error_responses trend."
   }
@@ -3107,7 +3107,7 @@ view: bucket_activity {
   measure: drill_429_by_bucket {
     hidden: yes
     type: number
-    sql: ${total_429_error_responses} ;;
+    sql: 1 ;;
     drill_fields: [bucket_name, total_429_error_responses]
     description: "Drill helper for Top-N 429 throttled buckets (1 dim + 1 measure)."
   }
@@ -3115,7 +3115,7 @@ view: bucket_activity {
   measure: drill_429_hot_prefixes {
     hidden: yes
     type: number
-    sql: ${total_429_error_responses} ;;
+    sql: 1 ;;
     drill_fields: [bucket_name, bucket_activity__top_prefixes_429_errors.prefix, bucket_activity__top_prefixes_429_errors.total_errors]
     description: "Drill helper for Top-N throttled prefixes."
   }
@@ -3123,7 +3123,7 @@ view: bucket_activity {
   measure: drill_429_over_time {
     hidden: yes
     type: number
-    sql: ${total_429_error_responses} ;;
+    sql: 1 ;;
     drill_fields: [snapshot_start_date, total_429_error_responses]
     description: "Drill helper for daily 429 error trend."
   }
@@ -3131,7 +3131,7 @@ view: bucket_activity {
   measure: drill_client_errors_over_time {
     hidden: yes
     type: number
-    sql: ${total_client_error_responses} ;;
+    sql: 1 ;;
     drill_fields: [snapshot_start_date, total_client_error_responses]
     description: "Drill helper for daily total_client_error_responses trend."
   }
@@ -3139,7 +3139,7 @@ view: bucket_activity {
   measure: drill_deletes_over_time {
     hidden: yes
     type: number
-    sql: ${total_delete_requests} ;;
+    sql: 1 ;;
     drill_fields: [snapshot_start_date, total_delete_requests]
     description: "Drill helper for daily total_delete_requests trend."
   }
@@ -3147,7 +3147,7 @@ view: bucket_activity {
   measure: drill_egress_by_bucket {
     hidden: yes
     type: number
-    sql: ${total_data_egress} ;;
+    sql: 1 ;;
     drill_fields: [bucket_name, total_data_egress]
     description: "Drill helper for Top-N egress buckets (1 dim + 1 measure)."
   }
@@ -3155,7 +3155,7 @@ view: bucket_activity {
   measure: drill_egress_hot_prefixes {
     hidden: yes
     type: number
-    sql: ${total_data_egress} ;;
+    sql: 1 ;;
     drill_fields: [bucket_name, bucket_activity__top_prefixes_response_bytes.prefix, bucket_activity__top_prefixes_response_bytes.total_egress_data]
     description: "Drill helper for Top-N egress prefixes."
   }
@@ -3163,7 +3163,7 @@ view: bucket_activity {
   measure: drill_egress_over_time {
     hidden: yes
     type: number
-    sql: ${total_data_egress} ;;
+    sql: 1 ;;
     drill_fields: [snapshot_start_date, total_data_egress]
     description: "Drill helper for daily egress trend."
   }
@@ -3171,7 +3171,7 @@ view: bucket_activity {
   measure: drill_egress_vs_ingress_over_time {
     hidden: yes
     type: number
-    sql: ${total_data_egress} ;;
+    sql: 1 ;;
     drill_fields: [snapshot_start_date, total_data_ingress, total_data_egress]
     description: "Drill helper for daily same-unit ingress vs egress comparison."
   }
@@ -3179,7 +3179,7 @@ view: bucket_activity {
   measure: drill_error_breakdown_over_time {
     hidden: yes
     type: number
-    sql: ${total_errors} ;;
+    sql: 1 ;;
     drill_fields: [snapshot_start_date, total_429_error_responses, total_403_error_responses, total_server_error_responses]
     description: "Drill helper for daily error breakdown (429 vs 403 vs 5xx)."
   }
@@ -3187,7 +3187,7 @@ view: bucket_activity {
   measure: drill_error_rate_by_bucket {
     hidden: yes
     type: number
-    sql: ${error_rate} ;;
+    sql: 1 ;;
     drill_fields: [bucket_name, error_rate]
     description: "Drill helper for Top-N buckets by error rate (1 dim + 1 measure)."
   }
@@ -3195,7 +3195,7 @@ view: bucket_activity {
   measure: drill_error_rate_over_time {
     hidden: yes
     type: number
-    sql: ${error_rate} ;;
+    sql: 1 ;;
     drill_fields: [snapshot_start_date, error_rate]
     description: "Drill helper for daily error rate trend."
   }
@@ -3203,7 +3203,7 @@ view: bucket_activity {
   measure: drill_errors_by_bucket {
     hidden: yes
     type: number
-    sql: ${total_errors} ;;
+    sql: 1 ;;
     drill_fields: [bucket_name, total_errors]
     description: "Drill helper for Top-N error buckets (1 dim + 1 measure)."
   }
@@ -3211,7 +3211,7 @@ view: bucket_activity {
   measure: drill_errors_over_time {
     hidden: yes
     type: number
-    sql: ${total_errors} ;;
+    sql: 1 ;;
     drill_fields: [snapshot_start_date, total_errors]
     description: "Drill helper for daily total error trend."
   }
@@ -3219,7 +3219,7 @@ view: bucket_activity {
   measure: drill_ingress_by_bucket {
     hidden: yes
     type: number
-    sql: ${total_data_ingress} ;;
+    sql: 1 ;;
     drill_fields: [bucket_name, total_data_ingress]
     description: "Drill helper for Top-N ingress buckets (1 dim + 1 measure)."
   }
@@ -3227,7 +3227,7 @@ view: bucket_activity {
   measure: drill_ingress_hot_prefixes {
     hidden: yes
     type: number
-    sql: ${total_data_ingress} ;;
+    sql: 1 ;;
     drill_fields: [bucket_name, bucket_activity__top_prefixes_request_bytes.prefix, bucket_activity__top_prefixes_request_bytes.total_ingress_data]
     description: "Drill helper for Top-N ingress prefixes."
   }
@@ -3235,7 +3235,7 @@ view: bucket_activity {
   measure: drill_lists_over_time {
     hidden: yes
     type: number
-    sql: ${total_list_requests} ;;
+    sql: 1 ;;
     drill_fields: [snapshot_start_date, total_list_requests]
     description: "Drill helper for daily total_list_requests trend."
   }
@@ -3243,7 +3243,7 @@ view: bucket_activity {
   measure: drill_pop_429_by_bucket {
     hidden: yes
     type: number
-    sql: ${total_429_error_responses_current} ;;
+    sql: 1 ;;
     drill_fields: [bucket_name, total_429_error_responses_current, total_429_error_responses_previous]
     description: "PoP drill helper comparing current vs previous 429 Errors across top buckets."
   }
@@ -3251,7 +3251,7 @@ view: bucket_activity {
   measure: drill_pop_client_errors_by_bucket {
     hidden: yes
     type: number
-    sql: ${total_client_error_responses_current} ;;
+    sql: 1 ;;
     drill_fields: [bucket_name, total_client_error_responses_current, total_client_error_responses_previous]
     description: "PoP drill helper comparing current vs previous Client Errors (4xx) across top buckets."
   }
@@ -3259,7 +3259,7 @@ view: bucket_activity {
   measure: drill_pop_egress_by_bucket {
     hidden: yes
     type: number
-    sql: ${total_data_egress_current} ;;
+    sql: 1 ;;
     drill_fields: [bucket_name, total_data_egress_current, total_data_egress_previous]
     description: "PoP drill helper comparing current vs previous Data Egress across top buckets."
   }
@@ -3267,7 +3267,7 @@ view: bucket_activity {
   measure: drill_pop_error_rate_by_bucket {
     hidden: yes
     type: number
-    sql: ${error_rate_current} ;;
+    sql: 1 ;;
     drill_fields: [bucket_name, error_rate_current, error_rate_previous]
     description: "PoP drill helper comparing current vs previous Error Rate across top buckets."
   }
@@ -3275,7 +3275,7 @@ view: bucket_activity {
   measure: drill_pop_ingress_by_bucket {
     hidden: yes
     type: number
-    sql: ${total_data_ingress_current} ;;
+    sql: 1 ;;
     drill_fields: [bucket_name, total_data_ingress_current, total_data_ingress_previous]
     description: "PoP drill helper comparing current vs previous Data Ingress across top buckets."
   }
@@ -3283,7 +3283,7 @@ view: bucket_activity {
   measure: drill_pop_read_requests_by_bucket {
     hidden: yes
     type: number
-    sql: ${total_read_requests_current} ;;
+    sql: 1 ;;
     drill_fields: [bucket_name, total_read_requests_current, total_read_requests_previous]
     description: "PoP drill helper comparing current vs previous Read Requests across top buckets."
   }
@@ -3291,7 +3291,7 @@ view: bucket_activity {
   measure: drill_pop_requests_by_bucket {
     hidden: yes
     type: number
-    sql: ${total_requests_current} ;;
+    sql: 1 ;;
     drill_fields: [bucket_name, total_requests_current, total_requests_previous]
     description: "PoP drill helper comparing current vs previous Total Requests across top buckets."
   }
@@ -3299,7 +3299,7 @@ view: bucket_activity {
   measure: drill_pop_server_errors_by_bucket {
     hidden: yes
     type: number
-    sql: ${total_server_error_responses_current} ;;
+    sql: 1 ;;
     drill_fields: [bucket_name, total_server_error_responses_current, total_server_error_responses_previous]
     description: "PoP drill helper comparing current vs previous Server Errors (5xx) across top buckets."
   }
@@ -3307,7 +3307,7 @@ view: bucket_activity {
   measure: drill_pop_success_responses_by_bucket {
     hidden: yes
     type: number
-    sql: ${total_success_responses_current} ;;
+    sql: 1 ;;
     drill_fields: [bucket_name, total_success_responses_current, total_success_responses_previous]
     description: "PoP drill helper comparing current vs previous Success Responses (2xx) across top buckets."
   }
@@ -3315,7 +3315,7 @@ view: bucket_activity {
   measure: drill_reads_over_time {
     hidden: yes
     type: number
-    sql: ${total_read_requests} ;;
+    sql: 1 ;;
     drill_fields: [snapshot_start_date, total_read_requests]
     description: "Drill helper for daily total_read_requests trend."
   }
@@ -3323,7 +3323,7 @@ view: bucket_activity {
   measure: drill_request_mix_over_time {
     hidden: yes
     type: number
-    sql: ${total_requests} ;;
+    sql: 1 ;;
     drill_fields: [snapshot_start_date, total_read_requests, total_update_requests, total_delete_requests, total_list_requests]
     description: "Drill helper for daily request mix (Read/Update/Delete/List)."
   }
@@ -3331,7 +3331,7 @@ view: bucket_activity {
   measure: drill_requests_by_bucket {
     hidden: yes
     type: number
-    sql: ${total_requests} ;;
+    sql: 1 ;;
     drill_fields: [bucket_name, total_requests]
     description: "Drill helper for Top-N request buckets (1 dim + 1 measure)."
   }
@@ -3339,7 +3339,7 @@ view: bucket_activity {
   measure: drill_requests_hot_prefixes {
     hidden: yes
     type: number
-    sql: ${total_requests} ;;
+    sql: 1 ;;
     drill_fields: [bucket_name, bucket_activity__top_prefixes_highest_operations.prefix, bucket_activity__top_prefixes_highest_operations.total_operations]
     description: "Drill helper for Top-N highest-operation prefixes."
   }
@@ -3347,7 +3347,7 @@ view: bucket_activity {
   measure: drill_requests_over_time {
     hidden: yes
     type: number
-    sql: ${total_requests} ;;
+    sql: 1 ;;
     drill_fields: [snapshot_start_date, total_requests]
     description: "Drill helper for daily total request trend."
   }
@@ -3355,7 +3355,7 @@ view: bucket_activity {
   measure: drill_selected_by_bucket {
     hidden: yes
     type: number
-    sql: ${selected_measure} ;;
+    sql: 1 ;;
     drill_fields: [bucket_name, selected_measure]
     description: "Parameter-aware drill helper for Top-N buckets by selected metric."
   }
@@ -3363,7 +3363,7 @@ view: bucket_activity {
   measure: drill_selected_over_time {
     hidden: yes
     type: number
-    sql: ${selected_measure} ;;
+    sql: 1 ;;
     drill_fields: [snapshot_start_date, selected_measure]
     description: "Parameter-aware drill helper for daily selected metric trend."
   }
@@ -3371,7 +3371,7 @@ view: bucket_activity {
   measure: drill_server_errors_over_time {
     hidden: yes
     type: number
-    sql: ${total_server_error_responses} ;;
+    sql: 1 ;;
     drill_fields: [snapshot_start_date, total_server_error_responses]
     description: "Drill helper for daily total_server_error_responses trend."
   }
@@ -3379,7 +3379,7 @@ view: bucket_activity {
   measure: drill_success_over_time {
     hidden: yes
     type: number
-    sql: ${total_success_responses} ;;
+    sql: 1 ;;
     drill_fields: [snapshot_start_date, total_success_responses]
     description: "Drill helper for daily total_success_responses trend."
   }
@@ -3387,7 +3387,7 @@ view: bucket_activity {
   measure: drill_updates_over_time {
     hidden: yes
     type: number
-    sql: ${total_update_requests} ;;
+    sql: 1 ;;
     drill_fields: [snapshot_start_date, total_update_requests]
     description: "Drill helper for daily total_update_requests trend."
   }
@@ -3395,7 +3395,7 @@ view: bucket_activity {
   measure: drill_writes_over_time {
     hidden: yes
     type: number
-    sql: ${total_write_requests} ;;
+    sql: 1 ;;
     drill_fields: [snapshot_start_date, total_write_requests]
     description: "Drill helper for daily total_write_requests trend."
   }

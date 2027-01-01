@@ -9,12 +9,19 @@
 view: project_attributes {
   derived_table: {
     sql:
-      SELECT DISTINCT
+      SELECT
         name,
         id,
-        CAST(number AS STRING) number
+        CAST(number AS STRING) AS number
       FROM
-        `@{PROJECT_ID}.@{BIGQUERY_DATASET}.project_attributes_view` ;;
+        `@{PROJECT_ID}.@{BIGQUERY_DATASET}.project_attributes_view`
+      WHERE
+        number IS NOT NULL
+      QUALIFY
+        ROW_NUMBER() OVER (
+          PARTITION BY number
+          ORDER BY snapshotTime DESC, id DESC, name DESC
+        ) = 1 ;;
   }
 
   # --------------------------------------------------------------------------------------------------------

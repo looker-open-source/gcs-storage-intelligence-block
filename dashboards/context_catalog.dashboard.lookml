@@ -2,7 +2,6 @@
 - dashboard: context_catalog
   title: GCS Storage Intelligence - Context Catalog
   preferred_viewer: dashboards-next
-  style: modern
   description: ''
   preferred_slug: I6VNZW5MZ1oo8rGmEbt7WM
   theme_name: ''
@@ -820,6 +819,7 @@
     note_display: hover
     note_text: A Sankey diagram illustrating how object counts flow from Context Keys to their corresponding Context Values.
     listen:
+      1 - Project ID: project_attributes.project_id
       2 - Bucket name: object_contexts_catalog.bucket_name
       3 - Location: object_contexts_catalog.location
       4 - Context key: object_contexts_catalog__contexts.key

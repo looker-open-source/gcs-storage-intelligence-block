@@ -42,12 +42,12 @@ view: object_attributes {
     drill_fields: [folder, storage_class, object_encryption_type_formatted]
     link: {
       label: "Open Bucket in Google Cloud Console"
-      url: "https://console.cloud.google.com/storage/browser/{{ value | encode_uri }}{% if project_attributes.project_id._value != blank %}?project={{ project_attributes.project_id._value | url_encode }}{% endif %}"
+      url: "https://console.cloud.google.com/storage/browser/{{ value | encode_uri }}{% if project_attributes.project_id._is_selected and project_attributes.project_id._value != blank %}?project={{ project_attributes.project_id._value | url_encode }}{% endif %}"
       icon_url: "https://www.gstatic.com/images/branding/product/1x/google_cloud_48dp.png"
     }
     link: {
       label: "[Object Level] List Top 100 Objects in This Bucket"
-      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}/explore/{{ _model._name }}/object_attributes?fields=project_attributes.project_id,object_attributes.bucket_name,object_attributes.object_name,object_attributes.storage_class,object_attributes.object_encryption_type_formatted,object_attributes.read_public_access,object_attributes.size&f[object_attributes.bucket_name]={{ value | replace: '_', '^_' | url_encode }}{% if read_public_access._in_query and read_public_access._value != blank %}&f[object_attributes.read_public_access]={{ read_public_access._value | url_encode }}{% elsif _filters['object_attributes.read_public_access'] != blank %}&f[object_attributes.read_public_access]={{ _filters['object_attributes.read_public_access'] | url_encode }}{% endif %}{% if write_public_access._in_query and write_public_access._value != blank %}&f[object_attributes.write_public_access]={{ write_public_access._value | url_encode }}{% elsif _filters['object_attributes.write_public_access'] != blank %}&f[object_attributes.write_public_access]={{ _filters['object_attributes.write_public_access'] | url_encode }}{% endif %}{% if storage_class._in_query and storage_class._value != blank %}&f[object_attributes.storage_class]={{ storage_class._value | url_encode }}{% elsif _filters['object_attributes.storage_class'] != blank %}&f[object_attributes.storage_class]={{ _filters['object_attributes.storage_class'] | url_encode }}{% endif %}{% if object_encryption_type_formatted._in_query and object_encryption_type_formatted._value != blank %}&f[object_attributes.object_encryption_type_formatted]={{ object_encryption_type_formatted._value | url_encode }}{% elsif _filters['object_attributes.object_encryption_type_formatted'] != blank %}&f[object_attributes.object_encryption_type_formatted]={{ _filters['object_attributes.object_encryption_type_formatted'] | url_encode }}{% endif %}{% if object_status._in_query and object_status._value != blank %}&f[object_attributes.object_status]={{ object_status._value | url_encode }}{% elsif _filters['object_attributes.object_status'] != blank %}&f[object_attributes.object_status]={{ _filters['object_attributes.object_status'] | url_encode }}{% endif %}{% if object_retention_profile._in_query and object_retention_profile._value != blank %}&f[object_attributes.object_retention_profile]={{ object_retention_profile._value | url_encode }}{% elsif _filters['object_attributes.object_retention_profile'] != blank %}&f[object_attributes.object_retention_profile]={{ _filters['object_attributes.object_retention_profile'] | url_encode }}{% endif %}&sorts=object_attributes.size+desc&limit=100&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis"
+      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}/explore/{{ _model._name }}/object_attributes?fields=project_attributes.project_id,object_attributes.bucket_name,object_attributes.object_name,object_attributes.storage_class,object_attributes.object_encryption_type_formatted,object_attributes.read_public_access,object_attributes.size&f[object_attributes.bucket_name]={{ value | replace: '_', '^_' | url_encode }}{% if read_public_access._is_selected and read_public_access._value != blank %}&f[object_attributes.read_public_access]={{ read_public_access._value | url_encode }}{% elsif _filters['object_attributes.read_public_access'] != blank %}&f[object_attributes.read_public_access]={{ _filters['object_attributes.read_public_access'] | url_encode }}{% endif %}{% if write_public_access._is_selected and write_public_access._value != blank %}&f[object_attributes.write_public_access]={{ write_public_access._value | url_encode }}{% elsif _filters['object_attributes.write_public_access'] != blank %}&f[object_attributes.write_public_access]={{ _filters['object_attributes.write_public_access'] | url_encode }}{% endif %}{% if storage_class._is_selected and storage_class._value != blank %}&f[object_attributes.storage_class]={{ storage_class._value | url_encode }}{% elsif _filters['object_attributes.storage_class'] != blank %}&f[object_attributes.storage_class]={{ _filters['object_attributes.storage_class'] | url_encode }}{% endif %}{% if object_encryption_type_formatted._is_selected and object_encryption_type_formatted._value != blank %}&f[object_attributes.object_encryption_type_formatted]={{ object_encryption_type_formatted._value | url_encode }}{% elsif _filters['object_attributes.object_encryption_type_formatted'] != blank %}&f[object_attributes.object_encryption_type_formatted]={{ _filters['object_attributes.object_encryption_type_formatted'] | url_encode }}{% endif %}{% if object_status._is_selected and object_status._value != blank %}&f[object_attributes.object_status]={{ object_status._value | url_encode }}{% elsif _filters['object_attributes.object_status'] != blank %}&f[object_attributes.object_status]={{ _filters['object_attributes.object_status'] | url_encode }}{% endif %}{% if object_retention_profile._is_selected and object_retention_profile._value != blank %}&f[object_attributes.object_retention_profile]={{ object_retention_profile._value | url_encode }}{% elsif _filters['object_attributes.object_retention_profile'] != blank %}&f[object_attributes.object_retention_profile]={{ _filters['object_attributes.object_retention_profile'] | url_encode }}{% endif %}&sorts=object_attributes.size+desc&limit=100&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis"
     }
     link: {
       label: "[Bucket Level] Explore Bucket Configuration & Security"
@@ -177,16 +177,16 @@ view: object_attributes {
     sql: ${TABLE}.name ;;
     link: {
       label: "Open Object in Google Cloud Console"
-      url: "{% if bucket_name._in_query %}https://console.cloud.google.com/storage/browser/_details/{{ bucket_name._value | encode_uri }}/{{ value | encode_uri }}{% if project_attributes.project_id._in_query %}{% if project_attributes.project_id._value != blank %}?project={{ project_attributes.project_id._value | url_encode }}{% endif %}{% endif %}{% endif %}"
+      url: "{% if bucket_name._is_selected %}https://console.cloud.google.com/storage/browser/_details/{{ bucket_name._value | encode_uri }}/{{ value | encode_uri }}{% if project_attributes.project_id._is_selected %}{% if project_attributes.project_id._value != blank %}?project={{ project_attributes.project_id._value | url_encode }}{% endif %}{% endif %}{% endif %}"
       icon_url: "https://www.gstatic.com/images/branding/product/1x/google_cloud_48dp.png"
     }
     link: {
       label: "Inspect Recent Events for This Object (Object Events)"
-      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}/explore/{{ _model._name }}/object_events?fields=object_events.request_completion_time,object_events.bucket_name,object_events.object_name,object_events.request_operation,object_events.response_status,object_events.error_reason,object_events.request_processing_time&f[object_events.object_name]={{ value | url_encode }}&sorts=object_events.request_completion_time+desc&limit=100{% if bucket_name._in_query %}{% if bucket_name._value != blank %}&f[object_events.bucket_name]={{ bucket_name._value | url_encode }}{% endif %}{% elsif _filters['object_attributes.bucket_name'] != blank %}&f[object_events.bucket_name]={{ _filters['object_attributes.bucket_name'] | url_encode }}{% endif %}&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis"
+      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}/explore/{{ _model._name }}/object_events?fields=object_events.request_completion_time,object_events.bucket_name,object_events.object_name,object_events.request_operation,object_events.response_status,object_events.error_reason,object_events.request_processing_time&f[object_events.object_name]={{ value | url_encode }}&sorts=object_events.request_completion_time+desc&limit=100{% if bucket_name._is_selected %}{% if bucket_name._value != blank %}&f[object_events.bucket_name]={{ bucket_name._value | url_encode }}{% endif %}{% elsif _filters['object_attributes.bucket_name'] != blank %}&f[object_events.bucket_name]={{ _filters['object_attributes.bucket_name'] | url_encode }}{% endif %}&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis"
     }
     link: {
       label: "Inspect Object Contexts (Object Contexts Catalog)"
-      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}/explore/{{ _model._name }}/object_contexts_catalog?fields=object_contexts_catalog.bucket_name,object_contexts_catalog.object_name,object_contexts_catalog__contexts.key,object_contexts_catalog__contexts.value,object_contexts_catalog__contexts.context_creation_time&f[object_contexts_catalog.object_name]={{ value | url_encode }}&limit=100{% if bucket_name._in_query %}{% if bucket_name._value != blank %}&f[object_contexts_catalog.bucket_name]={{ bucket_name._value | url_encode }}{% endif %}{% elsif _filters['object_attributes.bucket_name'] != blank %}&f[object_contexts_catalog.bucket_name]={{ _filters['object_attributes.bucket_name'] | url_encode }}{% endif %}&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis"
+      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}/explore/{{ _model._name }}/object_contexts_catalog?fields=object_contexts_catalog.bucket_name,object_contexts_catalog.object_name,object_contexts_catalog__contexts.key,object_contexts_catalog__contexts.value,object_contexts_catalog__contexts.context_creation_time&f[object_contexts_catalog.object_name]={{ value | url_encode }}&limit=100{% if bucket_name._is_selected %}{% if bucket_name._value != blank %}&f[object_contexts_catalog.bucket_name]={{ bucket_name._value | url_encode }}{% endif %}{% elsif _filters['object_attributes.bucket_name'] != blank %}&f[object_contexts_catalog.bucket_name]={{ _filters['object_attributes.bucket_name'] | url_encode }}{% endif %}&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis"
     }
     description: "The name of the Google Cloud Storage (GCS) object from which data is being sourced."
   }
@@ -375,7 +375,7 @@ view: object_attributes {
     drill_fields: [object_name]
     link: {
       label: "Open Prefix in Google Cloud Console"
-      url: "{% if bucket_name._in_query and value != '-' and value != blank %}https://console.cloud.google.com/storage/browser/{{ bucket_name._value | encode_uri }}/{{ value | encode_uri | replace: '%2F', '/' }}{% if project_attributes.project_id._in_query %}{% if project_attributes.project_id._value != blank %}?project={{ project_attributes.project_id._value | url_encode }}{% endif %}{% endif %}{% endif %}"
+      url: "{% assign _proj_q = '' %}{% if project_attributes.project_id._is_selected %}{% if project_attributes.project_id._value != blank %}{% assign _proj_q = project_attributes.project_id._value | url_encode | prepend: '?project=' %}{% endif %}{% endif %}{% if bucket_name._is_selected %}{% if bucket_name._value != blank and value != '-' and value != blank %}https://console.cloud.google.com/storage/browser/{{ bucket_name._value | encode_uri }}/{{ value | encode_uri | replace: '%2F', '/' }}{{ _proj_q }}{% endif %}{% endif %}"
       icon_url: "https://www.gstatic.com/images/branding/product/1x/google_cloud_48dp.png"
     }
     description: "Indicates if the object resides within a directory structure. The folder represents the object's immediate parent directory."
@@ -520,7 +520,7 @@ view: object_attributes {
     drill_fields: [object_name]
     link: {
       label: "Open Prefix in Google Cloud Console"
-      url: "{% if bucket_name._in_query and value != '-' and value != blank %}https://console.cloud.google.com/storage/browser/{{ bucket_name._value | encode_uri }}/{{ value | encode_uri | replace: '%2F', '/' }}{% if project_attributes.project_id._in_query %}{% if project_attributes.project_id._value != blank %}?project={{ project_attributes.project_id._value | url_encode }}{% endif %}{% endif %}{% endif %}"
+      url: "{% assign _proj_q = '' %}{% if project_attributes.project_id._is_selected %}{% if project_attributes.project_id._value != blank %}{% assign _proj_q = project_attributes.project_id._value | url_encode | prepend: '?project=' %}{% endif %}{% endif %}{% if bucket_name._is_selected %}{% if bucket_name._value != blank and value != '-' and value != blank %}https://console.cloud.google.com/storage/browser/{{ bucket_name._value | encode_uri }}/{{ value | encode_uri | replace: '%2F', '/' }}{{ _proj_q }}{% endif %}{% endif %}"
       icon_url: "https://www.gstatic.com/images/branding/product/1x/google_cloud_48dp.png"
     }
     description: "The Object Prefix dimension displays folder paths up to a specified depth, allowing users to analyze data at desired folder levels. For example, selecting a Prefix Depth of 'Second' shows paths like '/sub-folder1/sub-folder2/'."
@@ -1594,11 +1594,11 @@ view: object_attributes {
 
   measure: total_public_read_storage_size {
     label: "Total storage size - public read objects"
-    type: number
+    type: sum
     hidden: yes
     value_format: "#,##0.00"
     sql:
-      SUM(CASE WHEN ${read_public_access} = 'PUBLIC' THEN
+      CASE WHEN ${read_public_access} = 'PUBLIC' THEN
         {% if size_unit._parameter_value == "PiB" %}
           ${TABLE}.size / POW(1024, 5)
         {% elsif size_unit._parameter_value == "TiB" %}
@@ -1612,7 +1612,7 @@ view: object_attributes {
         {% else %}
           ${TABLE}.size
         {% endif %}
-      ELSE 0 END) ;;
+      ELSE 0 END ;;
     description: "The total storage size of objects with Public read access."
   }
 
@@ -1889,7 +1889,7 @@ view: object_attributes {
   measure: drill_encryption_objects_detail {
     hidden: yes
     type: number
-    sql: ${total_storage_size} ;;
+    sql: 1 ;;
     drill_fields: [project_attributes.project_id, bucket_name, object_name, storage_class, object_encryption_type_formatted, size, created_date]
     description: "Object-level drill helper listing individual encrypted objects (CMEK, CSEK, or GMEK)."
   }
@@ -1897,7 +1897,7 @@ view: object_attributes {
   measure: drill_objects_by_bucket {
     hidden: yes
     type: number
-    sql: ${object_count} ;;
+    sql: 1 ;;
     drill_fields: [bucket_name, object_count]
     description: "Drill helper for Top-N buckets by object count (1 dim + 1 measure)."
   }
@@ -1905,7 +1905,7 @@ view: object_attributes {
   measure: drill_objects_by_size_unit {
     hidden: yes
     type: number
-    sql: ${object_count} ;;
+    sql: 1 ;;
     drill_fields: [object_size_unit, object_count]
     description: "Drill helper for object count by size tier (B/KiB/MiB/GiB/TiB) to expose small-file overhead."
   }
@@ -1913,7 +1913,7 @@ view: object_attributes {
   measure: drill_objects_by_storage_class {
     hidden: yes
     type: number
-    sql: ${object_count} ;;
+    sql: 1 ;;
     drill_fields: [storage_class, object_count]
     description: "Drill helper for object count by storage class (1 dim + 1 measure)."
   }
@@ -1921,7 +1921,7 @@ view: object_attributes {
   measure: drill_public_objects_detail {
     hidden: yes
     type: number
-    sql: ${total_storage_size} ;;
+    sql: 1 ;;
     drill_fields: [project_attributes.project_id, bucket_name, object_name, read_public_access, write_public_access, object_encryption_type_formatted, size]
     description: "Object-level security alert drill helper listing individual publicly readable or writable objects."
   }
@@ -1929,7 +1929,7 @@ view: object_attributes {
   measure: drill_public_read_by_bucket {
     hidden: yes
     type: number
-    sql: ${selected_public_read_metric} ;;
+    sql: 1 ;;
     drill_fields: [bucket_name, selected_public_read_metric]
     description: "Drill helper for Top-N buckets containing publicly readable objects (1 dim + 1 filtered measure)."
   }
@@ -1937,7 +1937,7 @@ view: object_attributes {
   measure: drill_public_write_by_bucket {
     hidden: yes
     type: number
-    sql: ${selected_public_write_metric} ;;
+    sql: 1 ;;
     drill_fields: [bucket_name, selected_public_write_metric]
     description: "Drill helper for Top-N buckets containing publicly writable objects (1 dim + 1 filtered measure)."
   }
@@ -1945,7 +1945,7 @@ view: object_attributes {
   measure: drill_retention_objects_detail {
     hidden: yes
     type: number
-    sql: ${total_storage_size} ;;
+    sql: 1 ;;
     drill_fields: [project_attributes.project_id, bucket_name, object_name, object_retention_profile, retain_until_time_lock_status, days_until_expiration, size]
     description: "Object-level retention compliance drill helper listing individual objects by retention status."
   }
@@ -1953,7 +1953,7 @@ view: object_attributes {
   measure: drill_selected_by_bucket {
     hidden: yes
     type: number
-    sql: ${selected_measure} ;;
+    sql: 1 ;;
     drill_fields: [bucket_name, selected_measure]
     description: "Parameter-aware drill helper for Top-N buckets by selected object metric."
   }
@@ -1961,7 +1961,7 @@ view: object_attributes {
   measure: drill_selected_by_storage_class {
     hidden: yes
     type: number
-    sql: ${selected_measure} ;;
+    sql: 1 ;;
     drill_fields: [storage_class, selected_measure]
     description: "Parameter-aware drill helper for selected object metric by storage class."
   }
@@ -1969,7 +1969,7 @@ view: object_attributes {
   measure: drill_size_by_bucket {
     hidden: yes
     type: number
-    sql: ${total_storage_size} ;;
+    sql: 1 ;;
     drill_fields: [bucket_name, total_storage_size]
     description: "Drill helper for Top-N buckets by object storage size (1 dim + 1 measure)."
   }
@@ -1977,7 +1977,7 @@ view: object_attributes {
   measure: drill_size_by_object_status {
     hidden: yes
     type: number
-    sql: ${total_storage_size} ;;
+    sql: 1 ;;
     drill_fields: [object_status, total_storage_size]
     description: "Drill helper for storage size by object status (Live vs Noncurrent vs Soft-Deleted)."
   }
@@ -1985,7 +1985,7 @@ view: object_attributes {
   measure: drill_size_by_storage_class {
     hidden: yes
     type: number
-    sql: ${total_storage_size} ;;
+    sql: 1 ;;
     drill_fields: [storage_class, total_storage_size]
     description: "Drill helper for object storage size by storage class (1 dim + 1 measure)."
   }
@@ -1993,7 +1993,7 @@ view: object_attributes {
   measure: drill_top_objects_by_size {
     hidden: yes
     type: number
-    sql: ${total_storage_size} ;;
+    sql: 1 ;;
     drill_fields: [top_objects_detail*]
     description: "Cost-safe drill helper for Top 100 largest individual objects."
   }

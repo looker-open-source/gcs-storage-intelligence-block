@@ -49,7 +49,7 @@ view: bucket_region_activity {
     drill_fields: [request_location]
     link: {
       label: "Open Bucket in Google Cloud Console"
-      url: "https://console.cloud.google.com/storage/browser/{{ value | encode_uri }}{% if project_attributes.project_id._value != blank %}?project={{ project_attributes.project_id._value | url_encode }}{% endif %}"
+      url: "https://console.cloud.google.com/storage/browser/{{ value | encode_uri }}{% if project_attributes.project_id._is_selected and project_attributes.project_id._value != blank %}?project={{ project_attributes.project_id._value | url_encode }}{% endif %}"
       icon_url: "https://www.gstatic.com/images/branding/product/1x/google_cloud_48dp.png"
     }
     link: {
@@ -382,7 +382,7 @@ view: bucket_region_activity {
     }
     link: {
       label: "Top 15 Egress Prefixes in Bucket Activity"
-      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}/explore/{{ _model._name }}/bucket_activity?fields=bucket_activity.bucket_name,bucket_activity__top_prefixes_response_bytes.prefix,bucket_activity__top_prefixes_response_bytes.total_egress_data&sorts=bucket_activity__top_prefixes_response_bytes.total_egress_data+desc&limit=15{% if bucket_name._in_query %}{% if bucket_name._value != blank %}&f[bucket_activity.bucket_name]={{ bucket_name._value | url_encode }}{% endif %}{% elsif _filters['bucket_region_activity.bucket_name'] != blank %}&f[bucket_activity.bucket_name]={{ _filters['bucket_region_activity.bucket_name'] | url_encode }}{% endif %}{% if bucket_location._in_query %}{% if bucket_location._value != blank %}&f[bucket_activity.location]={{ bucket_location._value | url_encode }}{% endif %}{% elsif _filters['bucket_region_activity.bucket_location'] != blank %}&f[bucket_activity.location]={{ _filters['bucket_region_activity.bucket_location'] | url_encode }}{% endif %}{% if project_attributes.project_id._in_query %}{% if project_attributes.project_id._value != blank %}&f[project_attributes.project_id]={{ project_attributes.project_id._value | url_encode }}{% endif %}{% elsif _filters['project_attributes.project_id'] != blank %}&f[project_attributes.project_id]={{ _filters['project_attributes.project_id'] | url_encode }}{% endif %}{% if snapshot_start_date._in_query %}{% if snapshot_start_date._value != blank %}&f[bucket_activity.snapshot_start_date]={{ snapshot_start_date._value | url_encode }}{% endif %}{% elsif _filters['bucket_region_activity.snapshot_start_date'] != blank %}&f[bucket_activity.snapshot_start_date]={{ _filters['bucket_region_activity.snapshot_start_date'] | url_encode }}{% endif %}&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis"
+      url: "{% assign vis_config = '{\"type\":\"looker_grid\",\"show_view_names\":false,\"show_row_numbers\":true,\"size_to_fit\":true,\"truncate_text\":false,\"table_theme\":\"white\",\"defaults_version\":1}' %}/explore/{{ _model._name }}/bucket_activity?fields=bucket_activity.bucket_name,bucket_activity__top_prefixes_response_bytes.prefix,bucket_activity__top_prefixes_response_bytes.total_egress_data&sorts=bucket_activity__top_prefixes_response_bytes.total_egress_data+desc&limit=15{% if bucket_name._is_selected %}{% if bucket_name._value != blank %}&f[bucket_activity.bucket_name]={{ bucket_name._value | url_encode }}{% endif %}{% elsif _filters['bucket_region_activity.bucket_name'] != blank %}&f[bucket_activity.bucket_name]={{ _filters['bucket_region_activity.bucket_name'] | url_encode }}{% endif %}{% if bucket_location._is_selected %}{% if bucket_location._value != blank %}&f[bucket_activity.location]={{ bucket_location._value | url_encode }}{% endif %}{% elsif _filters['bucket_region_activity.bucket_location'] != blank %}&f[bucket_activity.location]={{ _filters['bucket_region_activity.bucket_location'] | url_encode }}{% endif %}{% if project_attributes.project_id._is_selected %}{% if project_attributes.project_id._value != blank %}&f[project_attributes.project_id]={{ project_attributes.project_id._value | url_encode }}{% endif %}{% elsif _filters['project_attributes.project_id'] != blank %}&f[project_attributes.project_id]={{ _filters['project_attributes.project_id'] | url_encode }}{% endif %}{% if snapshot_start_date._is_selected %}{% if snapshot_start_date._value != blank %}&f[bucket_activity.snapshot_start_date]={{ snapshot_start_date._value | url_encode }}{% endif %}{% elsif _filters['bucket_region_activity.snapshot_start_date'] != blank %}&f[bucket_activity.snapshot_start_date]={{ _filters['bucket_region_activity.snapshot_start_date'] | url_encode }}{% endif %}&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis"
     }
     link: {
       label: "Top 20 Cross-Region & Outside-GCP Egress Corridors (Ranked Table)"
@@ -494,7 +494,7 @@ view: bucket_region_activity {
     }
     link: {
       label: "Single-Bucket Traffic Share by Request Region (Bar Chart)"
-      url: "{% if bucket_name._in_query and bucket_name._value != blank %}{% assign vis_config = '{\"type\":\"looker_bar\",\"x_axis_gridlines\":false,\"y_axis_gridlines\":true,\"show_view_names\":false,\"show_value_labels\":true,\"legend_position\":\"center\",\"series_colors\":{\"bucket_region_activity.traffic_percentage\":\"#2BB8CA\"},\"defaults_version\":1}' %}{{ drill_single_bucket_traffic_share._link | replace: '&limit=500', '' }}&f[bucket_region_activity.bucket_name]={{ bucket_name._value | replace: '_', '^_' | url_encode }}&f[bucket_region_activity.request_location]=&f[bucket_region_activity.aggregate_function]={{ aggregate_function._parameter_value | replace: '_', '^_' | url_encode }}&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis&sorts=bucket_region_activity.traffic_percentage+desc&limit=15{% elsif _filters['bucket_region_activity.bucket_name'] != blank %}{% unless _filters['bucket_region_activity.bucket_name'] contains ',' %}{% assign vis_config = '{\"type\":\"looker_bar\",\"x_axis_gridlines\":false,\"y_axis_gridlines\":true,\"show_view_names\":false,\"show_value_labels\":true,\"legend_position\":\"center\",\"series_colors\":{\"bucket_region_activity.traffic_percentage\":\"#2BB8CA\"},\"defaults_version\":1}' %}{{ drill_single_bucket_traffic_share._link | replace: '&limit=500', '' }}&f[bucket_region_activity.request_location]=&f[bucket_region_activity.aggregate_function]={{ aggregate_function._parameter_value | replace: '_', '^_' | url_encode }}&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis&sorts=bucket_region_activity.traffic_percentage+desc&limit=15{% endunless %}{% endif %}"
+      url: "{% if bucket_name._is_selected and bucket_name._value != blank %}{% assign vis_config = '{\"type\":\"looker_bar\",\"x_axis_gridlines\":false,\"y_axis_gridlines\":true,\"show_view_names\":false,\"show_value_labels\":true,\"legend_position\":\"center\",\"series_colors\":{\"bucket_region_activity.traffic_percentage\":\"#2BB8CA\"},\"defaults_version\":1}' %}{{ drill_single_bucket_traffic_share._link | replace: '&limit=500', '' }}&f[bucket_region_activity.bucket_name]={{ bucket_name._value | replace: '_', '^_' | url_encode }}&f[bucket_region_activity.request_location]=&f[bucket_region_activity.aggregate_function]={{ aggregate_function._parameter_value | replace: '_', '^_' | url_encode }}&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis&sorts=bucket_region_activity.traffic_percentage+desc&limit=15{% elsif _filters['bucket_region_activity.bucket_name'] != blank %}{% unless _filters['bucket_region_activity.bucket_name'] contains ',' %}{% assign vis_config = '{\"type\":\"looker_bar\",\"x_axis_gridlines\":false,\"y_axis_gridlines\":true,\"show_view_names\":false,\"show_value_labels\":true,\"legend_position\":\"center\",\"series_colors\":{\"bucket_region_activity.traffic_percentage\":\"#2BB8CA\"},\"defaults_version\":1}' %}{{ drill_single_bucket_traffic_share._link | replace: '&limit=500', '' }}&f[bucket_region_activity.request_location]=&f[bucket_region_activity.aggregate_function]={{ aggregate_function._parameter_value | replace: '_', '^_' | url_encode }}&vis_config={{ vis_config | url_encode }}&toggle=dat,pik,vis&sorts=bucket_region_activity.traffic_percentage+desc&limit=15{% endunless %}{% endif %}"
     }
     description: "The percentage of the bucket's total traffic that is attributed to this specific request location."
   }
@@ -566,10 +566,10 @@ view: bucket_region_activity {
     {% if analysis_date_filter._is_filtered %}
       CASE
         WHEN ${snapshot_start_raw} >=
-          TIMESTAMP_SUB({% date_start analysis_date_filter %},
-          INTERVAL TIMESTAMP_DIFF({% date_end analysis_date_filter %}, {% date_start analysis_date_filter %}, SECOND) SECOND)
+          TIMESTAMP_SUB(CAST({% date_start analysis_date_filter %} AS TIMESTAMP),
+          INTERVAL TIMESTAMP_DIFF(CAST({% date_end analysis_date_filter %} AS TIMESTAMP), CAST({% date_start analysis_date_filter %} AS TIMESTAMP), SECOND) SECOND)
         AND
-          ${snapshot_start_raw} < {% date_start analysis_date_filter %}
+          ${snapshot_start_raw} < CAST({% date_start analysis_date_filter %} AS TIMESTAMP)
         THEN ${bucket_name}
       END
     {% else %}
@@ -721,10 +721,10 @@ view: bucket_region_activity {
     {% if analysis_date_filter._is_filtered %}
       CASE WHEN
         ${snapshot_start_raw} >=
-          TIMESTAMP_SUB({% date_start analysis_date_filter %},
-          INTERVAL TIMESTAMP_DIFF({% date_end analysis_date_filter %}, {% date_start analysis_date_filter %}, SECOND) SECOND)
+          TIMESTAMP_SUB(CAST({% date_start analysis_date_filter %} AS TIMESTAMP),
+          INTERVAL TIMESTAMP_DIFF(CAST({% date_end analysis_date_filter %} AS TIMESTAMP), CAST({% date_start analysis_date_filter %} AS TIMESTAMP), SECOND) SECOND)
         AND
-        ${snapshot_start_raw} < {% date_start analysis_date_filter %}
+        ${snapshot_start_raw} < CAST({% date_start analysis_date_filter %} AS TIMESTAMP)
       THEN
         {% if throughput_size_unit._parameter_value == "PiB" %}
           CAST(${TABLE}.responseBytes AS FLOAT64) / (POW(1024, 5))
@@ -921,10 +921,10 @@ view: bucket_region_activity {
         {% if analysis_date_filter._is_filtered %}
           CASE WHEN
             ${snapshot_start_raw} >=
-              TIMESTAMP_SUB({% date_start analysis_date_filter %},
-              INTERVAL TIMESTAMP_DIFF({% date_end analysis_date_filter %}, {% date_start analysis_date_filter %}, SECOND) SECOND)
+              TIMESTAMP_SUB(CAST({% date_start analysis_date_filter %} AS TIMESTAMP),
+              INTERVAL TIMESTAMP_DIFF(CAST({% date_end analysis_date_filter %} AS TIMESTAMP), CAST({% date_start analysis_date_filter %} AS TIMESTAMP), SECOND) SECOND)
             AND
-            ${snapshot_start_raw} < {% date_start analysis_date_filter %}
+            ${snapshot_start_raw} < CAST({% date_start analysis_date_filter %} AS TIMESTAMP)
           THEN
             {% if throughput_size_unit._parameter_value == "PiB" %}
               CAST(${TABLE}.requestBytes AS FLOAT64) / (POW(1024, 5))
@@ -1047,10 +1047,10 @@ view: bucket_region_activity {
     {% if analysis_date_filter._is_filtered %}
       CASE
         WHEN ${snapshot_start_raw} >=
-          TIMESTAMP_SUB({% date_start analysis_date_filter %},
-          INTERVAL TIMESTAMP_DIFF({% date_end analysis_date_filter %}, {% date_start analysis_date_filter %}, SECOND) SECOND)
+          TIMESTAMP_SUB(CAST({% date_start analysis_date_filter %} AS TIMESTAMP),
+          INTERVAL TIMESTAMP_DIFF(CAST({% date_end analysis_date_filter %} AS TIMESTAMP), CAST({% date_start analysis_date_filter %} AS TIMESTAMP), SECOND) SECOND)
         AND
-          ${snapshot_start_raw} < {% date_start analysis_date_filter %}
+          ${snapshot_start_raw} < CAST({% date_start analysis_date_filter %} AS TIMESTAMP)
         THEN ${request_location}
       END
     {% else %}
@@ -1145,7 +1145,7 @@ view: bucket_region_activity {
   measure: drill_egress_by_bucket {
     hidden: yes
     type: number
-    sql: ${total_data_egress} ;;
+    sql: 1 ;;
     drill_fields: [bucket_name, total_data_egress]
     description: "Drill helper for Top-N cross-region egress buckets (1 dim + 1 measure)."
   }
@@ -1153,7 +1153,7 @@ view: bucket_region_activity {
   measure: drill_egress_by_region_pair {
     hidden: yes
     type: number
-    sql: ${total_data_egress} ;;
+    sql: 1 ;;
     drill_fields: [bucket_location, request_location, total_buckets, total_data_egress]
     description: "Unpivoted drill helper for Top-20 cross-region & Outside-GCP egress corridors ranked globally by total egress volume (scales cleanly past 150+ locations)."
   }
@@ -1161,7 +1161,7 @@ view: bucket_region_activity {
   measure: drill_egress_over_time {
     hidden: yes
     type: number
-    sql: ${total_data_egress} ;;
+    sql: 1 ;;
     drill_fields: [snapshot_start_date, total_data_egress]
     description: "Drill helper for daily cross-region egress trend."
   }
@@ -1169,7 +1169,7 @@ view: bucket_region_activity {
   measure: drill_ingress_by_bucket {
     hidden: yes
     type: number
-    sql: ${total_data_ingress} ;;
+    sql: 1 ;;
     drill_fields: [bucket_name, total_data_ingress]
     description: "Drill helper for Top-N cross-region ingress buckets (1 dim + 1 measure)."
   }
@@ -1177,7 +1177,7 @@ view: bucket_region_activity {
   measure: drill_ingress_over_time {
     hidden: yes
     type: number
-    sql: ${total_data_ingress} ;;
+    sql: 1 ;;
     drill_fields: [snapshot_start_date, total_data_ingress]
     description: "Drill helper for daily cross-region ingress trend."
   }
@@ -1185,7 +1185,7 @@ view: bucket_region_activity {
   measure: drill_pop_egress_by_bucket {
     hidden: yes
     type: number
-    sql: ${total_data_egress_current} ;;
+    sql: 1 ;;
     drill_fields: [bucket_name, total_data_egress_current, total_data_egress_previous]
     description: "PoP drill helper comparing current vs previous period egress across top buckets."
   }
@@ -1193,7 +1193,7 @@ view: bucket_region_activity {
   measure: drill_pop_ingress_by_bucket {
     hidden: yes
     type: number
-    sql: ${total_data_ingress_current} ;;
+    sql: 1 ;;
     drill_fields: [bucket_name, total_data_ingress_current, total_data_ingress_previous]
     description: "PoP drill helper comparing current vs previous period ingress across top buckets."
   }
@@ -1201,7 +1201,7 @@ view: bucket_region_activity {
   measure: drill_selected_by_bucket {
     hidden: yes
     type: number
-    sql: ${selected_measure} ;;
+    sql: 1 ;;
     drill_fields: [bucket_name, selected_measure]
     description: "Parameter-aware drill helper for Top-N buckets by selected transfer metric."
   }
@@ -1209,7 +1209,7 @@ view: bucket_region_activity {
   measure: drill_selected_over_time {
     hidden: yes
     type: number
-    sql: ${selected_measure} ;;
+    sql: 1 ;;
     drill_fields: [snapshot_start_date, selected_measure]
     description: "Parameter-aware drill helper for daily selected transfer trend."
   }
@@ -1217,7 +1217,7 @@ view: bucket_region_activity {
   measure: drill_single_bucket_traffic_share {
     hidden: yes
     type: number
-    sql: ${traffic_percentage} ;;
+    sql: 1 ;;
     drill_fields: [request_location, traffic_percentage]
     description: "Single-unit drill helper plotting request_location vs traffic_percentage (%) for one scoped bucket while preserving active date/unit filters."
   }
@@ -1225,7 +1225,7 @@ view: bucket_region_activity {
   measure: drill_traffic_distribution {
     hidden: yes
     type: number
-    sql: ${traffic_percentage} ;;
+    sql: 1 ;;
     drill_fields: [traffic_distribution_drill*]
     description: "Bucket-grouped drill helper pairing bucket_name, bucket_location, request_location, selected_measure, traffic_percentage, and bucket_totals_summary.selected_measure."
   }

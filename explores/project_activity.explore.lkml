@@ -14,6 +14,27 @@ explore: project_activity {
   persist_with: storage_intelligence_activity_datagroup
   description: "Aggregated project activity metrics enriched with project metadata. Includes all possible error and status dimensions for standardized performance and compliance tracking."
 
+  # Prune BigQuery partitions to Current + Previous PoP window whenever analysis_date_filter is active
+  sql_always_where:
+    {% if project_activity.analysis_date_filter._is_filtered %}
+      (
+        {% condition project_activity.analysis_date_filter %} ${project_activity.snapshot_start_raw} {% endcondition %}
+        OR (
+          ${project_activity.snapshot_start_raw} >= TIMESTAMP_SUB(
+            CAST({% date_start project_activity.analysis_date_filter %} AS TIMESTAMP),
+            INTERVAL TIMESTAMP_DIFF(
+              CAST({% date_end project_activity.analysis_date_filter %} AS TIMESTAMP),
+              CAST({% date_start project_activity.analysis_date_filter %} AS TIMESTAMP),
+              SECOND
+            ) SECOND
+          )
+          AND ${project_activity.snapshot_start_raw} < CAST({% date_start project_activity.analysis_date_filter %} AS TIMESTAMP)
+        )
+      )
+    {% else %}
+      1=1
+    {% endif %} ;;
+
   join: project_attributes {
     type: left_outer
     sql_on: ${project_activity.project} = ${project_attributes.project} ;;
